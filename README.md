@@ -23,24 +23,37 @@ Dự án hỗ trợ học và ôn tập **từ vựng tiếng Trung** dành cho 
 
 Mỗi câu hiện **tiếng Việt** ở trên, bên dưới là các ô trống để gõ lại câu **tiếng Trung**, rồi câu **tiếng Anh**.
 
+- **1385 câu**, xếp từ dễ tới khó, câu dài dần theo cấp:
+
+  | Cấp | Số câu | Tiếng Anh |
+  |-----|-------:|-----------|
+  | HSK 3.0 cấp 1 | 231 | A1 |
+  | HSK 3.0 cấp 2 | 327 | A2 |
+  | HSK 3.0 cấp 3 | 338 | B1 |
+  | HSK 3.0 cấp 4 | 294 | IELTS 5.0–5.5 |
+  | HSK 3.0 cấp 5 | 195 | IELTS 6.0 |
+
+  Mỗi câu có một **từ mới** (màu cam). Từ mới tiếng Trung được đối chiếu với danh sách từ HSK 3.0 (2021) để đúng cấp.
+  Từ cấp 3 trở lên, câu xoay quanh các chủ đề hay gặp trong IELTS: giáo dục, việc làm, môi trường, công nghệ, sức khỏe, xã hội.
 - Tiếng Trung: gõ **pinyin không dấu** (vd: `nihao`, `ü` gõ `v` hoặc `u`) hoặc gõ thẳng chữ Hán.
-- Gõ đúng thì tự chuyển sang ô sau. `Enter` để kiểm tra, `Shift+Enter` để xem gợi ý, `Ctrl+Enter` để nghe đọc.
-- Từ màu cam là **từ mới** của câu. Câu được xếp từ dễ tới khó: HSK1 → HSK5, tiếng Anh A1 → B2 (khoảng IELTS 6.0).
-- Bấm ★ để lưu câu khó, rồi ôn lại trong mục "Đã đánh dấu". Tiến độ được lưu trên trình duyệt.
+- **Gõ cả câu** hoặc **Chỉ gõ từ mới** (nhanh hơn với câu dài).
+- Câu nào gõ sai hoặc phải xem gợi ý sẽ vào mục **Cần ôn lại**. Làm lại đúng hết thì câu tự rời mục.
+- Bấm ★ để lưu câu muốn xem lại. Tiến độ được lưu trên trình duyệt.
+- Phím tắt: `Enter` kiểm tra / câu tiếp, `Shift+Enter` gợi ý, `Ctrl+Enter` (macOS: `⌘+Enter`) nghe đọc.
 
 ## Cấu trúc thư mục
 
 | File | Nội dung |
 |------|----------|
 | `index.html`, `style.css`, `app.js` | Giao diện và logic luyện tập |
-| `data.js` | Dữ liệu câu — thêm câu mới vào đây |
+| `data/hsk1.js` … `data/hsk5.js` | Dữ liệu câu theo cấp — thêm câu mới vào đây |
 | `vendor/pinyin-pro.js` | Thư viện chuyển chữ Hán → pinyin (MIT) |
 
 ## Thêm câu mới
 
-Mở `data.js` và thêm một dòng `[cấp HSK, "câu tiếng Việt", "câu tiếng Trung", "câu tiếng Anh"]`:
-các từ cách nhau bằng dấu cách, dấu `*` đánh dấu từ mới, dấu câu viết tách riêng.
-Nếu pinyin tự động bị sai với chữ đa âm, ghi đè bằng ngoặc vuông: `长[zhǎng]`, `名字[míng_zi]`.
+Mở file của cấp tương ứng trong `data/` và thêm một dòng `[cấp, "câu tiếng Việt", "câu tiếng Trung", "câu tiếng Anh"]`:
+các từ cách nhau bằng dấu cách, dấu `*` đặt ở đầu từ mới, dấu câu viết tách riêng.
+Nếu pinyin tự động bị sai với chữ đa âm, ghi đè bằng ngoặc vuông: `长[zhǎng]`, `得[de]`, `名字[míng_zi]`.
 
 ## Đóng góp
 

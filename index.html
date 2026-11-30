@@ -14,11 +14,12 @@
     <label class="sel" title="Cấp độ">
       <select id="level">
         <option value="all">Tất cả (dễ → khó)</option>
-        <option value="1">HSK1 · A1</option>
-        <option value="2">HSK2 · A2</option>
-        <option value="3">HSK3 · B1</option>
-        <option value="4">HSK4 · B1+</option>
-        <option value="5">HSK5 · B2 (IELTS 6.0)</option>
+        <option value="1">HSK 1 · tiếng Anh A1</option>
+        <option value="2">HSK 2 · tiếng Anh A2</option>
+        <option value="3">HSK 3 · tiếng Anh B1</option>
+        <option value="4">HSK 4 · IELTS 5.0–5.5</option>
+        <option value="5">HSK 5 · IELTS 6.0</option>
+        <option value="review">Cần ôn lại</option>
         <option value="star">★ Đã đánh dấu</option>
       </select>
     </label>
@@ -29,9 +30,14 @@
         <option value="en">Chỉ tiếng Anh</option>
       </select>
     </label>
+    <label class="sel" title="Gõ những gì">
+      <select id="typing">
+        <option value="full">Gõ cả câu</option>
+        <option value="target">Chỉ gõ từ mới</option>
+      </select>
+    </label>
   </div>
   <div class="status">
-    <span class="pill" title="Thời gian học"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><b id="timer">00:00</b></span>
     <span class="pill"><b id="counter">0/0</b></span>
     <button id="pyToggle" class="icon on" title="Hiện / ẩn pinyin" aria-pressed="true">拼</button>
     <button id="autoToggle" class="icon on" title="Tự đọc khi làm xong câu" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg></button>
@@ -43,7 +49,7 @@
   <p id="vi" class="vi"></p>
   <div id="rows" class="rows"></div>
   <section id="summary" class="summary" hidden></section>
-  <p id="empty" class="empty-msg" hidden>Chưa có câu nào được đánh dấu ★. Bấm ngôi sao ở câu bất kỳ để lưu lại ôn sau.</p>
+  <p id="empty" class="empty-msg" hidden></p>
 </main>
 
 <nav class="dock" aria-label="Điều khiển">
@@ -54,11 +60,15 @@
   <span class="sep"></span>
   <button id="next" title="Câu sau (PageDown)"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
 </nav>
-<p class="help">Gõ <b>pinyin không dấu</b> (vd: <i>nihao</i>) hoặc chữ Hán · <kbd>Enter</kbd> kiểm tra / câu tiếp · <kbd>Shift</kbd>+<kbd>Enter</kbd> gợi ý · <kbd>Ctrl</kbd>+<kbd>Enter</kbd> nghe</p>
+<p class="help">Gõ <b>pinyin không dấu</b> (vd: <i>nihao</i>) hoặc chữ Hán · <kbd>Enter</kbd> kiểm tra / câu tiếp · <kbd>Shift</kbd>+<kbd>Enter</kbd> gợi ý · <kbd class="mod">Ctrl</kbd>+<kbd>Enter</kbd> nghe · Câu gõ sai hoặc phải xem gợi ý sẽ vào mục <b>Cần ôn lại</b></p>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script src="vendor/pinyin-pro.js"></script>
-<script src="data.js"></script>
+<script src="data/hsk1.js"></script>
+<script src="data/hsk2.js"></script>
+<script src="data/hsk3.js"></script>
+<script src="data/hsk4.js"></script>
+<script src="data/hsk5.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

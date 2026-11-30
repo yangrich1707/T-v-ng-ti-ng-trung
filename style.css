@@ -16,12 +16,14 @@
     --bad: #ff6b70; --bad-soft: #3d1d22;
     --target: #ffad42; --hint: #c39bff;
     --accent: #60a5fa;
+    color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg1: #141826; --bg2: #1b1830; --fg: #e8eaf2; --muted: #9097ab; --line: #343a50;
   --card: rgba(30,34,52,.8); --ok: #2ec4a6; --ok-soft: #173a35; --bad: #ff6b70; --bad-soft: #3d1d22;
   --target: #ffad42; --hint: #c39bff; --accent: #60a5fa;
+  color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
@@ -76,6 +78,8 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .slot.target { border-color: var(--target); }
 .slot.target .w { color: var(--target); }
 .slot.hinted .w { color: var(--hint); }
+.slot.given { border-color: transparent; color: var(--fg); font-weight: 500; }
+.slot.given.target { border-color: var(--target); }
 .slot .w { display: block; }
 .slot .py { display: block; font-size: .42em; font-weight: 500; color: var(--muted); margin-bottom: 2px; min-height: 1em; }
 .slot.empty .w { visibility: hidden; }
@@ -99,6 +103,9 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 .summary .wpy { font-size: 1.2rem; color: var(--muted); }
 .summary .wen { font-size: 1.4rem; font-weight: 700; color: var(--accent); }
 .summary .stats { margin-top: 8px; color: var(--muted); font-size: .9rem; }
+.summary .result { margin-top: 8px; font-size: .9rem; font-weight: 600; }
+.summary .result.bad { color: var(--bad); }
+.summary .result.good { color: var(--ok); }
 .summary .go { margin-top: 12px; border: 0; border-radius: 10px; background: var(--accent); color: #fff; padding: 9px 18px; cursor: pointer; font-weight: 700; }
 .empty-msg { color: var(--muted); text-align: center; margin-top: 10vh; max-width: 420px; }
 
@@ -119,8 +126,8 @@ kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4p
 @media (max-width: 600px) {
   .brand { flex: 1; }
   .status { margin-left: 0; }
-  .controls { order: 3; width: 100%; flex-wrap: nowrap; }
-  .controls .sel { flex: 1; min-width: 0; }
+  .controls { order: 3; width: 100%; }
+  .controls .sel { flex: 1 1 40%; min-width: 0; }
   .controls select { width: 100%; }
   .vi { margin: 1vh 0 3vh; }
   .stage { padding-top: 16px; }
