@@ -371,6 +371,42 @@ OVERRIDE_VI = {
 }
 
 
+def vi_overlap(sentence_vi, sense):
+    """Mức trùng giữa câu dịch và một nghĩa: số cụm 2 chữ chung; nghĩa chỉ có 1 chữ thì xét nguyên chữ."""
+    sw = re.findall(r"\w+", sentence_vi.lower())
+    sense = sense.lower()
+    score = sum(1 for a, b in zip(sw, sw[1:]) if f"{a} {b}" in sense)
+    first = re.split(r"[;,(]", sense)[0].strip()
+    if not score and first and " " not in first and first in sw:
+        score = 1
+    return score
+
+
+def align_example(secs, out, ex_en, ex_vi):
+    """Bảo đảm nghĩa hiển thị và câu ví dụ là CÙNG MỘT NGHĨA.
+    Câu dùng nghĩa khác (vd master: nghĩa 'chủ nhân', câu 'nắm vững') → đưa nghĩa của câu lên đầu;
+    không tìm được nghĩa khớp → bỏ câu ví dụ."""
+    if not ex_en:
+        return out, ex_en, ex_vi
+    if any(vi_overlap(ex_vi, o) for o in out):
+        return out, ex_en, ex_vi
+    best, best_score = None, 0
+    for sec in secs:
+        for raw, _ in sec[1]:
+            if not usable(raw):
+                continue
+            c = clean_sense(raw)
+            sc = vi_overlap(ex_vi, c)
+            if c and len(c) <= 70 and sc > best_score:
+                best, best_score = c, sc
+    if not best:
+        return out, "", ""
+    new = [best] + [o for o in out if o != best]
+    while len("; ".join(new)) > 80 and len(new) > 1:
+        new.pop()
+    return new, ex_en, ex_vi
+
+
 def build_en():
     envi = load_envi()
     freq = {}
@@ -414,12 +450,27 @@ def build_en():
             continue
         ipa, secs = parse_envi(body)
         vi, (ex_en, ex_vi) = pick_senses(secs, w["pos"], head)
+        dict_ex = (ex_en, ex_vi)
+        out = vi.split("; ") if vi else []
+        if head.lower() in OVERRIDE_VI:   # nghĩa ghi đè tay: dùng làm chuẩn để căn ví dụ
+            out = [OVERRIDE_VI[head.lower()]]
+            if not (ex_en and vi_overlap(ex_vi, out[0])):
+                ex_en, ex_vi = "", ""
         if head.lower() not in other_form and head.lower() in sent_ex:   # câu hiện đại của bộ Luyện câu: ưu tiên
-            ex_en, ex_vi = sent_ex[head.lower()]
+            s_en, s_vi = sent_ex[head.lower()]
+            if head.lower() in OVERRIDE_VI:
+                out2 = out if vi_overlap(s_vi, out[0]) else out
+                s_en, s_vi = (s_en, s_vi) if vi_overlap(s_vi, out[0]) else ("", "")
+            else:
+                out2, s_en, s_vi = align_example(secs, out, s_en, s_vi)
+            if s_en:
+                out, ex_en, ex_vi = out2, s_en, s_vi
+        vi = "; ".join(out)
+        if ex_en and not any(vi_overlap(ex_vi, o) for o in out):   # luật cuối: ví dụ phải cùng nghĩa với phần nghĩa
+            ex_en, ex_vi = "", ""
         if not vi:
             missing.append(head)
             continue
-        vi = OVERRIDE_VI.get(head.lower(), vi)
         pos = ", ".join(dict.fromkeys(POS_LABEL.get(p, p) for p in w["pos"]))
         rank = freq.get(head.lower(), 60000 + len(head))
         ipa = ipa.strip("/").split("/")[0].strip()

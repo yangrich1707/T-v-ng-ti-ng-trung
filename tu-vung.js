@@ -210,6 +210,13 @@
     say.innerHTML = '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg>';
     say.addEventListener("click", () => speak(card.word, prefs.deck));
     head.append(say);
+    if (!isZh) {
+      // Link tra từ điển Cambridge Anh–Việt (mở tab mới) để xem đầy đủ nghĩa, phát âm, ví dụ
+      const cam = el("a", "btn ghost cam", "Tra Cambridge ↗");
+      cam.href = "https://dictionary.cambridge.org/vi/dictionary/english-vietnamese/" + encodeURIComponent(card.word.toLowerCase().replace(/ /g, "-"));
+      cam.target = "_blank"; cam.rel = "noopener";
+      head.append(cam);
+    }
     rv.append(head);
 
     const msg = result === "ok"

@@ -35,7 +35,9 @@ Hiện **nghĩa tiếng Việt**, bạn gõ lại từ. Ô gợi ý cho biết t
 
 - Trong mỗi cấp, từ được xếp theo tần suất sử dụng: từ hay gặp trước, từ hiếm sau. Có thể chọn **Trộn ngẫu nhiên**.
 - Tiếng Trung: gõ pinyin không dấu hoặc chữ Hán. Từ đa âm (行, 长, 得…) gõ cách đọc nào cũng được.
-- Trả lời xong sẽ hiện chữ Hán + pinyin (hoặc từ tiếng Anh + phiên âm IPA), nút nghe và **câu ví dụ** lấy từ bộ câu Luyện câu (nếu có).
+- Trả lời xong sẽ hiện chữ Hán + pinyin (hoặc từ tiếng Anh + phiên âm IPA), nút nghe và **câu ví dụ**.
+  Từ tiếng Anh: ví dụ là câu tiếng Anh + nghĩa tiếng Việt, luôn **cùng nghĩa** với phần nghĩa hiển thị (không khớp thì không hiện ví dụ),
+  kèm nút **Tra Cambridge ↗** mở trang từ điển Cambridge Anh–Việt của từ đó.
 - Gõ sai, xem gợi ý hoặc bấm **Không biết** → từ vào mục **Cần ôn lại**. Trả lời đúng ngay lần đầu → từ được tính là đã thuộc và rời mục ôn lại.
 - Trang nhớ vị trí bạn đang học ở từng cấp.
 
