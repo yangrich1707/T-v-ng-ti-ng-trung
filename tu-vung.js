@@ -50,7 +50,7 @@
       tag: (lv) => ["", "A1", "A2", "B1", "B2"][lv],
       file: "data/en-words.js",
       build: () => (window.EN_WORDS || []).map((r) => ({ id: r[1], lv: r[0], word: r[1], ipa: r[2], pos: r[3], vi: r[4],
-        units: [...r[1]] })),
+        exEn: r[5] || "", exVi: r[6] || "", units: [...r[1]] })),
       cards: null,
     },
   };
@@ -217,8 +217,23 @@
       : `Đã thêm vào mục Cần ôn lại${wrongs ? ` · sai ${wrongs} lần` : ""}${hints ? ` · gợi ý ${hints} lần` : ""}`;
     rv.append(el("p", "wv-result " + (result === "ok" ? "good" : "bad"), msg));
 
-    const ex = window.SENTENCES ? findExample(card) : null;
-    if (!window.SENTENCES) loadSentences().then(() => { if (phase === "done" && order[idx] === card) renderReveal(card); });
+    if (!isZh) {
+      // Từ tiếng Anh: ví dụ tiếng Anh đúng nghĩa (lấy từ từ điển) + nghĩa tiếng Việt, không kèm tiếng Trung
+      if (card.exEn) {
+        const box = el("div", "wv-ex");
+        box.append(el("div", "wv-ex-label", "VÍ DỤ"));
+        const p = el("p", "wv-ex-en-main");
+        const stem = card.word.toLowerCase().slice(0, Math.max(3, card.word.length - 2));
+        card.exEn.split(" ").forEach((w, i) => {
+          if (i) p.append(" ");
+          if (w.toLowerCase().replace(/[^a-z'-]/g, "").startsWith(stem)) p.append(el("mark", null, w)); else p.append(w);
+        });
+        box.append(p, el("p", "wv-ex-vi-sub", card.exVi));
+        rv.append(box);
+      }
+    }
+    const ex = isZh && window.SENTENCES ? findExample(card) : null;
+    if (isZh && !window.SENTENCES) loadSentences().then(() => { if (phase === "done" && order[idx] === card) renderReveal(card); });
     if (ex) {
       const box = el("div", "wv-ex");
       box.append(el("div", "wv-ex-label", "VÍ DỤ"));
@@ -398,7 +413,7 @@
     fillLevels();
     buildOrder();
     loadCard();
-    setTimeout(loadSentences, 1500); // câu ví dụ: tải sau, không làm chậm lúc mở trang
+    if (prefs.deck === "zh") setTimeout(loadSentences, 1500); // câu ví dụ tiếng Trung: tải sau, không làm chậm lúc mở trang
   }
   start();
 })();

@@ -249,3 +249,5 @@ kbd { font-family: var(--font-ui); font-size: .78em; border: 1px solid var(--lin
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+.wv-ex-en-main { font-size: 1.15rem; font-weight: 500; }
+.wv-ex-vi-sub { color: var(--muted); }

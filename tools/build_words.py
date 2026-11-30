@@ -145,11 +145,15 @@ def load_envi():
         if "\t" not in line:
             continue
         head, body = line.rstrip("\n").split("\t", 1)
-        d.setdefault(head.strip().lower(), body)
+        k = head.strip().lower()
+        # Một từ có thể có nhiều mục (mục rút gọn từ từ điển chuyên ngành): giữ mục đầy đủ nhất
+        if len(body) > len(d.get(k, "")):
+            d[k] = body
     return d
 
 
 def parse_envi(body):
+    """Trả về (ipa, sections); section = [nhãn từ loại, [[nghĩa, [ví dụ...]], ...]]."""
     parts = body.split("<br>")
     ipa = ""
     if parts and parts[0].strip().startswith("/"):
@@ -161,45 +165,210 @@ def parse_envi(body):
         if t.startswith("*"):
             cur = [t.lstrip("* ").strip(), []]
             sections.append(cur)
-        elif t.startswith("-") and cur is not None:
-            cur[1].append(t.lstrip("- ").strip())
-        elif t.startswith("-") and cur is None:
-            cur = ["", [t.lstrip("- ").strip()]]
-            sections.append(cur)
+        elif t.startswith("-"):
+            if cur is None:
+                cur = ["", []]
+                sections.append(cur)
+            cur[1].append([t.lstrip("- ").strip(), []])
+        elif t.startswith("▫") and cur is not None and cur[1]:
+            cur[1][-1][1].append(t.lstrip("▫ ").strip())
     return ipa, sections
+
+
+VI_CHARS = re.compile(r"[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]", re.I)
+EN_SET = set()     # 5000 từ tiếng Anh thông dụng nhất
+VI_PLAIN = set()   # chữ tiếng Việt không dấu, lấy từ phần nghĩa của từ điển
+
+
+def split_example(line, head):
+    """'to found a new city xây dựng một thành phố mới' → ('to found a new city', 'xây dựng một thành phố mới')."""
+    toks = line.split()
+    i = next((k for k, t in enumerate(toks) if VI_CHARS.search(t)), None)
+    if not i:
+        return None
+    while i > 1 and toks[i - 1].strip(",.!?").lower() in VI_PLAIN and toks[i - 1].strip(",.!?").lower() not in EN_SET:
+        i -= 1  # lùi qua chữ tiếng Việt không dấu ("hy sinh cho", "sai lầm"...)
+    en, vi = " ".join(toks[:i]).strip(" ;,"), " ".join(toks[i:]).strip(" ;,")
+    stem = head.lower()[:max(3, len(head) - 2)]
+    if not en or not vi or stem not in en.lower() or len(en) > 90 or "(" in en[:1]:
+        return None
+    return en, vi
 
 
 def clean_sense(s):
     s = re.sub(r"^(\([^)]*\)\s*)+", "", s)        # bỏ nhãn đầu câu: (từ Mỹ,nghĩa Mỹ), (thông tục)...
     s = re.sub(r"\((từ Mỹ|nghĩa Mỹ|thông tục|từ lóng|văn học|thơ ca|từ cổ|nghĩa bóng)[^)]*\)", "", s)
-    s = s.replace("()", "")
+    s = re.sub(r"<[^>]*>", "", s)                 # <bóng>, <nghĩa bóng>...
+    s = re.sub(r"\((nhiếp ảnh|quân sự|hàng hải|hàng không|kỹ thuật|[^()]{0,18} học|thể dục,thể thao|pháp lý|thương nghiệp|"
+               r"kinh tế|rađiô|từ hiếm[^)]*|Ê-cốt|tiếng địa phương|nghĩa xấu|nghĩa đen|đùa cợt|mỉa mai|khinh[^)]*|"
+               r"sân khấu|ngành in|ngành mỏ|săn bắn|đánh bài|tôn giáo|thần thoại[^)]*|điện ảnh|điện|toán|y)\)", "", s)
+    s = s.replace("bộm", "").replace("()", "")
     s = re.sub(r"\s+", " ", s).strip(" ;,")
     return s
 
 
-def pick_senses(sections, poss):
-    wanted = [lab for p in poss for lab in POS_EN.get(p, [])]
-    chosen = [sec for sec in sections if any(sec[0].startswith(w) for w in wanted)] or sections[:1]
+PIVOT = {}
+
+
+def build_pivot(cv):
+    """Từ HSK (CC-CEDICT, có tần suất) → nghĩa tiếng Anh chính xác → nghĩa tiếng Việt (CVDICT).
+    Dùng để biết nghĩa nào của một từ tiếng Anh là nghĩa phổ biến (vd bank → 银行 → ngân hàng)."""
+    data = json.load(open(P("complete.min.json"), encoding="utf-8"))
+    for w in sorted(data, key=lambda x: x.get("q", 99999)):
+        for f in w["f"]:
+            if f["i"]["n"][:1].isupper():
+                continue
+            vis = [d for p, d in cv.get(w["s"], []) if p == f["i"]["n"] and not is_variant(d)]
+            if not vis:
+                continue
+            first_vi = [strip_refs(x.strip()) for x in vis[0].split("/") if x.strip() and not SKIP.match(x.strip())]
+            for m in f["m"][:4]:
+                m = m.lower().strip()
+                m = re.sub(r"^to ", "", m)
+                if re.fullmatch(r"[a-z][a-z' -]*", m):
+                    PIVOT.setdefault(m, [])
+                    if len(PIVOT[m]) < 4:
+                        PIVOT[m].append([v for v in first_vi[:3] if v])
+
+
+def pivot_hits(text, head):
+    """Số cụm nghĩa tiếng Việt (lấy qua tiếng Trung) xuất hiện trong text; trọng số cao cho từ phổ biến hơn."""
+    score = 0
+    for rank, vis in enumerate(PIVOT.get(head.lower(), [])):
+        for v in vis:
+            for part in re.split(r"[;,]", v):
+                part = part.strip().lower()
+                if len(part) >= 3 and part in text.lower():
+                    score += 4 - rank
+                    break
+    return score
+
+
+def section_score(sec):
+    # khối nghĩa phổ biến thường có nhiều nghĩa và có câu ví dụ; khối nghĩa hiếm (từ đồng hình) thì ít
+    return len(sec[1]) + 2 * sum(len(x[1]) for x in sec[1])
+
+
+def usable(raw):
+    return not raw.startswith("(") and "bộm" not in raw
+
+
+def pick_senses(sections, poss, head):
+    """Trả về (nghĩa tiếng Việt, (ví dụ tiếng Anh, nghĩa ví dụ)).
+    Mỗi từ loại lấy khối nghĩa tốt nhất (từ đồng hình như "found": khối có ví dụ thắng khối nghĩa hiếm),
+    rồi ghép nghĩa chính của từng từ loại (vd "kind": tử tế + loại)."""
+    groups = []
+    for p in poss:
+        labs = POS_EN.get(p, [])
+        secs = [sec for sec in sections if any(sec[0].startswith(l) for l in labs) and sec not in [g for g in groups]]
+        if secs:
+            best = max(secs, key=lambda sec: (pivot_hits(" ".join(x[0] for x in sec[1]), head), section_score(sec)))
+            if best not in groups:
+                groups.append(best)
+    if not groups:
+        groups = sorted(sections, key=section_score, reverse=True)[:1]
+    per = 3 if len(groups) == 1 else (2 if len(groups) == 2 else 1)
     out = []
-    for sec in chosen:
-        for raw in sec[1]:
-            if raw.startswith("("):     # nghĩa chuyên ngành / tiếng lóng: ưu tiên thấp
+    if PIVOT.get(head.lower()):  # từ loại có nghĩa khớp tín hiệu đứng trước
+        groups.sort(key=lambda sec: -pivot_hits(" ".join(x[0] for x in sec[1]), head))
+    for sec in groups:
+        n = 0
+        senses = sorted(sec[1], key=lambda x: -pivot_hits(x[0], head))
+        for raw, _ in senses:
+            if not usable(raw):
                 continue
             s = clean_sense(raw)
-            if not s or s in out or len(s) > 80:
+            if not s or s in out or len(s) > 70:
                 continue
-            if out and len("; ".join(out + [s])) > 70:
+            if out and len("; ".join(out + [s])) > 80:
                 break
-            out.append(s)
-        if out:
-            break
+            out.append(s); n += 1
+            if n >= per:
+                break
     if not out:  # chỉ còn nghĩa có nhãn: lấy nghĩa đầu tiên sau khi bỏ nhãn
-        for sec in chosen:
-            for raw in sec[1]:
-                s = clean_sense(raw)
+        for sec in groups:
+            for raw, _ in sec[1]:
+                s = clean_sense(raw.replace("bộm", ""))
                 if s:
-                    return s[:80]
-    return "; ".join(out)
+                    out = [s[:80]]
+                    break
+            if out:
+                break
+    # Ví dụ: ưu tiên nghĩa phổ biến nhất (đã xếp theo tín hiệu), câu chứa đúng từ, dài 3–12 chữ
+    form = re.compile(r"\b" + re.escape(head.lower()) + r"(s|es|d|ed|ing)?\b")
+    cands = []
+    for gi, sec in enumerate(groups):
+        for si, (raw, exs) in enumerate(sorted(sec[1], key=lambda x: -pivot_hits(x[0], head))):
+            for e in exs:
+                sp = split_example(e, head)
+                if not sp or not form.search(sp[0].lower()) or ";" in sp[0]:
+                    continue
+                n = len(sp[0].split())
+                cands.append((gi * 10 + si + (0 if 3 <= n <= 12 else 5), sp))
+    # Ví dụ phải minh họa đúng nghĩa đang hiển thị: bản dịch có chung ít nhất một cụm 2 chữ với phần nghĩa
+    shown = " ".join(out).lower()
+    def overlaps(vi):
+        w = re.findall(r"\w+", vi.lower())
+        return any(f"{a} {b}" in shown for a, b in zip(w, w[1:])) or any(len(x) >= 4 and x in shown.split() for x in w)
+    cands = [c for c in cands if overlaps(c[1][1]) and not re.search(r"\d", c[1][1])]
+    ex = min(cands, key=lambda c: c[0])[1] if cands else None
+    # Từ điển cũ thiếu nghĩa hiện đại (vd pollution → chỉ có "sự làm ô uế"): chèn nghĩa phổ biến lấy qua tiếng Trung
+    piv = PIVOT.get(head.lower())
+    if piv and piv[0] and pivot_hits(" ".join(out), head) == 0:
+        first = piv[0][0].split(";")[0].strip()
+        if first and len(first) <= 40:
+            out.insert(0, first)
+            while len("; ".join(out)) > 80 and len(out) > 1:
+                out.pop()
+    return "; ".join(out), (ex or ("", ""))
+
+
+def load_sentence_examples():
+    """Từ mới tiếng Anh (dấu *) trong bộ câu Luyện câu → (câu tiếng Anh, câu tiếng Việt)."""
+    out = {}
+    root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data")
+    for i in range(1, 6):
+        for line in open(os.path.join(root, f"hsk{i}.js"), encoding="utf-8"):
+            if not line.startswith("["):
+                continue
+            lv, vi, zh, en = json.loads(line.rstrip().rstrip(","))
+            target = next((t[1:] for t in en.split() if t.startswith("*")), "").lower()
+            sent = re.sub(r" ([,.!?;:])", r"\1", en.replace("*", ""))
+            out.setdefault(target, (sent, vi))
+    return out
+
+
+# Ghi đè nghĩa cho một số từ rất thông dụng mà từ điển cũ xếp nghĩa chưa hợp lý cho người học
+OVERRIDE_VI = {
+    "pollution": "sự ô nhiễm; chất gây ô nhiễm",
+    "table": "cái bàn; bảng, bảng biểu",
+    "light": "ánh sáng; đèn; nhẹ; sáng (màu)",
+    "present": "món quà; hiện tại; có mặt; trình bày, giới thiệu",
+    "kind": "loại, kiểu; tử tế, tốt bụng",
+    "book": "quyển sách; đặt (vé, phòng, chỗ)",
+    "bank": "ngân hàng; bờ (sông, hồ)",
+    "like": "thích; giống như",
+    "close": "đóng; gần; thân thiết",
+    "fine": "khỏe, ổn; tốt, đẹp (trời); tiền phạt; phạt tiền",
+    "mean": "có nghĩa là; định, có ý; keo kiệt, xấu tính",
+    "left": "bên trái; còn lại (quá khứ của leave)",
+    "post": "bưu điện, thư từ; bài đăng; chức vụ; đăng (bài)",
+    "state": "tình trạng, trạng thái; nhà nước, bang; phát biểu, nói rõ",
+    "issue": "vấn đề; số (báo, tạp chí); phát hành, cấp",
+    "career": "sự nghiệp; nghề nghiệp",
+    "challenge": "thử thách, thách thức; thách thức (ai)",
+    "economy": "nền kinh tế; sự tiết kiệm",
+    "match": "trận đấu; que diêm; hợp với, phù hợp",
+    "watch": "đồng hồ đeo tay; xem, theo dõi",
+    "point": "điểm; ý chính; chỉ, chỉ vào",
+    "order": "thứ tự; đơn đặt hàng; gọi món; ra lệnh",
+    "spring": "mùa xuân; suối; lò xo; nhảy lên",
+    "ring": "cái nhẫn; vòng tròn; reo, rung (chuông); gọi điện",
+    "play": "chơi; chơi (nhạc cụ, thể thao); vở kịch",
+    "run": "chạy; điều hành, quản lý",
+    "change": "thay đổi; sự thay đổi; tiền thừa, tiền lẻ",
+    "date": "ngày tháng; cuộc hẹn hò",
+}
 
 
 def build_en():
@@ -208,6 +377,24 @@ def build_en():
     for i, line in enumerate(open(P("en_50k.txt"), encoding="utf-8")):
         w = line.split(" ")[0]
         freq.setdefault(w, i)
+        if i < 5000:
+            EN_SET.add(w)
+    # Dạng biến đổi của từ khác (found ← find, left ← leave): không mượn câu ví dụ theo mặt chữ
+    other_form = set()
+    for line in open(P("inflection-eng.tab"), encoding="utf-8"):
+        if "\t" in line:
+            lemma, forms = line.rstrip("\n").split("\t", 1)
+            for f in forms.split("|"):
+                if f != lemma:
+                    other_form.add(f.lower())
+    for body in envi.values():
+        for part in body.split("<br>"):
+            t = part.strip()
+            if t.startswith("-"):
+                for tok in re.findall(r"[a-zA-Z]+", t):
+                    VI_PLAIN.add(tok.lower())
+    sent_ex = load_sentence_examples()
+    build_pivot(load_cvdict())
     words = {}
     for r in csv.DictReader(open(P("cefrj-vocabulary-profile-1.5.csv"), encoding="utf-8")):
         if r["CEFR"] not in CEFR:
@@ -226,14 +413,17 @@ def build_en():
             missing.append(head)
             continue
         ipa, secs = parse_envi(body)
-        vi = pick_senses(secs, w["pos"])
+        vi, (ex_en, ex_vi) = pick_senses(secs, w["pos"], head)
+        if head.lower() not in other_form and head.lower() in sent_ex:   # câu hiện đại của bộ Luyện câu: ưu tiên
+            ex_en, ex_vi = sent_ex[head.lower()]
         if not vi:
             missing.append(head)
             continue
+        vi = OVERRIDE_VI.get(head.lower(), vi)
         pos = ", ".join(dict.fromkeys(POS_LABEL.get(p, p) for p in w["pos"]))
         rank = freq.get(head.lower(), 60000 + len(head))
         ipa = ipa.strip("/").split("/")[0].strip()
-        rows.append((w["lv"], rank, [w["lv"], head, ipa, pos, vi]))
+        rows.append((w["lv"], rank, [w["lv"], head, ipa, pos, vi, ex_en, ex_vi]))
     rows.sort(key=lambda r: (r[0], r[1]))
     return [r[2] for r in rows], missing
 
@@ -256,7 +446,7 @@ if __name__ == "__main__":
     en, emiss = build_en()
     write_js(os.path.join(OUT, "en-words.js"), "EN_WORDS", en,
              "// Từ vựng tiếng Anh CEFR A1–B2 (≈ IELTS 6.0), xếp theo cấp rồi theo tần suất (dễ → khó). Tạo bằng tools/build_words.py.\n"
-             "// [cấp 1=A1 2=A2 3=B1 4=B2, từ, IPA, từ loại, nghĩa tiếng Việt]\n"
+             "// [cấp 1=A1 2=A2 3=B1 4=B2, từ, IPA, từ loại, nghĩa tiếng Việt, câu ví dụ tiếng Anh, nghĩa câu ví dụ]\n"
              "// Cấp: CEFR-J Wordlist 1.5 (Tono Laboratory, TUFS). Nghĩa: Từ điển Anh-Việt β (catusf/tudien). Tần suất: FrequencyWords.\n")
     print("zh", len(zh), "missing", len(zmiss), zmiss[:30])
     print("en", len(en), "missing", len(emiss), emiss[:40])
