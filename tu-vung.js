@@ -2,7 +2,8 @@
   "use strict";
   const $ = (s) => document.querySelector(s);
   const HAN = /\p{Script=Han}/u;
-  const IS_MAC = /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent);
+  const { IS_MAC, loadScript } = window.HocTu;
+  const toast = (m, k) => window.HocTu.toast(m, k);
 
   // ---------- Lưu trữ cục bộ ----------
   const KEY = "tuvung-v1";
@@ -35,18 +36,22 @@
       name: "Tiếng Trung",
       levels: [["1", "HSK 1"], ["2", "HSK 2"], ["3", "HSK 3"], ["4", "HSK 4"], ["5", "HSK 5"], ["6", "HSK 6"]],
       tag: (lv) => "HSK " + lv,
-      cards: (window.ZH_WORDS || []).map((r) => {
+      file: "data/zh-words.js",
+      build: () => (window.ZH_WORDS || []).map((r) => {
         const readings = r[2].split(" / ");
         return { id: r[1], lv: r[0], word: r[1], py: r[2], vi: r[3], en: r[4], pos: r[5],
           keys: readings.map(normPy), units: [...r[1]] };
       }),
+      cards: null,
     },
     en: {
       name: "Tiếng Anh",
       levels: [["1", "A1 · IELTS 3–4"], ["2", "A2 · IELTS 4"], ["3", "B1 · IELTS 4.5–5.5"], ["4", "B2 · IELTS 5.5–6.5"]],
       tag: (lv) => ["", "A1", "A2", "B1", "B2"][lv],
-      cards: (window.EN_WORDS || []).map((r) => ({ id: r[1], lv: r[0], word: r[1], ipa: r[2], pos: r[3], vi: r[4],
+      file: "data/en-words.js",
+      build: () => (window.EN_WORDS || []).map((r) => ({ id: r[1], lv: r[0], word: r[1], ipa: r[2], pos: r[3], vi: r[4],
         units: [...r[1]] })),
+      cards: null,
     },
   };
 
@@ -121,7 +126,8 @@
 
   function render() {
     const card = order[idx];
-    $("#card").hidden = !card;
+    $("#body").hidden = !card;
+    $("#lvTag").hidden = !card;
     const empty = $("#empty");
     empty.hidden = !!card; empty.textContent = emptyText();
     updateTop();
@@ -131,6 +137,7 @@
     $("#lvTag").textContent = deck().tag(card.lv);
     $("#posTag").textContent = card.pos || "";
     $("#posTag").hidden = !card.pos;
+    $("#star").hidden = false;
     $("#meaning").textContent = card.vi;
     // Tiếng Trung: hiện nghĩa tiếng Anh cho rõ nghĩa; tiếng Anh: không hiện gì thêm để khỏi lộ đáp án
     $("#sub").textContent = isZh ? card.en : "";
@@ -210,7 +217,8 @@
       : `Đã thêm vào mục Cần ôn lại${wrongs ? ` · sai ${wrongs} lần` : ""}${hints ? ` · gợi ý ${hints} lần` : ""}`;
     rv.append(el("p", "wv-result " + (result === "ok" ? "good" : "bad"), msg));
 
-    const ex = findExample(card);
+    const ex = window.SENTENCES ? findExample(card) : null;
+    if (!window.SENTENCES) loadSentences().then(() => { if (phase === "done" && order[idx] === card) renderReveal(card); });
     if (ex) {
       const box = el("div", "wv-ex");
       box.append(el("div", "wv-ex-label", "VÍ DỤ"));
@@ -220,7 +228,7 @@
       box.append(sentenceNode(ex.d[2], "zh", zhHit), sentenceNode(ex.d[3], "en", enHit));
       rv.append(box);
     }
-    const go = el("button", "wv-btn primary wv-next", idx < order.length - 1 ? "Từ tiếp →  (Enter)" : "Về từ đầu tiên  (Enter)");
+    const go = el("button", "btn primary", idx < order.length - 1 ? "Từ tiếp  →" : "Về từ đầu tiên");
     go.id = "go-next";
     go.addEventListener("click", next);
     rv.append(go);
@@ -240,7 +248,9 @@
   function finish(res) {
     const card = order[idx];
     phase = "done"; result = res;
+    window.HocTu.bump();
     if (res === "ok") {
+      const c = $("#card"); c.classList.add("flash-ok"); setTimeout(() => c.classList.remove("flash-ok"), 900);
       set("known").add(card.id);
       set("review").delete(card.id);
     } else {
@@ -271,7 +281,7 @@
     renderHint(card);
     if (prefs.deck === "zh") {
       const syl = card.py.split(" / ")[0].split(" ");
-      toast(`Gợi ý: ${card.units.slice(0, hints).join("")} (${syl.slice(0, hints).join(" ")})`);
+      toast(`Gợi ý: ${card.units.slice(0, hints).join("")} (${syl.slice(0, hints).join(" ")})`, "hint-toast");
     }
     $("#answer").focus();
   }
@@ -324,19 +334,11 @@
     synth.speak(u);
   }
 
-  let toastTimer;
-  function toast(msg) {
-    const t = $("#toast");
-    t.textContent = msg; t.classList.add("show");
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => t.classList.remove("show"), 2400);
-  }
-
   // ---------- Sự kiện ----------
-  if (IS_MAC) document.querySelectorAll("kbd.mod").forEach((k) => { k.textContent = "⌘"; });
+  window.HocTu.setupOnboard("tuvung");
   const deckSel = $("#deck"), levelSel = $("#level"), orderSel = $("#order");
   deckSel.value = prefs.deck; orderSel.value = prefs.order;
-  deckSel.addEventListener("change", () => { prefs.deck = deckSel.value; persist(); fillLevels(); buildOrder(); loadCard(); });
+  deckSel.addEventListener("change", () => { prefs.deck = deckSel.value; persist(); start(); });
   levelSel.addEventListener("change", () => { prefs.level[prefs.deck] = levelSel.value; persist(); buildOrder(); loadCard(); });
   orderSel.addEventListener("change", () => { prefs.order = orderSel.value; persist(); buildOrder(); loadCard(); });
 
@@ -377,7 +379,26 @@
     else if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); const c = order[idx]; if (c) speak(c.word, prefs.deck); }
   });
 
-  fillLevels();
-  buildOrder();
-  loadCard();
+  // ---------- Tải dữ liệu theo nhu cầu ----------
+  let sentencesP = null;
+  function loadSentences() {
+    if (!sentencesP) sentencesP = [1, 2, 3, 4, 5].reduce((p, i) => p.then(() => loadScript(`data/hsk${i}.js`)), Promise.resolve()).catch(() => {});
+    return sentencesP;
+  }
+  async function start() {
+    const d = deck();
+    $("#loading").hidden = false; $("#body").hidden = true; $("#empty").hidden = true;
+    try {
+      if (!d.cards) { await loadScript(d.file); d.cards = d.build(); }
+    } catch (e) {
+      $("#loading").textContent = "Không tải được dữ liệu từ vựng. Kiểm tra mạng rồi tải lại trang.";
+      return;
+    }
+    $("#loading").hidden = true;
+    fillLevels();
+    buildOrder();
+    loadCard();
+    setTimeout(loadSentences, 1500); // câu ví dụ: tải sau, không làm chậm lúc mở trang
+  }
+  start();
 })();

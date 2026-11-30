@@ -5,75 +5,96 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Từ vựng Trung – Anh</title>
   <meta name="description" content="Luyện từ vựng HSK 3.0 cấp 1–6 và tiếng Anh CEFR A1–B2 (≈ IELTS 6.0): xem nghĩa tiếng Việt, gõ lại từ.">
+  <meta name="theme-color" content="#0b7a63">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap">
   <link rel="stylesheet" href="style.css">
 </head>
 <body class="wv">
-<header class="top">
-  <div class="brand">Học từ <span class="zh">中</span>·<span class="en">EN</span></div>
-  <nav class="tabs" aria-label="Chọn trang">
-    <a href="index.html">Luyện câu</a>
-    <a href="tu-vung.html" class="active" aria-current="page">Từ vựng</a>
-  </nav>
-  <div class="controls">
-    <label class="sel" title="Bộ từ">
+<header class="appbar">
+  <div class="appbar-in">
+    <a class="brand" href="index.html"><span class="seal" aria-hidden="true">学</span><span class="brand-txt">Học từ<small>Trung · Anh</small></span></a>
+    <nav class="tabs" aria-label="Chọn trang">
+      <a href="index.html">Luyện câu</a>
+      <a href="tu-vung.html" class="active" aria-current="page">Từ vựng</a>
+    </nav>
+    <div class="appbar-right">
+      <span class="today" id="today"><span><span class="lbl">Hôm nay </span><b data-count>0</b> đã học</span><span class="flame"><svg viewBox="0 0 24 24"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5 1-8.5z"/></svg><b data-streak>0</b><span class="lbl">&nbsp;ngày</span></span></span>
+      <button id="helpBtn" class="icon" title="Cách học" aria-controls="onboard">?</button>
+    </div>
+  </div>
+  <div class="progress" title="Số từ đã thuộc trong mục đang học"><div id="progress"></div></div>
+</header>
+
+<main class="page">
+  <section id="onboard" class="onboard" hidden aria-label="Cách học">
+    <h2>Cách học từ vựng</h2>
+    <ol>
+      <li>Đọc <b>nghĩa tiếng Việt</b>. Các ô bên dưới cho biết từ có mấy chữ / mấy chữ cái.</li>
+      <li>Gõ từ: tiếng Trung gõ <b>pinyin không dấu</b> (vd: <i>xuesheng</i>) hoặc chữ Hán; tiếng Anh gõ từ tiếng Anh. Bấm <b>Kiểm tra</b>.</li>
+      <li>Chưa nhớ thì bấm <b>Gợi ý</b> để mở dần từng chữ, hoặc <b>Không biết</b> để xem đáp án. Từ đó sẽ vào mục <b>Cần ôn lại</b>.</li>
+    </ol>
+    <div class="legend"><span><i style="border-color:var(--ok)"></i>Đúng ngay lần đầu → tính là đã thuộc</span><span><i style="border-color:var(--amber)"></i>Xem gợi ý / không biết → ôn lại sau</span></div>
+    <button class="btn primary ok-btn" data-close>Bắt đầu học</button>
+  </section>
+
+  <section class="toolbar" aria-label="Tùy chọn">
+    <label class="field"><span>Bộ từ</span>
       <select id="deck">
         <option value="zh">Tiếng Trung · HSK 3.0</option>
         <option value="en">Tiếng Anh · IELTS</option>
       </select>
     </label>
-    <label class="sel" title="Cấp độ"><select id="level"></select></label>
-    <label class="sel" title="Thứ tự">
+    <label class="field"><span>Cấp độ</span><select id="level"></select></label>
+    <label class="field"><span>Thứ tự</span>
       <select id="order">
         <option value="seq">Dễ → khó</option>
         <option value="shuffle">Trộn ngẫu nhiên</option>
       </select>
     </label>
-  </div>
-  <div class="status">
-    <span class="pill" title="Số từ đã thuộc trong mục này"><b id="known">0</b>&nbsp;thuộc</span>
-    <span class="pill"><b id="counter">0/0</b></span>
-    <button id="autoToggle" class="icon on" title="Tự đọc từ khi trả lời xong" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg></button>
-  </div>
-  <div class="bar"><div id="progress"></div></div>
-</header>
-
-<main class="stage wv-stage">
-  <section id="card" class="wv-card" aria-live="polite">
-    <div class="wv-tags"><span id="lvTag" class="lv"></span><span id="posTag" class="wv-pos"></span></div>
-    <p id="meaning" class="wv-meaning"></p>
-    <p id="sub" class="wv-sub"></p>
-    <div id="hintRow" class="wv-hint" aria-label="Gợi ý độ dài"></div>
-    <div class="wv-answer-row">
-      <input id="answer" class="wv-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Gõ từ">
+    <div class="toggles">
+      <button id="autoToggle" class="chip-toggle on" aria-pressed="true" title="Tự đọc từ khi trả lời xong">Tự đọc</button>
     </div>
-    <div class="wv-actions">
-      <button id="check" class="wv-btn primary">Kiểm tra <span class="kbds"><kbd>Enter</kbd></span></button>
-      <button id="hintBtn" class="wv-btn">Gợi ý <span class="kbds"><kbd>Shift</kbd>+<kbd>Enter</kbd></span></button>
-      <button id="giveUp" class="wv-btn ghost">Không biết</button>
-    </div>
-    <div id="reveal" class="wv-reveal" hidden></div>
   </section>
-  <p id="empty" class="empty-msg" hidden></p>
-</main>
 
-<nav class="dock" aria-label="Điều khiển">
-  <button id="prev" title="Từ trước (PageUp)"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
-  <button id="play" class="primary" title="Nghe (Ctrl+Enter)"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6"/><path d="M18.5 6.5a8 8 0 0 1 0 11"/></svg></button>
-  <button id="star" title="Đánh dấu ôn lại"><svg viewBox="0 0 24 24"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg></button>
-  <span class="sep"></span>
-  <button id="next" title="Từ sau (PageDown)"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
-</nav>
-<p class="help">Tiếng Trung: gõ <b>pinyin không dấu</b> (vd: <i>xuesheng</i>) hoặc chữ Hán · <kbd>Enter</kbd> kiểm tra / từ tiếp · <kbd>Shift</kbd>+<kbd>Enter</kbd> gợi ý từng chữ · <kbd class="mod">Ctrl</kbd>+<kbd>Enter</kbd> nghe · Từ gõ sai, xem gợi ý hoặc bấm "Không biết" sẽ vào mục <b>Cần ôn lại</b></p>
-<p class="credits">Nguồn: cấp HSK 3.0 và pinyin từ complete-hsk-vocabulary (CC-CEDICT) · nghĩa Trung–Việt từ CVDICT (Phong Phan, CC BY-SA 4.0) · cấp CEFR từ CEFR-J Wordlist (Tono Lab, TUFS) · nghĩa Anh–Việt từ Từ điển Anh-Việt β (catusf/tudien) · tần suất từ FrequencyWords.</p>
+  <article id="card" class="study wv-card" aria-live="polite">
+    <div class="study-meta">
+      <span id="lvTag" class="badge"></span>
+      <span id="posTag" class="badge soft"></span>
+      <span id="counter" class="counter">0/0</span>
+      <span class="spacer"></span>
+      <span class="counter"><b id="known">0</b> đã thuộc</span>
+      <button id="star" class="icon-btn" title="Đánh dấu từ này"><svg viewBox="0 0 24 24"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg></button>
+    </div>
+    <div id="loading" class="loading">Đang tải từ vựng…</div>
+    <div id="body" hidden style="display:contents">
+      <p class="prompt-label">Nghĩa tiếng Việt</p>
+      <p id="meaning" class="wv-meaning"></p>
+      <p id="sub" class="wv-sub"></p>
+      <div id="hintRow" class="wv-hint" aria-label="Gợi ý độ dài"></div>
+      <input id="answer" class="wv-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Gõ từ">
+      <div class="wv-actions">
+        <button id="check" class="btn primary">Kiểm tra <span class="kbds"><kbd>Enter</kbd></span></button>
+        <button id="hintBtn" class="btn">Gợi ý <span class="kbds"><kbd>Shift</kbd>+<kbd>Enter</kbd></span></button>
+        <button id="giveUp" class="btn ghost">Không biết</button>
+      </div>
+      <div id="reveal" class="wv-reveal" hidden></div>
+    </div>
+    <p id="empty" class="empty-msg" hidden></p>
+    <div class="study-actions" style="align-self:stretch">
+      <button id="prev" class="act" title="Từ trước (PageUp)"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg><span>Từ trước</span></button>
+      <button id="play" class="act" title="Nghe (Ctrl+Enter)"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6"/><path d="M18.5 6.5a8 8 0 0 1 0 11"/></svg><span>Nghe</span></button>
+      <button id="next" class="act" title="Từ sau (PageDown)"><span>Từ sau</span><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+    </div>
+  </article>
+
+  <p class="help"><kbd>Enter</kbd> kiểm tra / từ tiếp · <kbd>Shift</kbd>+<kbd>Enter</kbd> gợi ý từng chữ · <kbd class="mod">Ctrl</kbd>+<kbd>Enter</kbd> nghe · <kbd>PageUp</kbd>/<kbd>PageDown</kbd> đổi từ</p>
+  <p class="credits">Nguồn: cấp HSK 3.0 và pinyin từ complete-hsk-vocabulary (CC-CEDICT) · nghĩa Trung–Việt từ CVDICT (Phong Phan, CC BY-SA 4.0) · cấp CEFR từ CEFR-J Wordlist (Tono Lab, TUFS) · nghĩa Anh–Việt từ Từ điển Anh-Việt β (catusf/tudien) · tần suất từ FrequencyWords.</p>
+</main>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-<script src="data/zh-words.js"></script>
-<script src="data/en-words.js"></script>
-<script src="data/hsk1.js"></script>
-<script src="data/hsk2.js"></script>
-<script src="data/hsk3.js"></script>
-<script src="data/hsk4.js"></script>
-<script src="data/hsk5.js"></script>
+<script src="common.js"></script>
 <script src="tu-vung.js"></script>
 </body>
 </html>

@@ -4,18 +4,43 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Học từ Trung – Anh</title>
-  <meta name="description" content="Luyện nghe – chép từ vựng tiếng Trung (HSK1–5) và tiếng Anh (đến IELTS 6.0) từ câu tiếng Việt.">
+  <meta name="description" content="Luyện nghe – chép câu tiếng Trung (HSK 3.0 cấp 1–5) và tiếng Anh (đến IELTS 6.0) từ câu tiếng Việt.">
+  <meta name="theme-color" content="#0b7a63">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="top">
-  <div class="brand">Học từ <span class="zh">中</span>·<span class="en">EN</span></div>
-  <nav class="tabs" aria-label="Chọn trang">
-    <a href="index.html" class="active" aria-current="page">Luyện câu</a>
-    <a href="tu-vung.html">Từ vựng</a>
-  </nav>
-  <div class="controls">
-    <label class="sel" title="Cấp độ">
+<header class="appbar">
+  <div class="appbar-in">
+    <a class="brand" href="index.html"><span class="seal" aria-hidden="true">学</span><span class="brand-txt">Học từ<small>Trung · Anh</small></span></a>
+    <nav class="tabs" aria-label="Chọn trang">
+      <a href="index.html" class="active" aria-current="page">Luyện câu</a>
+      <a href="tu-vung.html">Từ vựng</a>
+    </nav>
+    <div class="appbar-right">
+      <span class="today" id="today"><span><span class="lbl">Hôm nay </span><b data-count>0</b> đã học</span><span class="flame"><svg viewBox="0 0 24 24"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5 1-8.5z"/></svg><b data-streak>0</b><span class="lbl">&nbsp;ngày</span></span></span>
+      <button id="helpBtn" class="icon" title="Cách học" aria-controls="onboard">?</button>
+    </div>
+  </div>
+  <div class="progress" title="Tiến độ trong mục đang học"><div id="progress"></div></div>
+</header>
+
+<main class="page">
+  <section id="onboard" class="onboard" hidden aria-label="Cách học">
+    <h2>Cách học trong 30 giây</h2>
+    <ol>
+      <li>Đọc câu <b>tiếng Việt</b>, rồi gõ lại từng từ <b>tiếng Trung</b>: gõ <b>pinyin không dấu</b> (vd: <i>nihao</i>) hoặc chữ Hán.</li>
+      <li>Gõ đúng là tự sang ô tiếp theo. Xong tiếng Trung thì gõ tiếp câu <b>tiếng Anh</b>.</li>
+      <li>Kẹt thì bấm <b>Gợi ý</b>. Câu gõ sai hoặc phải xem gợi ý sẽ vào mục <b>Cần ôn lại</b>.</li>
+    </ol>
+    <div class="legend"><span><i style="border-color:var(--seal)"></i>Từ mới của câu</span><span><i style="border-color:var(--ok)"></i>Đã gõ đúng</span><span><i style="border-color:var(--amber)"></i>Đã xem gợi ý</span></div>
+    <button class="btn primary ok-btn" data-close>Bắt đầu học</button>
+  </section>
+
+  <section class="toolbar" aria-label="Tùy chọn">
+    <label class="field"><span>Cấp độ</span>
       <select id="level">
         <option value="all">Tất cả (dễ → khó)</option>
         <option value="1">HSK 1 · tiếng Anh A1</option>
@@ -27,46 +52,50 @@
         <option value="star">★ Đã đánh dấu</option>
       </select>
     </label>
-    <label class="sel" title="Chế độ luyện">
+    <label class="field"><span>Luyện</span>
       <select id="mode">
         <option value="both">Trung + Anh</option>
         <option value="zh">Chỉ tiếng Trung</option>
         <option value="en">Chỉ tiếng Anh</option>
       </select>
     </label>
-    <label class="sel" title="Gõ những gì">
+    <label class="field"><span>Cách gõ</span>
       <select id="typing">
         <option value="full">Gõ cả câu</option>
         <option value="target">Chỉ gõ từ mới</option>
       </select>
     </label>
-  </div>
-  <div class="status">
-    <span class="pill"><b id="counter">0/0</b></span>
-    <button id="pyToggle" class="icon on" title="Hiện / ẩn pinyin" aria-pressed="true">拼</button>
-    <button id="autoToggle" class="icon on" title="Tự đọc khi làm xong câu" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg></button>
-  </div>
-  <div class="bar"><div id="progress"></div></div>
-</header>
+    <div class="toggles">
+      <button id="pyToggle" class="chip-toggle on" aria-pressed="true" title="Hiện pinyin trên chữ Hán đã gõ">Pinyin</button>
+      <button id="autoToggle" class="chip-toggle on" aria-pressed="true" title="Tự đọc câu khi làm xong">Tự đọc</button>
+    </div>
+  </section>
 
-<main class="stage">
-  <p id="vi" class="vi"></p>
-  <div id="rows" class="rows"></div>
-  <section id="summary" class="summary" hidden></section>
-  <p id="empty" class="empty-msg" hidden></p>
+  <article class="study" id="study">
+    <div class="study-meta">
+      <span id="lvBadge" class="badge"></span>
+      <span id="counter" class="counter">0/0</span>
+      <span class="spacer"></span>
+      <button id="star" class="icon-btn" title="Đánh dấu câu này"><svg viewBox="0 0 24 24"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg></button>
+    </div>
+    <p class="prompt-label" id="promptLabel">Câu tiếng Việt</p>
+    <p id="vi" class="vi"></p>
+    <div id="rows" class="rows"></div>
+    <section id="summary" class="summary" hidden></section>
+    <p id="empty" class="empty-msg" hidden></p>
+    <div class="study-actions">
+      <button id="prev" class="act" title="Câu trước (PageUp)"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg><span>Câu trước</span></button>
+      <button id="play" class="act" title="Nghe (Ctrl+Enter)"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6"/><path d="M18.5 6.5a8 8 0 0 1 0 11"/></svg><span>Nghe</span></button>
+      <button id="hint" class="act primary" title="Gợi ý từ này (Shift+Enter)"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg><span>Gợi ý</span></button>
+      <button id="next" class="act" title="Câu sau (PageDown)"><span>Câu sau</span><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+    </div>
+  </article>
+
+  <p class="help"><kbd>Enter</kbd> kiểm tra / câu tiếp · <kbd>Shift</kbd>+<kbd>Enter</kbd> gợi ý · <kbd class="mod">Ctrl</kbd>+<kbd>Enter</kbd> nghe · <kbd>PageUp</kbd>/<kbd>PageDown</kbd> đổi câu</p>
 </main>
-
-<nav class="dock" aria-label="Điều khiển">
-  <button id="prev" title="Câu trước (PageUp)"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
-  <button id="play" class="primary" title="Nghe (Ctrl+Enter)"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6"/><path d="M18.5 6.5a8 8 0 0 1 0 11"/></svg></button>
-  <button id="hint" title="Gợi ý từ này (Shift+Enter)"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
-  <button id="star" title="Đánh dấu ôn lại"><svg viewBox="0 0 24 24"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg></button>
-  <span class="sep"></span>
-  <button id="next" title="Câu sau (PageDown)"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
-</nav>
-<p class="help">Gõ <b>pinyin không dấu</b> (vd: <i>nihao</i>) hoặc chữ Hán · <kbd>Enter</kbd> kiểm tra / câu tiếp · <kbd>Shift</kbd>+<kbd>Enter</kbd> gợi ý · <kbd class="mod">Ctrl</kbd>+<kbd>Enter</kbd> nghe · Câu gõ sai hoặc phải xem gợi ý sẽ vào mục <b>Cần ôn lại</b></p>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
+<script src="common.js"></script>
 <script src="vendor/pinyin-pro.js"></script>
 <script src="data/hsk1.js"></script>
 <script src="data/hsk2.js"></script>

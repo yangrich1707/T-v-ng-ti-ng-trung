@@ -22,6 +22,8 @@ Có hai trang, chuyển qua lại bằng thanh **Luyện câu / Từ vựng** �
 - **Luyện câu** (`index.html`): nghe – chép cả câu Việt → Trung → Anh.
 - **Từ vựng** (`tu-vung.html`): luyện từng từ một.
 
+Lần đầu mở mỗi trang sẽ có bảng **Cách học** (mở lại bằng nút `?`). Góc trên hiện số câu/từ đã học hôm nay và số ngày học liên tiếp.
+
 ## Trang Từ vựng
 
 Hiện **nghĩa tiếng Việt**, bạn gõ lại từ. Ô gợi ý cho biết từ có mấy chữ / mấy chữ cái; bấm Gợi ý để mở dần từng chữ.
@@ -71,7 +73,8 @@ Mỗi câu hiện **tiếng Việt** ở trên, bên dưới là các ô trống
 
 | File | Nội dung |
 |------|----------|
-| `index.html`, `style.css`, `app.js` | Giao diện và logic luyện tập |
+| `index.html`, `app.js` | Trang Luyện câu |
+| `style.css`, `common.js` | Giao diện và phần dùng chung (thống kê hôm nay, hướng dẫn, thông báo) |
 | `data/hsk1.js` … `data/hsk5.js` | Dữ liệu câu theo cấp — thêm câu mới vào đây |
 | `tu-vung.html`, `tu-vung.js` | Trang Từ vựng |
 | `data/zh-words.js`, `data/en-words.js` | Từ vựng HSK 3.0 và tiếng Anh A1–B2 (tạo bằng `tools/build_words.py`) |

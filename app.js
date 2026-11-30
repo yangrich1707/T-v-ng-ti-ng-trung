@@ -4,7 +4,8 @@
   const PUNCT = /^[^\p{L}\p{N}]+$/u;
   const HAN = /\p{Script=Han}/u;
   const HAS_PY = typeof window.pinyinPro !== "undefined";
-  const IS_MAC = /Mac|iPhone|iPad/i.test(navigator.platform || navigator.userAgent);
+  const IS_MAC = window.HocTu.IS_MAC;
+  const toast = (m, k) => window.HocTu.toast(m, k);
 
   // ---------- Lưu trữ cục bộ (an toàn khi bị chặn) ----------
   const KEY = "hoctu-v2";
@@ -37,8 +38,7 @@
     const card = { id: d[2].replace(/[\s*]|\[[^\]]*\]/g, ""), lv: d[0], vi: d[1], zh: parse(d[2]), en: parse(d[3]) };
     if (seen.has(card.id)) return null;
     seen.add(card.id);
-    addPinyin(card.zh);
-    return card;
+    return card; // pinyin được tính khi mở tới câu (loadCard) để trang mở nhanh hơn
   }).filter(Boolean).sort((a, b) => a.lv - b.lv); // sort ổn định: giữ thứ tự dễ → khó trong cùng cấp
 
   // Tính pinyin trên cả câu để thư viện hiểu ngữ cảnh (vd: 长得 → zhǎng de)
@@ -87,6 +87,7 @@
 
   function loadCard() {
     const card = order[idx];
+    if (card && !card.pyDone) { addPinyin(card.zh); card.pyDone = true; }
     slots = [];
     if (card) for (const lang of langs()) card[lang].forEach((t, i) => {
       if (!t.punct && (prefs.typing === "full" || t.target)) slots.push({ lang, i });
@@ -114,22 +115,31 @@
     const rows = $("#rows"), vi = $("#vi"), sum = $("#summary"), empty = $("#empty");
     rows.innerHTML = ""; sum.hidden = true;
     empty.hidden = !!card; empty.textContent = emptyText();
-    vi.hidden = !card;
+    vi.hidden = !card; $("#promptLabel").hidden = !card;
+    $("#lvBadge").hidden = !card;
     updateTop();
     if (!card) return;
 
-    vi.innerHTML = "";
-    vi.append(el("span", "lv", "HSK " + card.lv), card.vi);
+    vi.textContent = card.vi;
+    $("#lvBadge").textContent = "HSK " + card.lv;
 
     const finished = pos >= slots.length;
     const active = langs();
     const show = finished ? ["zh", "en"] : active;
     let input = null;
 
-    for (const lang of show) {
+    const cur = slots[pos];
+    show.forEach((lang, li) => {
       const ref = !active.includes(lang);
-      const row = el("div", "row " + lang + (ref ? " ref" : ""));
-      row.append(el("div", "row-label", lang === "zh" ? "TIẾNG TRUNG" : "TIẾNG ANH"));
+      const mine = slots.filter((x) => x.lang === lang);
+      const doneAll = !ref && mine.every((x) => slots.indexOf(x) < pos);
+      const isNow = !ref && cur && cur.lang === lang;
+      const row = el("div", "row " + lang + (ref ? " ref" : "") + (isNow ? " active-row" : ""));
+      const label = el("div", "row-label" + (isNow ? " now" : doneAll ? " ok" : ""));
+      label.append(el("span", "step", ref ? "i" : doneAll ? "✓" : String(active.indexOf(lang) + 1)),
+        el("span", null, lang === "zh" ? "Tiếng Trung" : "Tiếng Anh"),
+        el("span", "state", ref ? "· tham khảo" : isNow ? "· đang gõ" : doneAll ? "· xong" : "· tiếp theo"));
+      row.append(label);
       card[lang].forEach((tok, i) => {
         if (tok.punct) { row.append(el("span", "punct", tok.text)); return; }
         const s = ref ? -1 : slots.findIndex((x) => x.lang === lang && x.i === i);
@@ -138,6 +148,7 @@
         if (tok.target) slot.classList.add("target");
         if (ref || s === -1 || s < pos) {
           slot.classList.add("done");
+          if (s === pos - 1 && s >= 0) slot.classList.add("just");
           if (s === -1 && !ref) slot.classList.add("given");
           if (hinted.has(s)) slot.classList.add("hinted");
           if (lang === "zh" && prefs.py) slot.append(el("span", "py", tok.py));
@@ -160,7 +171,7 @@
         row.append(slot);
       });
       rows.append(row);
-    }
+    });
 
     if (finished) renderSummary(card);
     if (input) { bindInput(input); input.focus({ preventScroll: true }); }
@@ -174,10 +185,10 @@
     if (tz) word.append(el("span", "han", tz.text), el("span", "wpy", tz.py));
     if (te) word.append(el("span", "wen", te.text));
     const stats = el("div", "stats", `Sai ${wrongs} lần · Gợi ý ${hinted.size} lần`);
-    const go = el("button", "go", idx < order.length - 1 ? "Câu tiếp →  (Enter)" : "Học lại từ đầu  (Enter)");
+    const go = el("button", "btn primary", idx < order.length - 1 ? "Câu tiếp  →" : "Học lại từ đầu");
     go.id = "go-next";
     go.addEventListener("click", next);
-    sum.append(el("div", "stats", "TỪ MỚI"), word, stats);
+    sum.append(el("div", "label", "TỪ MỚI CỦA CÂU"), word, stats);
     if (lastResult) sum.append(el("div", "result " + (lastResult === "added" ? "bad" : "good"),
       lastResult === "added" ? "Đã thêm vào mục Cần ôn lại" : "Đã làm đúng hết, câu này rời khỏi mục Cần ôn lại"));
     sum.append(go);
@@ -234,6 +245,10 @@
   function finishCard() {
     const card = order[idx];
     doneSet.add(card.id);
+    window.HocTu.bump();
+    if (wrongs === 0 && hinted.size === 0) {
+      const st = $("#study"); st.classList.add("flash-ok"); setTimeout(() => st.classList.remove("flash-ok"), 900);
+    }
     if (wrongs > 0 || hinted.size > 0) {
       reviewSet.add(card.id); lastResult = "added";
     } else if (reviewSet.has(card.id)) {
@@ -250,7 +265,7 @@
     const t = card[s.lang][s.i];
     hinted.add(pos);
     if (s.lang === "zh") speak(t.text, "zh");
-    toast(s.lang === "zh" ? `${t.text}  ${t.py}` : t.text);
+    toast(s.lang === "zh" ? `Gợi ý: ${t.text}  ${t.py}` : `Gợi ý: ${t.text}`, "hint-toast");
     advance();
   }
 
@@ -319,17 +334,8 @@
     for (const lang of list) synth.speak(utter(text(lang), lang));
   }
 
-  // ---------- Thông báo ----------
-  let toastTimer;
-  function toast(msg) {
-    const t = $("#toast");
-    t.textContent = msg; t.classList.add("show");
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
-  }
-
   // ---------- Sự kiện ----------
-  if (IS_MAC) document.querySelectorAll("kbd.mod").forEach((k) => { k.textContent = "⌘"; });
+  window.HocTu.setupOnboard("cau");
   const levelSel = $("#level"), modeSel = $("#mode"), typingSel = $("#typing");
   levelSel.value = prefs.level; modeSel.value = prefs.mode; typingSel.value = prefs.typing;
   if (levelSel.value !== prefs.level) { prefs.level = "all"; levelSel.value = "all"; }
@@ -364,7 +370,7 @@
     else if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); speakCard(); }
   });
   // Bấm vào vùng trống thì đưa con trỏ về ô đang gõ
-  $(".stage").addEventListener("click", (e) => {
+  $("#study").addEventListener("click", (e) => {
     if (e.target.closest("button")) return;
     $(".slot.cur input")?.focus();
   });
