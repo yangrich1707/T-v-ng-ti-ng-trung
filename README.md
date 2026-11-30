@@ -31,7 +31,8 @@ Hiện **nghĩa tiếng Việt**, bạn gõ lại từ. Ô gợi ý cho biết t
 | Bộ từ | Số từ | Cấp |
 |-------|------:|-----|
 | Tiếng Trung · HSK 3.0 | 5341 | cấp 1–6: 504 / 746 / 948 / 970 / 1053 / 1120 từ |
-| Tiếng Anh · IELTS | 6594 | A1 / A2 / B1 / B2: 1035 / 1192 / 2058 / 2309 từ (B2 ≈ IELTS 5.5–6.5) |
+| Tiếng Anh · IELTS cốt lõi | 201 (đợt 1) | B1 / B2 / học thuật 6.5+: 59 / 100 / 42 từ, **soạn tay**: một nghĩa chính + câu ví dụ đúng nghĩa, lọc theo 7 chủ đề IELTS |
+| Tiếng Anh · mở rộng (nghĩa tự động) | 6594 | A1 / A2 / B1 / B2: 1035 / 1192 / 2058 / 2309 từ (B2 ≈ IELTS 5.5–6.5) |
 
 - Trong mỗi cấp, từ được xếp theo tần suất sử dụng: từ hay gặp trước, từ hiếm sau. Có thể chọn **Trộn ngẫu nhiên**.
 - Tiếng Trung: gõ pinyin không dấu hoặc chữ Hán. Từ đa âm (行, 长, 得…) gõ cách đọc nào cũng được.

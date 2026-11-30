@@ -12,17 +12,18 @@
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
   };
   const saved = store.get(KEY, {});
-  const prefs = Object.assign({ deck: "zh", level: { zh: "1", en: "1" }, order: "seq", auto: true }, saved.prefs || {});
+  const prefs = Object.assign({ deck: "zh", level: {}, order: "seq", auto: true }, saved.prefs || {});
+  prefs.level = Object.assign({ zh: "1", core: "1", en: "1" }, prefs.level);
   const sets = {};
   for (const name of ["known", "review", "stars"]) {
-    sets[name] = { zh: new Set(saved[name]?.zh || []), en: new Set(saved[name]?.en || []) };
+    sets[name] = { zh: new Set(saved[name]?.zh || []), core: new Set(saved[name]?.core || []), en: new Set(saved[name]?.en || []) };
   }
   const posMap = saved.pos || {};
   const persist = () => store.set(KEY, {
     prefs, pos: posMap,
-    known: { zh: [...sets.known.zh], en: [...sets.known.en] },
-    review: { zh: [...sets.review.zh], en: [...sets.review.en] },
-    stars: { zh: [...sets.stars.zh], en: [...sets.stars.en] },
+    known: { zh: [...sets.known.zh], core: [...sets.known.core], en: [...sets.known.en] },
+    review: { zh: [...sets.review.zh], core: [...sets.review.core], en: [...sets.review.en] },
+    stars: { zh: [...sets.stars.zh], core: [...sets.stars.core], en: [...sets.stars.en] },
   });
 
   // ---------- Chuẩn hóa ----------
@@ -42,6 +43,16 @@
         return { id: r[1], lv: r[0], word: r[1], py: r[2], vi: r[3], en: r[4], pos: r[5],
           keys: readings.map(normPy), units: [...r[1]] };
       }),
+      cards: null,
+    },
+    core: {
+      name: "Tiếng Anh · IELTS cốt lõi",
+      levels: [["1", "Nền tảng · B1"], ["2", "IELTS 5.5–6.0 · B2"], ["3", "IELTS 6.5+ · học thuật"]],
+      topics: [["edu", "Giáo dục"], ["work", "Công việc"], ["env", "Môi trường"], ["tech", "Công nghệ"], ["health", "Sức khỏe"], ["soc", "Xã hội"], ["acad", "Từ nối & học thuật"]],
+      tag: (lv) => ["", "B1", "B2", "6.5+"][lv],
+      file: "data/ielts-core.js",
+      build: () => (window.IELTS_CORE || []).map((r) => ({ id: r[1], lv: r[0], word: r[1], ipa: r[2], pos: r[3], vi: r[4],
+        exEn: r[5], exVi: r[6], topic: r[7], units: [...r[1]] })),
       cards: null,
     },
     en: {
@@ -75,7 +86,8 @@
 
   function buildOrder() {
     const lv = levelVal(), all = deck().cards;
-    order = lv === "review" ? all.filter((c) => set("review").has(c.id))
+    order = lv.startsWith("t:") ? all.filter((c) => c.topic === lv.slice(2))
+      : lv === "review" ? all.filter((c) => set("review").has(c.id))
       : lv === "star" ? all.filter((c) => set("stars").has(c.id))
       : lv === "all" ? all : all.filter((c) => c.lv === +lv);
     if (prefs.order === "shuffle") order = shuffle(order, (Date.now() % 100000) + 7);
@@ -100,6 +112,7 @@
     const add = (v, t) => { const o = el("option", null, t); o.value = v; sel.append(o); };
     add("all", "Tất cả (dễ → khó)");
     for (const [v, t] of deck().levels) add(v, t);
+    for (const [v, t] of deck().topics || []) add("t:" + v, "Chủ đề: " + t);
     add("review", `Cần ôn lại (${set("review").size})`);
     add("star", `★ Đã đánh dấu (${set("stars").size})`);
     sel.value = levelVal();
@@ -135,7 +148,8 @@
     const isZh = prefs.deck === "zh";
 
     $("#lvTag").textContent = deck().tag(card.lv);
-    $("#posTag").textContent = card.pos || "";
+    const topicName = (deck().topics || []).find((t) => t[0] === card.topic)?.[1];
+    $("#posTag").textContent = [card.pos, topicName].filter(Boolean).join(" · ");
     $("#posTag").hidden = !card.pos;
     $("#star").hidden = false;
     $("#meaning").textContent = card.vi;
@@ -261,7 +275,7 @@
   function isCorrect(card, raw) {
     const s = raw.trim();
     if (!s) return false;
-    if (prefs.deck === "en") return normEn(s) === normEn(card.word);
+    if (prefs.deck !== "zh") return normEn(s) === normEn(card.word);
     if (HAN.test(s)) return s.replace(/\s/g, "") === card.word;
     const p = normPy(s);
     return card.keys.some((k) => p === k || p === k.replace(/v/g, "u"));
