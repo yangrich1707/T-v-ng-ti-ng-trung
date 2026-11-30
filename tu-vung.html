@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Từ vựng Trung – Anh</title>
+  <meta name="description" content="Luyện từ vựng HSK 3.0 cấp 1–6 và tiếng Anh CEFR A1–B2 (≈ IELTS 6.0): xem nghĩa tiếng Việt, gõ lại từ.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="wv">
+<header class="top">
+  <div class="brand">Học từ <span class="zh">中</span>·<span class="en">EN</span></div>
+  <nav class="tabs" aria-label="Chọn trang">
+    <a href="index.html">Luyện câu</a>
+    <a href="tu-vung.html" class="active" aria-current="page">Từ vựng</a>
+  </nav>
+  <div class="controls">
+    <label class="sel" title="Bộ từ">
+      <select id="deck">
+        <option value="zh">Tiếng Trung · HSK 3.0</option>
+        <option value="en">Tiếng Anh · IELTS</option>
+      </select>
+    </label>
+    <label class="sel" title="Cấp độ"><select id="level"></select></label>
+    <label class="sel" title="Thứ tự">
+      <select id="order">
+        <option value="seq">Dễ → khó</option>
+        <option value="shuffle">Trộn ngẫu nhiên</option>
+      </select>
+    </label>
+  </div>
+  <div class="status">
+    <span class="pill" title="Số từ đã thuộc trong mục này"><b id="known">0</b>&nbsp;thuộc</span>
+    <span class="pill"><b id="counter">0/0</b></span>
+    <button id="autoToggle" class="icon on" title="Tự đọc từ khi trả lời xong" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg></button>
+  </div>
+  <div class="bar"><div id="progress"></div></div>
+</header>
+
+<main class="stage wv-stage">
+  <section id="card" class="wv-card" aria-live="polite">
+    <div class="wv-tags"><span id="lvTag" class="lv"></span><span id="posTag" class="wv-pos"></span></div>
+    <p id="meaning" class="wv-meaning"></p>
+    <p id="sub" class="wv-sub"></p>
+    <div id="hintRow" class="wv-hint" aria-label="Gợi ý độ dài"></div>
+    <div class="wv-answer-row">
+      <input id="answer" class="wv-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Gõ từ">
+    </div>
+    <div class="wv-actions">
+      <button id="check" class="wv-btn primary">Kiểm tra <span class="kbds"><kbd>Enter</kbd></span></button>
+      <button id="hintBtn" class="wv-btn">Gợi ý <span class="kbds"><kbd>Shift</kbd>+<kbd>Enter</kbd></span></button>
+      <button id="giveUp" class="wv-btn ghost">Không biết</button>
+    </div>
+    <div id="reveal" class="wv-reveal" hidden></div>
+  </section>
+  <p id="empty" class="empty-msg" hidden></p>
+</main>
+
+<nav class="dock" aria-label="Điều khiển">
+  <button id="prev" title="Từ trước (PageUp)"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+  <button id="play" class="primary" title="Nghe (Ctrl+Enter)"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6"/><path d="M18.5 6.5a8 8 0 0 1 0 11"/></svg></button>
+  <button id="star" title="Đánh dấu ôn lại"><svg viewBox="0 0 24 24"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg></button>
+  <span class="sep"></span>
+  <button id="next" title="Từ sau (PageDown)"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+</nav>
+<p class="help">Tiếng Trung: gõ <b>pinyin không dấu</b> (vd: <i>xuesheng</i>) hoặc chữ Hán · <kbd>Enter</kbd> kiểm tra / từ tiếp · <kbd>Shift</kbd>+<kbd>Enter</kbd> gợi ý từng chữ · <kbd class="mod">Ctrl</kbd>+<kbd>Enter</kbd> nghe · Từ gõ sai, xem gợi ý hoặc bấm "Không biết" sẽ vào mục <b>Cần ôn lại</b></p>
+<p class="credits">Nguồn: cấp HSK 3.0 và pinyin từ complete-hsk-vocabulary (CC-CEDICT) · nghĩa Trung–Việt từ CVDICT (Phong Phan, CC BY-SA 4.0) · cấp CEFR từ CEFR-J Wordlist (Tono Lab, TUFS) · nghĩa Anh–Việt từ Từ điển Anh-Việt β (catusf/tudien) · tần suất từ FrequencyWords.</p>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="data/zh-words.js"></script>
+<script src="data/en-words.js"></script>
+<script src="data/hsk1.js"></script>
+<script src="data/hsk2.js"></script>
+<script src="data/hsk3.js"></script>
+<script src="data/hsk4.js"></script>
+<script src="data/hsk5.js"></script>
+<script src="tu-vung.js"></script>
+</body>
+</html>

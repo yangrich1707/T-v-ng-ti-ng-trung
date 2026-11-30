@@ -2,8 +2,6 @@
 
 Dự án hỗ trợ học và ôn tập **từ vựng tiếng Trung** dành cho người Việt.
 
-> ⚠️ Dự án đang ở giai đoạn khởi tạo. Các mục dưới đây là định hướng ban đầu và sẽ được cập nhật khi có mã nguồn/nội dung thực tế.
-
 ## Mục tiêu
 
 - Tập hợp từ vựng tiếng Trung kèm **chữ Hán**, **pinyin** và **nghĩa tiếng Việt**.
@@ -19,7 +17,35 @@ Dự án hỗ trợ học và ôn tập **từ vựng tiếng Trung** dành cho 
 
 **Xem trang web:** https://yangrich1707.github.io/T-v-ng-ti-ng-trung/
 
-## Cách học
+Có hai trang, chuyển qua lại bằng thanh **Luyện câu / Từ vựng** ở trên cùng:
+
+- **Luyện câu** (`index.html`): nghe – chép cả câu Việt → Trung → Anh.
+- **Từ vựng** (`tu-vung.html`): luyện từng từ một.
+
+## Trang Từ vựng
+
+Hiện **nghĩa tiếng Việt**, bạn gõ lại từ. Ô gợi ý cho biết từ có mấy chữ / mấy chữ cái; bấm Gợi ý để mở dần từng chữ.
+
+| Bộ từ | Số từ | Cấp |
+|-------|------:|-----|
+| Tiếng Trung · HSK 3.0 | 5341 | cấp 1–6: 504 / 746 / 948 / 970 / 1053 / 1120 từ |
+| Tiếng Anh · IELTS | 6594 | A1 / A2 / B1 / B2: 1035 / 1192 / 2058 / 2309 từ (B2 ≈ IELTS 5.5–6.5) |
+
+- Trong mỗi cấp, từ được xếp theo tần suất sử dụng: từ hay gặp trước, từ hiếm sau. Có thể chọn **Trộn ngẫu nhiên**.
+- Tiếng Trung: gõ pinyin không dấu hoặc chữ Hán. Từ đa âm (行, 长, 得…) gõ cách đọc nào cũng được.
+- Trả lời xong sẽ hiện chữ Hán + pinyin (hoặc từ tiếng Anh + phiên âm IPA), nút nghe và **câu ví dụ** lấy từ bộ câu Luyện câu (nếu có).
+- Gõ sai, xem gợi ý hoặc bấm **Không biết** → từ vào mục **Cần ôn lại**. Trả lời đúng ngay lần đầu → từ được tính là đã thuộc và rời mục ôn lại.
+- Trang nhớ vị trí bạn đang học ở từng cấp.
+
+Dữ liệu từ vựng được tạo tự động bằng `tools/build_words.py` từ các nguồn mở:
+cấp HSK 3.0 + pinyin ([complete-hsk-vocabulary](https://github.com/drkameleon/complete-hsk-vocabulary), dựa trên CC-CEDICT),
+nghĩa Trung–Việt ([CVDICT](https://github.com/ph0ngp/CVDICT), Phong Phan, CC BY-SA 4.0),
+cấp CEFR ([CEFR-J Wordlist 1.5](https://github.com/openlanguageprofiles/olp-en-cefrj), Tono Laboratory, TUFS),
+nghĩa Anh–Việt + IPA ([Từ điển Anh-Việt β](https://github.com/catusf/tudien)),
+tần suất ([FrequencyWords](https://github.com/hermitdave/FrequencyWords)).
+Nghĩa lấy tự động nên đôi khi chưa sát; gặp từ nghĩa lạ hãy báo để sửa.
+
+## Trang Luyện câu
 
 Mỗi câu hiện **tiếng Việt** ở trên, bên dưới là các ô trống để gõ lại câu **tiếng Trung**, rồi câu **tiếng Anh**.
 
@@ -47,6 +73,8 @@ Mỗi câu hiện **tiếng Việt** ở trên, bên dưới là các ô trống
 |------|----------|
 | `index.html`, `style.css`, `app.js` | Giao diện và logic luyện tập |
 | `data/hsk1.js` … `data/hsk5.js` | Dữ liệu câu theo cấp — thêm câu mới vào đây |
+| `tu-vung.html`, `tu-vung.js` | Trang Từ vựng |
+| `data/zh-words.js`, `data/en-words.js` | Từ vựng HSK 3.0 và tiếng Anh A1–B2 (tạo bằng `tools/build_words.py`) |
 | `vendor/pinyin-pro.js` | Thư viện chuyển chữ Hán → pinyin (MIT) |
 
 ## Thêm câu mới
