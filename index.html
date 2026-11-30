@@ -2,69 +2,63 @@
 <html lang="vi">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Từ vựng tiếng Trung</title>
-  <style>
-    :root { --bg: #fafaf7; --fg: #1d1d1f; --muted: #6b6b6b; --line: #e3e3de; --accent: #c0392b; }
-    @media (prefers-color-scheme: dark) {
-      :root { --bg: #161616; --fg: #ededed; --muted: #9a9a9a; --line: #2e2e2e; --accent: #e57368; }
-    }
-    * { box-sizing: border-box; }
-    body { margin: 0; background: var(--bg); color: var(--fg);
-           font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans SC", sans-serif; }
-    main { max-width: 760px; margin: 0 auto; padding: 32px 16px 64px; }
-    h1 { margin: 0 0 4px; font-size: 1.8rem; }
-    p.sub { margin: 0 0 24px; color: var(--muted); }
-    input { width: 100%; padding: 10px 12px; font-size: 1rem; border: 1px solid var(--line);
-            border-radius: 8px; background: transparent; color: var(--fg); margin-bottom: 16px; }
-    .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; }
-    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
-    th { font-size: .85rem; color: var(--muted); font-weight: 600; }
-    td.han { font-size: 1.4rem; color: var(--accent); white-space: nowrap; }
-    td.py { font-style: italic; white-space: nowrap; }
-    #empty { color: var(--muted); display: none; }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Học từ Trung – Anh</title>
+  <meta name="description" content="Luyện nghe – chép từ vựng tiếng Trung (HSK1–5) và tiếng Anh (đến IELTS 6.0) từ câu tiếng Việt.">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main>
-  <h1>Từ vựng tiếng Trung</h1>
-  <p class="sub">Chữ Hán · Pinyin · Nghĩa tiếng Việt</p>
-  <input id="q" type="search" placeholder="Tìm theo chữ Hán, pinyin hoặc nghĩa…" aria-label="Tìm từ">
-  <div class="table-wrap">
-    <table>
-      <thead><tr><th>Chữ Hán</th><th>Pinyin</th><th>Nghĩa</th><th>Ví dụ</th></tr></thead>
-      <tbody id="rows"></tbody>
-    </table>
+<header class="top">
+  <div class="brand">Học từ <span class="zh">中</span>·<span class="en">EN</span></div>
+  <div class="controls">
+    <label class="sel" title="Cấp độ">
+      <select id="level">
+        <option value="all">Tất cả (dễ → khó)</option>
+        <option value="1">HSK1 · A1</option>
+        <option value="2">HSK2 · A2</option>
+        <option value="3">HSK3 · B1</option>
+        <option value="4">HSK4 · B1+</option>
+        <option value="5">HSK5 · B2 (IELTS 6.0)</option>
+        <option value="star">★ Đã đánh dấu</option>
+      </select>
+    </label>
+    <label class="sel" title="Chế độ luyện">
+      <select id="mode">
+        <option value="both">Trung + Anh</option>
+        <option value="zh">Chỉ tiếng Trung</option>
+        <option value="en">Chỉ tiếng Anh</option>
+      </select>
+    </label>
   </div>
-  <p id="empty">Không tìm thấy từ nào.</p>
+  <div class="status">
+    <span class="pill" title="Thời gian học"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><b id="timer">00:00</b></span>
+    <span class="pill"><b id="counter">0/0</b></span>
+    <button id="pyToggle" class="icon on" title="Hiện / ẩn pinyin" aria-pressed="true">拼</button>
+    <button id="autoToggle" class="icon on" title="Tự đọc khi làm xong câu" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg></button>
+  </div>
+  <div class="bar"><div id="progress"></div></div>
+</header>
+
+<main class="stage">
+  <p id="vi" class="vi"></p>
+  <div id="rows" class="rows"></div>
+  <section id="summary" class="summary" hidden></section>
+  <p id="empty" class="empty-msg" hidden>Chưa có câu nào được đánh dấu ★. Bấm ngôi sao ở câu bất kỳ để lưu lại ôn sau.</p>
 </main>
-<script>
-  const words = [
-    { han: "你好", py: "nǐ hǎo", vi: "xin chào", ex: "你好，我叫小明。" },
-    { han: "谢谢", py: "xièxie", vi: "cảm ơn", ex: "谢谢你的帮助。" }
-  ];
-  const rows = document.getElementById("rows");
-  const empty = document.getElementById("empty");
-  const strip = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-  function render(q) {
-    const k = strip(q.trim());
-    const list = words.filter(w => !k || [w.han, w.py, w.vi, w.ex].some(f => strip(f).includes(k)));
-    rows.innerHTML = "";
-    for (const w of list) {
-      const tr = document.createElement("tr");
-      for (const [cls, val] of [["han", w.han], ["py", w.py], ["", w.vi], ["", w.ex]]) {
-        const td = document.createElement("td");
-        if (cls) td.className = cls;
-        td.textContent = val;
-        tr.appendChild(td);
-      }
-      rows.appendChild(tr);
-    }
-    empty.style.display = list.length ? "none" : "block";
-  }
-  document.getElementById("q").addEventListener("input", e => render(e.target.value));
-  render("");
-</script>
+
+<nav class="dock" aria-label="Điều khiển">
+  <button id="prev" title="Câu trước (PageUp)"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+  <button id="play" class="primary" title="Nghe (Ctrl+Enter)"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6"/><path d="M18.5 6.5a8 8 0 0 1 0 11"/></svg></button>
+  <button id="hint" title="Gợi ý từ này (Shift+Enter)"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+  <button id="star" title="Đánh dấu ôn lại"><svg viewBox="0 0 24 24"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg></button>
+  <span class="sep"></span>
+  <button id="next" title="Câu sau (PageDown)"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+</nav>
+<p class="help">Gõ <b>pinyin không dấu</b> (vd: <i>nihao</i>) hoặc chữ Hán · <kbd>Enter</kbd> kiểm tra / câu tiếp · <kbd>Shift</kbd>+<kbd>Enter</kbd> gợi ý · <kbd>Ctrl</kbd>+<kbd>Enter</kbd> nghe</p>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="vendor/pinyin-pro.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
 </body>
 </html>
