@@ -48,11 +48,13 @@
     core: {
       name: "Tiếng Anh · IELTS cốt lõi",
       levels: [["1", "Nền tảng · B1"], ["2", "IELTS 5.5–6.0 · B2"], ["3", "IELTS 6.5+ · học thuật"]],
-      topics: [["edu", "Giáo dục"], ["work", "Công việc"], ["env", "Môi trường"], ["tech", "Công nghệ"], ["health", "Sức khỏe"], ["soc", "Xã hội"], ["acad", "Từ nối & học thuật"]],
+      topics: [["edu", "Giáo dục"], ["work", "Công việc"], ["env", "Môi trường"], ["tech", "Công nghệ"], ["health", "Sức khỏe"],
+        ["soc", "Xã hội"], ["media", "Truyền thông"], ["travel", "Du lịch"], ["city", "Đô thị & nhà ở"], ["law", "Tội phạm & pháp luật"],
+        ["task1", "Mô tả biểu đồ (Task 1)"], ["acad", "Từ nối & học thuật"]],
       tag: (lv) => ["", "B1", "B2", "6.5+"][lv],
-      file: "data/ielts-core.js",
+      file: ["data/ielts-core.js", "data/ielts-core-2.js"],
       build: () => (window.IELTS_CORE || []).map((r) => ({ id: r[1], lv: r[0], word: r[1], ipa: r[2], pos: r[3], vi: r[4],
-        exEn: r[5], exVi: r[6], topic: r[7], units: [...r[1]] })),
+        exEn: r[5], exVi: r[6], topic: r[7], units: [...r[1]] })).sort((a, b) => a.lv - b.lv),
       cards: null,
     },
     en: {
@@ -399,7 +401,10 @@
     const d = deck();
     $("#loading").hidden = false; $("#body").hidden = true; $("#empty").hidden = true;
     try {
-      if (!d.cards) { await loadScript(d.file); d.cards = d.build(); }
+      if (!d.cards) {
+        for (const f of [].concat(d.file)) await loadScript(f); // tải lần lượt: đợt 1 rồi đợt 2
+        d.cards = d.build();
+      }
     } catch (e) {
       $("#loading").textContent = "Không tải được dữ liệu từ vựng. Kiểm tra mạng rồi tải lại trang.";
       return;

@@ -22,6 +22,8 @@ Có hai trang, chuyển qua lại bằng thanh **Luyện câu / Từ vựng** �
 - **Luyện câu** (`index.html`): nghe – chép cả câu Việt → Trung → Anh.
 - **Từ vựng** (`tu-vung.html`): luyện từng từ một.
 
+Nút **Giọng đọc** (ở hàng tùy chọn) để chọn giọng đọc tiếng Trung / tiếng Anh, chỉnh tốc độ và nghe thử; trang tự chọn giọng Phổ thông chuẩn tốt nhất trên máy (không dùng giọng Quảng Đông) và có hướng dẫn cài giọng chuẩn cho iPhone, Mac, Android, Windows.
+
 Lần đầu mở mỗi trang sẽ có bảng **Cách học** (mở lại bằng nút `?`). Góc trên hiện số câu/từ đã học hôm nay và số ngày học liên tiếp.
 
 ## Trang Từ vựng
@@ -31,7 +33,7 @@ Hiện **nghĩa tiếng Việt**, bạn gõ lại từ. Ô gợi ý cho biết t
 | Bộ từ | Số từ | Cấp |
 |-------|------:|-----|
 | Tiếng Trung · HSK 3.0 | 5341 | cấp 1–6: 504 / 746 / 948 / 970 / 1053 / 1120 từ |
-| Tiếng Anh · IELTS cốt lõi | 201 (đợt 1) | B1 / B2 / học thuật 6.5+: 59 / 100 / 42 từ, **soạn tay**: một nghĩa chính + câu ví dụ đúng nghĩa, lọc theo 7 chủ đề IELTS |
+| Tiếng Anh · IELTS cốt lõi | 410 (đợt 1–2) | B1 / B2 / học thuật 6.5+: 114 / 202 / 94 từ, **soạn tay**: một nghĩa chính + câu ví dụ đúng nghĩa; lọc theo 12 chủ đề IELTS (gồm Truyền thông, Du lịch, Đô thị, Pháp luật, Mô tả biểu đồ Task 1) |
 | Tiếng Anh · mở rộng (nghĩa tự động) | 6594 | A1 / A2 / B1 / B2: 1035 / 1192 / 2058 / 2309 từ (B2 ≈ IELTS 5.5–6.5) |
 
 - Trong mỗi cấp, từ được xếp theo tần suất sử dụng: từ hay gặp trước, từ hiếm sau. Có thể chọn **Trộn ngẫu nhiên**.
@@ -80,6 +82,7 @@ Mỗi câu hiện **tiếng Việt** ở trên, bên dưới là các ô trống
 | `style.css`, `common.js` | Giao diện và phần dùng chung (thống kê hôm nay, hướng dẫn, thông báo) |
 | `data/hsk1.js` … `data/hsk5.js` | Dữ liệu câu theo cấp — thêm câu mới vào đây |
 | `tu-vung.html`, `tu-vung.js` | Trang Từ vựng |
+| `data/ielts-core.js`, `data/ielts-core-2.js` | Bộ IELTS cốt lõi soạn tay (đợt 1, đợt 2) |
 | `data/zh-words.js`, `data/en-words.js` | Từ vựng HSK 3.0 và tiếng Anh A1–B2 (tạo bằng `tools/build_words.py`) |
 | `vendor/pinyin-pro.js` | Thư viện chuyển chữ Hán → pinyin (MIT) |
 
