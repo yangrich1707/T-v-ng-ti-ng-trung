@@ -341,34 +341,8 @@
   const next = () => go(1);
   const prev = () => go(-1);
 
-  // ---------- Phát âm ----------
-  const synth = window.speechSynthesis;
-  let voices = [];
-  const loadVoices = () => { voices = synth ? synth.getVoices() : []; };
-  if (synth) { loadVoices(); synth.addEventListener?.("voiceschanged", loadVoices); }
-  function pickVoice(lang) {
-    const want = lang === "zh" ? /^zh[-_](CN|Hans)/i : /^en[-_](US|GB)/i;
-    const pre = lang === "zh" ? /^(zh|cmn)/i : /^en/i;
-    const list = voices.filter((v) => want.test(v.lang));
-    const pool = list.length ? list : voices.filter((v) => pre.test(v.lang));
-    return pool.find((v) => /natural|premium|enhanced/i.test(v.name)) || pool[0];
-  }
-  let warned = false;
-  function speak(text, lang) {
-    if (!synth) { toast("Trình duyệt không hỗ trợ đọc thành tiếng."); return; }
-    if (!warned && voices.length && !pickVoice(lang)) {
-      warned = true;
-      toast(lang === "zh"
-        ? (IS_MAC ? "Máy chưa có giọng đọc tiếng Trung: Cài đặt hệ thống → Trợ năng → Nội dung được đọc." : "Máy chưa có giọng đọc tiếng Trung: Settings → Time & language → Speech.")
-        : "Máy chưa có giọng đọc tiếng Anh.");
-    }
-    synth.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = lang === "zh" ? "zh-CN" : "en-US";
-    const v = pickVoice(lang); if (v) u.voice = v;
-    u.rate = lang === "zh" ? 0.8 : 0.9;
-    synth.speak(u);
-  }
+  // ---------- Phát âm: dùng bộ giọng đọc chung (common.js) ----------
+  const speak = (text, lang) => window.HocTu.speak(text, lang === "zh" ? "zh" : "en");
 
   // ---------- Sự kiện ----------
   window.HocTu.setupOnboard("tuvung");

@@ -254,3 +254,20 @@ kbd { font-family: var(--font-ui); font-size: .78em; border: 1px solid var(--lin
 .btn.cam { padding: 7px 12px; font-size: .85rem; text-decoration: none; }
 .study-meta { flex-wrap: wrap; row-gap: 6px; }
 .badge, .counter { white-space: nowrap; }
+
+/* ---------- Bảng Giọng đọc ---------- */
+.voice-btn::before { display: none; }
+.voice-panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; box-shadow: var(--shadow); display: grid; gap: 12px; }
+.vp-head { display: flex; align-items: center; justify-content: space-between; }
+.vp-head h2 { margin: 0; font-size: 1.02rem; }
+.vp-row { display: grid; grid-template-columns: minmax(0, 1fr) 170px auto; gap: 10px; align-items: end; }
+.vp-row select { width: 100%; }
+.vp-rate input { width: 100%; accent-color: var(--jade); height: 36px; }
+.vp-rate b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.vp-warn { margin: 0; padding: 8px 12px; border-radius: 10px; background: var(--amber-soft); color: var(--amber); font-size: .88rem; font-weight: 600; }
+.vp-tip { margin: 0; font-size: .86rem; color: var(--muted); line-height: 1.55; }
+.vp-tip b { color: var(--ink); }
+@media (max-width: 720px) {
+  .vp-row { grid-template-columns: 1fr auto; }
+  .vp-row .field:first-child { grid-column: 1 / -1; }
+}

@@ -289,49 +289,14 @@
   const next = () => go(1);
   const prev = () => go(-1);
 
-  // ---------- Phát âm (Web Speech API) ----------
-  const synth = window.speechSynthesis;
-  let voices = [];
-  const loadVoices = () => { voices = synth ? synth.getVoices() : []; };
-  if (synth) { loadVoices(); synth.addEventListener?.("voiceschanged", loadVoices); }
-
-  function pickVoice(lang) {
-    const want = lang === "zh" ? /^zh[-_](CN|Hans)/i : /^en[-_](US|GB)/i;
-    const pre = lang === "zh" ? /^(zh|cmn)/i : /^en/i;
-    const list = voices.filter((v) => want.test(v.lang));
-    const pool = list.length ? list : voices.filter((v) => pre.test(v.lang));
-    // Ưu tiên giọng tự nhiên (Edge "Natural", macOS "Premium/Enhanced")
-    return pool.find((v) => /natural|premium|enhanced/i.test(v.name)) || pool[0];
-  }
-
-  function utter(text, lang) {
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = lang === "zh" ? "zh-CN" : "en-US";
-    const v = pickVoice(lang); if (v) u.voice = v;
-    u.rate = lang === "zh" ? 0.85 : 0.9;
-    return u;
-  }
-
-  function speak(text, lang) {
-    if (!synth) return;
-    synth.cancel();
-    synth.speak(utter(text, lang));
-  }
-
-  let warnedVoice = false;
+  // ---------- Phát âm: dùng bộ giọng đọc chung (common.js) ----------
+  const speak = (text, lang) => window.HocTu.speak(text, lang);
   function speakCard() {
     const card = order[idx];
     if (!card) return;
-    if (!synth) { toast("Trình duyệt không hỗ trợ đọc thành tiếng."); return; }
-    synth.cancel();
     const text = (lang) => card[lang].map((t) => t.text).join(lang === "zh" ? "" : " ").replace(/ ([,.!?;:])/g, "$1");
     const list = pos >= slots.length ? ["zh", "en"] : langs();
-    if (!warnedVoice && voices.length && list.includes("zh") && !pickVoice("zh")) {
-      warnedVoice = true;
-      toast(IS_MAC ? "Máy chưa có giọng đọc tiếng Trung: vào Cài đặt hệ thống → Trợ năng → Nội dung được đọc để thêm."
-        : "Máy chưa có giọng đọc tiếng Trung: vào Settings → Time & language → Speech để thêm.");
-    }
-    for (const lang of list) synth.speak(utter(text(lang), lang));
+    window.HocTu.speak(list.map((l) => [text(l), l]));
   }
 
   // ---------- Sự kiện ----------
