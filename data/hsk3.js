@@ -233,7 +233,7 @@ window.SENTENCES.push(...[
 [3, "Nhà máy này mỗi năm sản xuất mười nghìn chiếc ô tô.", "这个 工厂 每 年 *生产 一万 辆 汽车 。", "This factory *produces ten thousand cars a year ."],
 [3, "Cuộc sống của chúng ta không thể thiếu nước.", "我们 的 *生命 离 不 开 水 。", "*Life cannot exist without water ."],
 [3, "Dạo này việc kinh doanh của anh ấy rất tốt.", "他 最近 的 *生意 很 好 。", "His *business has been very good recently ."],
-[3, "Đội chúng tôi cuối cùng đã giành chiến thắng.", "我们 队 最后 取得 了 *胜利 。", "Our team finally won the *victory ."],
+[3, "Đội chúng tôi cuối cùng đã giành chiến thắng.", "我们 队 最后 取得 了 *胜利 。", "Our team finally achieved *victory ."],
 [3, "Anh ấy đã mất việc vì công ty đóng cửa.", "因为 公司 倒闭 ， 他 *失去 了 工作 。", "He *lost his job because the company closed down ."],
 [3, "Thật ra cô ấy rất thông minh.", "*实际上 她 很 聪明 。", "*In fact , she is very smart ."],
 [3, "Các nhà khoa học đang làm thí nghiệm trong phòng thí nghiệm.", "科学家 们 正在 *实验室 里 做 实验 。", "The scientists are doing experiments in the *laboratory ."],

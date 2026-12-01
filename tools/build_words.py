@@ -33,18 +33,32 @@ def load_cvdict():
         m = re.match(r"^(\S+) (\S+) \[([^\]]+)\] /(.*)/\s*$", line)
         if not m:
             continue
-        _, simp, py, defs = m.groups()
-        d.setdefault(simp, []).append((py.replace("u:", "v"), defs))
+        trad, simp, py, defs = m.groups()
+        d.setdefault(simp, []).append((py.replace("u:", "v"), defs, trad))
     return d
 
 
-SKIP = re.compile(r"^(LT:|xem |cũng viết là|biến thể|dạng (cổ|phồn)|viết tắt của|cách viết|như |CL:|Taiwan pr\.)", re.I)
+SKIP = re.compile(r"^(LT:|xem |cũng viết là|cũng đọc là|biến thể|dạng (cổ|phồn)|viết tắt của|cách viết|như |CL:|Taiwan pr\.|"
+                  r"dùng trong |tiếng Đài Loan|\(Đài Loan\)|lượng từ: ?\S+$)", re.I)
+NOISE = [
+    (r"\s*[;,]?\s*(cũng đọc là|cũng viết là|tiếng Đài Loan đọc là|Đài Loan đọc là)\s*\S*", ""),
+    (r"\s*[;,]?\s*[Ll]ượng từ: ?[㐀-鿿,、 ]+\)?", ""),
+    (r"\(phát âm thông tục\s*\)", ""),
+    (r"\s*\(LT: ?[^)]*\)", ""),
+    (r"\((hình thức|dạng) (kết hợp|liên kết|ràng buộc)\)\s*", ""),
+    (r"\(từ mượn\)\s*", ""),
+    (r"\(\s*\)", ""),
+]
 
 
 def strip_refs(s):
     s = re.sub(r"(\S+?)\|(\S+?)\[[^\]]+\]", r"\2", s)   # 超級市場|超级市场[chao1 ...] → 超级市场
     s = re.sub(r"\[[^\]]+\]", "", s)                      # bỏ pinyin trong ngoặc vuông
-    return s.replace("()", "").strip()
+    for a, b in NOISE:
+        s = re.sub(a, b, s)
+    if s.count("(") != s.count(")"):                      # ngoặc lẻ: "đường 条)" → "đường"
+        s = re.sub(r"\s*\S*[()]\S*", "", s) if s.count("(") + s.count(")") == 1 else s
+    return s.replace("()", "").strip(" ;,")
 
 
 def is_variant(defs):
@@ -53,16 +67,15 @@ def is_variant(defs):
 
 def clean_vi_zh(defs, limit=70):
     senses = [x.strip() for x in defs.split("/") if x.strip()]
-    keep = [strip_refs(x) for x in senses if not SKIP.match(x)]
-    keep = [x for x in keep if x]
+    keep = [strip_refs(x) for x in senses if not SKIP.match(x.strip())]
+    keep = [x for x in keep if x and not SKIP.match(x)]
     if any(not s.startswith("họ ") for s in keep):
         keep = [s for s in keep if not s.startswith("họ ")]  # bỏ nghĩa "họ ..." (tên họ) nếu còn nghĩa khác
     out = []
     for s in keep:
         s = re.sub(r"\s+", " ", s)
-        if len(s) > 48:                       # nghĩa quá dài: cắt ở dấu phẩy / dấu cách gần nhất
-            cut = s[:48]
-            s = (cut[:cut.rfind(",")] if "," in cut else cut[:cut.rfind(" ")]) + "…"
+        if len(s) > 60 and out:          # nghĩa phụ quá dài: bỏ, không cắt cụt giữa chừng
+            continue
         if s in out:
             continue
         if out and len("; ".join(out + [s])) > limit:
@@ -71,11 +84,59 @@ def clean_vi_zh(defs, limit=70):
     return "; ".join(out)
 
 
-VARIANT_EN = re.compile(r"^(old |archaic |ancient )?variant of", re.I)
+TONES = {"a": "āáǎà", "e": "ēéěè", "i": "īíǐì", "o": "ōóǒò", "u": "ūúǔù", "ü": "ǖǘǚǜ"}
+
+
+def fix_numbered(py):
+    """Sửa pinyin còn số (vd 'xiàohuar5', 'yǒukòngr5') thành dạng có dấu, tách âm tiết bằng dấu cách."""
+    if not re.search(r"\d", py):
+        return py
+    py = re.sub(r"r5$", "r", py)
+    def one(m):
+        syl, t = m.group(1), int(m.group(2))
+        if t == 5 or t == 0:
+            return syl
+        for v in ("a", "e", "ou"):
+            if v in syl:
+                i = syl.index(v)
+                return syl[:i] + TONES[v[0]][t - 1] + syl[i + 1:]
+        for i in range(len(syl) - 1, -1, -1):
+            if syl[i] in TONES:
+                return syl[:i] + TONES[syl[i]][t - 1] + syl[i + 1:]
+        return syl
+    return re.sub(r"([a-zü]+)(\d)", one, py).strip()
+
+
+VARIANT_EN = re.compile(r"^(old |archaic |ancient |erhua )?variant of|^used in |^surname |^see |^\(archaic\)|^\(old\)|"
+                        r"^Taiwan pr\.|^\(Tw\)|^\(literary\) (variant|same as)", re.I)
+WEAK_EN = re.compile(r"archaic|literary|dialect|classical|old\)|bound form|loanword|onomat|Taiwan", re.I)
+
+
+def load_fix(name):
+    """Bảng hiệu đính tay: chữ<TAB>pinyin chính<TAB>nghĩa tiếng Việt (để trống cột = giữ bản tự động)."""
+    fix = {}
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), name)
+    if os.path.exists(path):
+        for line in open(path, encoding="utf-8"):
+            line = line.rstrip("\n")
+            if not line.strip() or line.startswith("#"):
+                continue
+            parts = (line.split("\t") + ["", "", "", ""])[:4]
+            fix[parts[0]] = parts[1:]
+    return fix
+
+
+def form_score(x):
+    ms = [m for m in x["m"] if not VARIANT_EN.match(m)]
+    n = sum(len(m.split(";")) for m in ms)
+    weak = sum(1 for m in ms if WEAK_EN.search(m))
+    part = 3 if any("particle" in m.lower() or "classifier" in m.lower() for m in ms) else 0
+    return n - weak * 1.5 + part
 
 
 def build_zh():
     cv = load_cvdict()
+    fix = load_fix("zh_fix.tsv")
     data = json.load(open(P("complete.min.json"), encoding="utf-8"))
     rows, missing = [], []
     for w in data:
@@ -83,43 +144,66 @@ def build_zh():
         if not lv or min(lv) not in ZH_LEVELS:
             continue
         L = min(lv)
-        fs = [x for x in w["f"] if x["m"] and not VARIANT_EN.match(x["m"][0])] or w["f"]
-        low = [x for x in fs if not x["i"]["n"][:1].isupper()] or fs  # tránh cách đọc dùng làm họ
-        readings = []
-        for x in low:
-            if x["i"]["n"] not in [r["i"]["n"] for r in readings]:
-                readings.append(x)
-        cands = [(p, d) for p, d in cv.get(w["s"], []) if not is_variant(d)]
+        fs = [x for x in w["f"] if x["m"] and not all(VARIANT_EN.match(m) for m in x["m"])]
+        fs = [x for x in fs if not x["i"]["n"][:1].isupper()] or fs or w["f"]  # tránh cách đọc dùng làm họ
+        # gộp theo cách đọc, mỗi cách đọc giữ dạng chữ (phồn thể) có nhiều nghĩa nhất
+        by_py = {}
+        for x in fs:
+            k = x["i"]["n"].lower()
+            if k not in by_py or form_score(x) > form_score(by_py[k]):
+                by_py[k] = x
+        readings = sorted(by_py.values(), key=form_score, reverse=True)
+        f_fix = fix.get(w["s"])
+        force_py = f_fix[0][1:] if f_fix and f_fix[0].startswith("=") else ""
+        if f_fix and f_fix[0] and not force_py:  # cách đọc chính do hiệu đính tay chỉ định
+            want = [p.strip() for p in f_fix[0].split("/")]
+            norm = lambda y: y.replace(" ", "").lower()
+            if not any(norm(p) == norm(x["i"]["y"]) for p in want for x in readings):
+                print("  ! zh_fix: không khớp cách đọc", w["s"], f_fix[0], [x["i"]["y"] for x in readings])
+            readings.sort(key=lambda x: (want.index(next(p for p in want if norm(p) == norm(x["i"]["y"])))
+                                         if any(norm(p) == norm(x["i"]["y"]) for p in want) else 99))
+        cands = [(p, d, t) for p, d, t in cv.get(w["s"], []) if not is_variant(d)]
         if not cands and w["s"].endswith("儿") and len(w["s"]) > 1:   # 面条儿 → 面条
-            cands = [(p + " r5", d) for p, d in cv.get(w["s"][:-1], []) if not is_variant(d)]
+            cands = [(p + " r5", d, t) for p, d, t in cv.get(w["s"][:-1], []) if not is_variant(d)]
         glosses = []
         for x in readings:
             py_num = x["i"]["n"].replace("u:", "v")
-            pick = (next((d for p, d in cands if p == py_num), None)
-                    or next((d for p, d in cands if p.lower() == py_num.lower()), None))
+            same = ([(p, d, t) for p, d, t in cands if p == py_num]
+                    or [(p, d, t) for p, d, t in cands if p.lower() == py_num.lower() and not d.startswith("họ ")])
+            pick = (next((d for p, d, t in same if t == x["t"]), None) or next((d for p, d, t in same), None))
             if pick is None and w["s"].endswith("儿"):
                 base = py_num.rsplit(" ", 1)[0]
-                pick = next((d for p, d in cands if p.lower().startswith(base.lower())), None)
+                pick = next((d for p, d, t in cands if p.lower().startswith(base.lower())), None)
             if pick is None and len(readings) == 1 and cands:
                 pick = cands[0][1]
-            g = clean_vi_zh(pick, 70 if len(readings) == 1 else 40) if pick else ""
-            if g and glosses:  # cách đọc phụ: chỉ giữ khi có nghĩa riêng đáng kể
-                weak = re.search(r"viết tắt|hình thức kết hợp|^họ ", g) or not (
-                    len(x["m"]) >= 2 or "particle" in x["m"][0].lower())
-                if weak or len(glosses) >= 3:
+            g = clean_vi_zh(pick, 56) if pick else ""
+            if g and glosses:  # cách đọc phụ: chỉ giữ khi thật sự thông dụng
+                if form_score(x) < 4 or WEAK_EN.search(" ".join(x["m"][:2])) or len(glosses) >= 2 or re.search(r"viết tắt|hình thức kết hợp|^họ ", g):
                     continue
+                g = clean_vi_zh(pick, 36)
             if g:
                 glosses.append((x, g))
         if not glosses:
             missing.append(w["s"])
             continue
         for x, _ in glosses:  # bỏ ghi chú "erhua variant of ..." và nối âm 儿: wán r → wánr
-            x["m"] = [m for m in x["m"] if not m.lower().startswith("erhua variant")] or x["m"]
+            x["m"] = [m for m in x["m"] if not VARIANT_EN.match(m)] or x["m"]
             x["i"]["y"] = re.sub(r" r$", "r", x["i"]["y"])
         f = glosses[0][0]
+        if f_fix and f_fix[0] and "/" not in f_fix[0]:
+            glosses = glosses[:1]       # hiệu đính chỉ ghi một cách đọc → chỉ hiện cách đọc đó
         vi = " ‖ ".join(g for _, g in glosses)
-        py = " / ".join(x["i"]["y"] for x, _ in glosses)
+        if force_py:
+            glosses = glosses[:1]
+            glosses[0][0]["i"]["y"] = force_py
+        py = " / ".join(fix_numbered(x["i"]["y"]) for x, _ in glosses)
+        if f_fix and "/" in f_fix[0]:
+            py = f_fix[0]                # hai cách đọc do hiệu đính chỉ định
         en = "; ".join(f["m"][:3]) if len(glosses) == 1 else " ‖ ".join("; ".join(x["m"][:2]) for x, _ in glosses)
+        if f_fix and f_fix[1]:
+            vi = f_fix[1]
+        if f_fix and len(f_fix) > 2 and f_fix[2]:
+            en = f_fix[2]
         ps = [p for p in w.get("p", []) if p in POS_ZH]
         ps = [p for p in ps if p not in ("nr", "ns", "nz")] or ps
         pos = POS_ZH[ps[0]] if ps else ""
@@ -218,7 +302,7 @@ def build_pivot(cv):
         for f in w["f"]:
             if f["i"]["n"][:1].isupper():
                 continue
-            vis = [d for p, d in cv.get(w["s"], []) if p == f["i"]["n"] and not is_variant(d)]
+            vis = [d for p, d, *_ in cv.get(w["s"], []) if p == f["i"]["n"] and not is_variant(d)]
             if not vis:
                 continue
             first_vi = [strip_refs(x.strip()) for x in vis[0].split("/") if x.strip() and not SKIP.match(x.strip())]
@@ -443,12 +527,30 @@ def build_en():
         if r["pos"] not in w["pos"]:
             w["pos"].append(r["pos"])
     rows, missing = [], []
+    fix = load_fix("en_fix.tsv")
     for head, w in words.items():
         body = envi.get(head.lower())
+        f = fix.get(head)
+        if f and f[0] == "-":           # dạng chia của động từ khác: không đưa vào bộ từ
+            continue
         if not body:
             missing.append(head)
             continue
         ipa, secs = parse_envi(body)
+        if f and f[0]:                  # nghĩa hiệu đính tay: ví dụ phải khớp đúng nghĩa này
+            vi, (ex_en, ex_vi) = pick_senses(secs, w["pos"], head)
+            if f[1]:
+                ex_en, ex_vi = f[1], f[2]
+            elif not head[0].isupper() and head.lower() not in other_form and head.lower() in sent_ex:
+                ex_en, ex_vi = sent_ex[head.lower()]
+            elif not (ex_en and vi_overlap(ex_vi, f[0]) and re.match(r"^[A-Z].*[.?!]$", ex_en)
+                      and head.lower()[:max(3, len(head) - 2)] in ex_en.lower()):
+                ex_en, ex_vi = "", ""
+            pos = ", ".join(dict.fromkeys(POS_LABEL.get(p, p) for p in w["pos"]))
+            rank = freq.get(head.lower(), 60000 + len(head))
+            ipa = ipa.strip("/").split("/")[0].strip()
+            rows.append((w["lv"], rank, [w["lv"], head, ipa, pos, f[0], ex_en, ex_vi]))
+            continue
         vi, (ex_en, ex_vi) = pick_senses(secs, w["pos"], head)
         dict_ex = (ex_en, ex_vi)
         out = vi.split("; ") if vi else []
@@ -489,6 +591,7 @@ def write_js(path, var, rows, header):
 
 
 if __name__ == "__main__":
+    ONLY = sys.argv[2] if len(sys.argv) > 2 else "all"
     zh, zmiss = build_zh()
     write_js(os.path.join(OUT, "zh-words.js"), "ZH_WORDS", zh,
              "// Từ vựng HSK 3.0 cấp 1–6, xếp theo cấp rồi theo tần suất (dễ → khó). Tạo bằng tools/build_words.py.\n"
