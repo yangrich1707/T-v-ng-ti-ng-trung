@@ -271,3 +271,36 @@ kbd { font-family: var(--font-ui); font-size: .78em; border: 1px solid var(--lin
   .vp-row { grid-template-columns: 1fr auto; }
   .vp-row .field:first-child { grid-column: 1 / -1; }
 }
+
+/* ---------- Mục tiêu hằng ngày (vòng tiến độ) ---------- */
+.today { cursor: pointer; user-select: none; }
+.today:hover { border-color: var(--jade); }
+.goal-ring { width: 22px; height: 22px; display: inline-grid; flex: none; margin-right: -4px; }
+.goal-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.goal-ring circle { fill: none; stroke-width: 4.5; }
+.gr-bg { stroke: var(--line); }
+.gr-fg { stroke: var(--jade); stroke-linecap: round; stroke-dasharray: 0 100; transition: stroke-dasharray .5s ease; }
+.goal-of { color: var(--muted); font-weight: 500; }
+.today.goal-done .gr-fg { stroke: var(--amber); }
+.today.goal-done { border-color: var(--amber); }
+.toast.goal-toast { background: var(--amber); color: #1d1405; font-weight: 700; }
+
+/* ---------- Nút "Ôn … từ đến hạn" ---------- */
+.due-btn { border: 0; border-radius: 999px; padding: 5px 12px; font-weight: 700; font-size: .8rem; color: #1d1405; background: var(--amber); box-shadow: 0 2px 8px rgba(0,0,0,.08); animation: pop .45s ease; }
+.due-btn:hover { filter: brightness(1.05); }
+
+/* ---------- Chọn đáp án (4 lựa chọn) ---------- */
+.wv-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; width: 100%; max-width: 560px; }
+.wv-choice { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 68px; padding: 12px 14px 12px 34px;
+  border: 2px solid var(--line); border-bottom-width: 4px; border-radius: 14px; background: var(--surface); color: var(--ink); transition: border-color .15s, background .15s, transform .05s; }
+.wv-choice:hover:not(:disabled) { border-color: var(--jade); background: var(--jade-soft); }
+.wv-choice:active:not(:disabled) { transform: translateY(2px); border-bottom-width: 2px; margin-bottom: 2px; }
+.wv-choice:disabled { cursor: default; opacity: .55; }
+.wv-choice.right { opacity: 1; border-color: var(--ok); background: var(--ok-soft); }
+.wv-choice.picked-wrong { opacity: 1; border-color: var(--bad); background: var(--bad-soft); animation: shake .3s; }
+.wv-key { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; border-radius: 5px; border: 1px solid var(--line); font-size: .68rem; color: var(--muted); display: grid; place-items: center; }
+.wv-choice-w { font-size: 1.15rem; font-weight: 700; line-height: 1.25; overflow-wrap: anywhere; }
+.wv-choice-w.han { font-size: 1.6rem; font-weight: 500; }
+.wv-choice-py { font-size: .8rem; color: var(--muted); }
+@media (max-width: 420px) { .wv-choices { gap: 8px; } .wv-choice { min-height: 60px; padding: 10px 10px 10px 30px; } }
+@media (hover: none) { .wv-key { display: none; } .wv-choice { padding-left: 12px; } }

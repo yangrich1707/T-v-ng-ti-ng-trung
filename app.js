@@ -230,6 +230,7 @@
       if (!input.value.trim()) return; // Enter khi ô trống: không tính là sai
       if (isCorrect(order[idx][s.lang][s.i], s.lang, input.value)) { advance(); return; }
       wrongs++;
+      window.HocTu.sfx("bad");
       const p = input.parentElement;
       p.classList.remove("wrong"); void p.offsetWidth; p.classList.add("wrong");
       if (s.lang === "zh" && !HAS_PY && !HAN.test(input.value)) toast("Không tải được bộ pinyin, hãy gõ chữ Hán.");
@@ -246,6 +247,7 @@
     const card = order[idx];
     doneSet.add(card.id);
     window.HocTu.bump();
+    window.HocTu.sfx(wrongs === 0 && hinted.size === 0 ? "ok" : "tap");
     if (wrongs === 0 && hinted.size === 0) {
       const st = $("#study"); st.classList.add("flash-ok"); setTimeout(() => st.classList.remove("flash-ok"), 900);
     }

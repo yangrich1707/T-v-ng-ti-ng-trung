@@ -15,14 +15,38 @@
     if (s.day !== today()) { s.day = today(); s.count = 0; }
     return s;
   }
+  // Mục tiêu hằng ngày (giống các app học ngôn ngữ): số câu/từ cần học mỗi ngày, bấm vào ô thống kê để đổi
+  const GOALS = [10, 20, 30, 50, 100];
+  const getGoal = () => { const g = store.get("hoctu-goal", 20); return GOALS.includes(g) ? g : 20; };
   function renderStats() {
     const s = readStats();
     const alive = s.last === today() || s.last === yesterday();
     const el = document.getElementById("today");
     if (!el) return;
+    const goal = getGoal();
+    if (!el.querySelector(".goal-ring")) {
+      const ring = document.createElement("span");
+      ring.className = "goal-ring"; ring.setAttribute("aria-hidden", "true");
+      ring.innerHTML = '<svg viewBox="0 0 36 36"><circle class="gr-bg" cx="18" cy="18" r="15"/><circle class="gr-fg" cx="18" cy="18" r="15" pathLength="100"/></svg>';
+      el.prepend(ring);
+      const cnt = el.querySelector("[data-count]");
+      const g = document.createElement("span"); g.className = "goal-of"; g.dataset.goal = "";
+      cnt.after(g);
+      el.setAttribute("role", "button"); el.tabIndex = 0;
+      const cycle = () => {
+        const next = GOALS[(GOALS.indexOf(getGoal()) + 1) % GOALS.length];
+        store.set("hoctu-goal", next); renderStats(); toast(`Mục tiêu mỗi ngày: ${next} câu/từ`);
+      };
+      el.addEventListener("click", cycle);
+      el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); cycle(); } });
+    }
     el.querySelector("[data-count]").textContent = s.count;
+    el.querySelector("[data-goal]").textContent = "/" + goal;
     el.querySelector("[data-streak]").textContent = alive ? s.streak : 0;
-    el.title = `Hôm nay đã học ${s.count} câu/từ · học liên tiếp ${alive ? s.streak : 0} ngày`;
+    const pct = Math.min(100, Math.round(s.count / goal * 100));
+    el.querySelector(".gr-fg").style.strokeDasharray = `${pct} 100`;
+    el.classList.toggle("goal-done", s.count >= goal);
+    el.title = `Hôm nay đã học ${s.count}/${goal} câu/từ · học liên tiếp ${alive ? s.streak : 0} ngày · bấm để đổi mục tiêu`;
   }
   function bump() {
     const s = readStats();
@@ -32,6 +56,32 @@
     renderStats();
     const el = document.getElementById("today");
     if (el) { el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); }
+    if (s.count === getGoal()) { setTimeout(() => toast(`Đạt mục tiêu hôm nay: ${s.count} câu/từ! Chuỗi ${s.streak} ngày 🔥`, "goal-toast"), 700); sfx("goal"); }
+  }
+
+  // ---------- Âm thanh phản hồi (tự tạo bằng Web Audio, không cần tải file) + rung trên điện thoại ----------
+  let actx = null;
+  const soundOn = () => store.get("hoctu-sound", true);
+  function tone(freq, start, dur, type = "sine", vol = 0.12) {
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, actx.currentTime + start);
+    g.gain.exponentialRampToValueAtTime(vol, actx.currentTime + start + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + start + dur);
+    o.connect(g).connect(actx.destination);
+    o.start(actx.currentTime + start); o.stop(actx.currentTime + start + dur + 0.02);
+  }
+  function sfx(kind) {
+    if (kind === "bad" && navigator.vibrate) { try { navigator.vibrate(60); } catch {} }
+    if (!soundOn()) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === "suspended") actx.resume();
+      if (kind === "ok") { tone(660, 0, 0.12); tone(990, 0.09, 0.18); }
+      else if (kind === "bad") { tone(220, 0, 0.18, "triangle", 0.1); }
+      else if (kind === "goal") { tone(523, 0, 0.14); tone(659, 0.12, 0.14); tone(784, 0.24, 0.14); tone(1047, 0.36, 0.3); }
+      else if (kind === "tap") { tone(880, 0, 0.05, "sine", 0.05); }
+    } catch {}
   }
 
   // ---------- Bảng hướng dẫn (hiện lần đầu, mở lại bằng nút ?) ----------
@@ -143,6 +193,15 @@
     btn.className = "chip-toggle voice-btn"; btn.id = "voiceBtn"; btn.type = "button";
     btn.textContent = "Giọng đọc"; btn.setAttribute("aria-expanded", "false");
     toggles.append(btn);
+    const sb = document.createElement("button");
+    sb.className = "chip-toggle" + (soundOn() ? " on" : ""); sb.type = "button"; sb.id = "soundBtn";
+    sb.textContent = "Âm thanh"; sb.title = "Tiếng báo đúng / sai"; sb.setAttribute("aria-pressed", soundOn());
+    sb.addEventListener("click", () => {
+      const on = !soundOn(); store.set("hoctu-sound", on);
+      sb.classList.toggle("on", on); sb.setAttribute("aria-pressed", on);
+      if (on) sfx("ok"); toast(on ? "Âm thanh: BẬT" : "Âm thanh: TẮT");
+    });
+    btn.before(sb);
     const panel = document.createElement("section");
     panel.className = "voice-panel"; panel.id = "voicePanel"; panel.hidden = true; panel.setAttribute("aria-label", "Giọng đọc");
     panel.innerHTML = `
@@ -203,5 +262,5 @@
     setupVoicePanel();
   });
 
-  window.HocTu = { store, bump, renderStats, setupOnboard, toast, loadScript, IS_MAC, speak };
+  window.HocTu = { store, bump, renderStats, setupOnboard, toast, loadScript, IS_MAC, speak, sfx };
 })();

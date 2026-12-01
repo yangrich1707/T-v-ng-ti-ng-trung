@@ -12,15 +12,27 @@
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
   };
   const saved = store.get(KEY, {});
-  const prefs = Object.assign({ deck: "zh", level: {}, order: "seq", auto: true }, saved.prefs || {});
+  const prefs = Object.assign({ deck: "zh", level: {}, order: "seq", auto: true, answer: "type" }, saved.prefs || {});
   prefs.level = Object.assign({ zh: "1", core: "1", en: "1" }, prefs.level);
   const sets = {};
   for (const name of ["known", "review", "stars"]) {
     sets[name] = { zh: new Set(saved[name]?.zh || []), core: new Set(saved[name]?.core || []), en: new Set(saved[name]?.en || []) };
   }
   const posMap = saved.pos || {};
+  // ---------- Lặp lại ngắt quãng (kiểu Anki/Leitner) ----------
+  // srs[bộ][id] = { b: hộp 0–6, d: ngày đến hạn (số ngày), t: lúc trả lời gần nhất }
+  const DAY = () => { const n = new Date(); return Math.floor((n - n.getTimezoneOffset() * 6e4) / 864e5); };
+  const INTERVALS = [0, 1, 3, 7, 16, 35, 90];
+  const srs = saved.srs || { zh: {}, core: {}, en: {} };
+  for (const k of ["zh", "core", "en"]) srs[k] = srs[k] || {};
+  if (!saved.srs) {   // chuyển dữ liệu cũ: từ đã thuộc → ôn sau 3 ngày, từ cần ôn → ôn ngay
+    for (const k of ["zh", "core", "en"]) {
+      for (const id of sets.known[k]) srs[k][id] = { b: 2, d: DAY() + 3, t: 0 };
+      for (const id of sets.review[k]) srs[k][id] = { b: 0, d: DAY(), t: 0 };
+    }
+  }
   const persist = () => store.set(KEY, {
-    prefs, pos: posMap,
+    prefs, pos: posMap, srs,
     known: { zh: [...sets.known.zh], core: [...sets.known.core], en: [...sets.known.en] },
     review: { zh: [...sets.review.zh], core: [...sets.review.core], en: [...sets.review.en] },
     stars: { zh: [...sets.stars.zh], core: [...sets.stars.core], en: [...sets.stars.en] },
@@ -72,6 +84,18 @@
   let order = [], idx = 0, phase = "ask", wrongs = 0, hints = 0, result = "";
   const deck = () => DECKS[prefs.deck];
   const set = (name) => sets[name][prefs.deck];
+  const sched = () => srs[prefs.deck];
+  const dueCards = () => {
+    const sc = sched(), now = DAY();
+    return deck().cards.filter((c) => sc[c.id] && sc[c.id].d <= now)
+      .sort((a, b) => (sc[a.id].d - sc[b.id].d) || (sc[a.id].t - sc[b.id].t));
+  };
+  function schedule(card, res) {
+    const sc = sched(), cur = sc[card.id] || { b: 0 };
+    const b = res === "ok" ? Math.min(cur.b + 1, INTERVALS.length - 1) : 0;
+    sc[card.id] = { b, d: DAY() + INTERVALS[b], t: Date.now() };
+    return INTERVALS[b];
+  }
   const levelVal = () => prefs.level[prefs.deck];
   const posKey = () => `${prefs.deck}:${levelVal()}:${prefs.order}`;
 
@@ -89,19 +113,20 @@
   function buildOrder() {
     const lv = levelVal(), all = deck().cards;
     order = lv.startsWith("t:") ? all.filter((c) => c.topic === lv.slice(2))
+      : lv === "due" ? dueCards()
       : lv === "review" ? all.filter((c) => set("review").has(c.id))
       : lv === "star" ? all.filter((c) => set("stars").has(c.id))
       : lv === "all" ? all : all.filter((c) => c.lv === +lv);
-    if (prefs.order === "shuffle") order = shuffle(order, (Date.now() % 100000) + 7);
+    if (prefs.order === "shuffle" && lv !== "due") order = shuffle(order, (Date.now() % 100000) + 7);
     const savedIdx = posMap[posKey()];
-    if (lv === "review" || lv === "star") idx = 0;
+    if (lv === "review" || lv === "star" || lv === "due") idx = 0;
     else if (prefs.order === "seq" && Number.isInteger(savedIdx) && savedIdx < order.length) idx = savedIdx;
     else { const f = order.findIndex((c) => !set("known").has(c.id)); idx = f >= 0 ? f : 0; }
   }
 
   function loadCard() {
-    phase = "ask"; wrongs = 0; hints = 0; result = "";
-    if (prefs.order === "seq" && levelVal() !== "review" && levelVal() !== "star") { posMap[posKey()] = idx; persist(); }
+    phase = "ask"; wrongs = 0; hints = 0; result = ""; options = []; pickedId = null;
+    if (prefs.order === "seq" && !["review", "star", "due"].includes(levelVal())) { posMap[posKey()] = idx; persist(); }
     render();
   }
 
@@ -112,6 +137,7 @@
     const sel = $("#level");
     sel.innerHTML = "";
     const add = (v, t) => { const o = el("option", null, t); o.value = v; sel.append(o); };
+    add("due", `Đến hạn ôn hôm nay (${dueCards().length})`);
     add("all", "Tất cả (dễ → khó)");
     for (const [v, t] of deck().levels) add(v, t);
     for (const [v, t] of deck().topics || []) add("t:" + v, "Chủ đề: " + t);
@@ -128,12 +154,24 @@
     $("#progress").style.width = order.length ? (known / order.length * 100) + "%" : "0";
     const card = order[idx];
     $("#star").classList.toggle("active", !!card && set("stars").has(card.id));
+    const due = dueCards().length;
+    const du = $('#level option[value="due"]');
+    if (du) du.textContent = `Đến hạn ôn hôm nay (${due})`;
+    const db = $("#dueBtn");
+    db.hidden = !due || levelVal() === "due";
+    db.textContent = `Ôn ${due} từ đến hạn`;
     const rv = $('#level option[value="review"]'), st = $('#level option[value="star"]');
     if (rv) rv.textContent = `Cần ôn lại (${set("review").size})`;
     if (st) st.textContent = `★ Đã đánh dấu (${set("stars").size})`;
   }
 
   function emptyText() {
+    if (levelVal() === "due") {
+      const sc = sched(), next = Object.values(sc).map((x) => x.d).filter((d) => d > DAY()).sort((a, b) => a - b)[0];
+      return Object.keys(sc).length
+        ? `Hôm nay không còn từ nào đến hạn ôn. 🎉${next ? ` Lần ôn tiếp theo: ${next - DAY() === 1 ? "ngày mai" : `sau ${next - DAY()} ngày`}.` : ""} Chọn một cấp độ để học từ mới.`
+        : "Chưa có lịch ôn. Học vài từ ở các cấp độ trước, ứng dụng sẽ tự hẹn ngày ôn lại cho từng từ.";
+    }
     if (levelVal() === "review") return "Chưa có từ nào cần ôn lại. Từ nào bạn gõ sai, phải xem gợi ý hoặc bấm “Không biết” sẽ tự vào đây; trả lời đúng ngay lần đầu thì từ sẽ rời khỏi danh sách.";
     if (levelVal() === "star") return "Chưa có từ nào được đánh dấu ★.";
     return "Không có từ nào ở mục này.";
@@ -159,17 +197,75 @@
     $("#sub").textContent = isZh ? card.en : "";
     $("#sub").hidden = !isZh;
 
+    const choice = prefs.answer === "choice";
+    $("#hintRow").hidden = choice;
     renderHint(card);
+    renderChoices(card);
     const input = $("#answer");
+    input.hidden = choice;
     input.value = "";
     input.disabled = phase === "done";
     input.placeholder = isZh ? "Gõ pinyin hoặc chữ Hán" : "Gõ từ tiếng Anh";
     input.classList.remove("wrong", "ok");
-    $("#check").hidden = $("#hintBtn").hidden = $("#giveUp").hidden = phase === "done";
+    $("#check").hidden = $("#hintBtn").hidden = phase === "done" || choice;
+    $("#giveUp").hidden = phase === "done";
     const rv = $("#reveal");
     rv.hidden = phase !== "done";
     if (phase === "done") { renderReveal(card); input.classList.add(result === "ok" ? "ok" : "shown"); input.value = card.word; }
-    else setTimeout(() => input.focus({ preventScroll: true }), 0);
+    else if (!choice) setTimeout(() => input.focus({ preventScroll: true }), 0);
+  }
+
+  // ---------- Chọn đáp án: 4 lựa chọn, đáp án nhiễu cùng cấp, độ dài gần giống ----------
+  let options = [];
+  function pickOptions(card) {
+    const pool = deck().cards.filter((c) => c.id !== card.id && c.word !== card.word && c.vi !== card.vi);
+    const same = pool.filter((c) => Math.abs(c.lv - card.lv) <= 1);
+    const src = same.length >= 30 ? same : pool;
+    const len = card.word.length, picks = [];
+    for (let tries = 0; picks.length < 3 && tries < 400; tries++) {
+      const c = src[Math.floor(Math.random() * src.length)];
+      if (picks.includes(c)) continue;
+      if (tries < 250 && Math.abs(c.word.length - len) > (prefs.deck === "zh" ? 0 : 3)) continue;
+      picks.push(c);
+    }
+    const all = [card, ...picks];
+    for (let i = all.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [all[i], all[j]] = [all[j], all[i]]; }
+    return all;
+  }
+  function renderChoices(card) {
+    const box = $("#choices");
+    const on = prefs.answer === "choice";
+    box.hidden = !on;
+    if (!on) return;
+    if (phase === "ask" && (!options.length || !options.includes(card))) options = pickOptions(card);
+    box.innerHTML = "";
+    const isZh = prefs.deck === "zh";
+    options.forEach((c, i) => {
+      const b = el("button", "wv-choice");
+      b.type = "button";
+      b.append(el("span", "wv-key", String(i + 1)));
+      const t = el("span", "wv-choice-w " + (isZh ? "han" : "lat"), c.word);
+      b.append(t);
+      if (isZh) b.append(el("span", "wv-choice-py", c.py.split(" / ")[0]));
+      if (phase === "done") {
+        b.disabled = true;
+        if (c === card) b.classList.add("right");
+        else if (c.id === pickedId) b.classList.add("picked-wrong");
+      }
+      b.addEventListener("click", () => choose(i));
+      box.append(b);
+    });
+  }
+  let pickedId = null;
+  function choose(i) {
+    if (phase !== "ask" || prefs.answer !== "choice") return;
+    const card = order[idx], c = options[i];
+    if (!c) return;
+    pickedId = c.id;
+    if (c === card) { finish("ok"); return; }
+    wrongs++;
+    window.HocTu.sfx("bad");
+    finish("fail");
   }
 
   function renderHint(card) {
@@ -235,9 +331,11 @@
     }
     rv.append(head);
 
+    const gap = lastGap;
+    const when = gap === 0 ? "ôn lại trong hôm nay" : gap === 1 ? "ôn lại ngày mai" : `ôn lại sau ${gap} ngày`;
     const msg = result === "ok"
-      ? (set("review").has(card.id) ? "Đúng ngay lần đầu ✓" : "Đúng ngay lần đầu ✓ · đã thuộc")
-      : `Đã thêm vào mục Cần ôn lại${wrongs ? ` · sai ${wrongs} lần` : ""}${hints ? ` · gợi ý ${hints} lần` : ""}`;
+      ? `Đúng ngay lần đầu ✓ · ${when}`
+      : `${prefs.answer === "choice" && wrongs ? "Chọn sai" : "Đã thêm vào mục Cần ôn lại"}${wrongs && prefs.answer !== "choice" ? ` · sai ${wrongs} lần` : ""}${hints ? ` · gợi ý ${hints} lần` : ""} · ${when}`;
     rv.append(el("p", "wv-result " + (result === "ok" ? "good" : "bad"), msg));
 
     if (!isZh) {
@@ -283,10 +381,13 @@
     return card.keys.some((k) => p === k || p === k.replace(/v/g, "u"));
   }
 
+  let lastGap = 0;
   function finish(res) {
     const card = order[idx];
     phase = "done"; result = res;
+    lastGap = schedule(card, res);
     window.HocTu.bump();
+    window.HocTu.sfx(res === "ok" ? "ok" : "tap");
     if (res === "ok") {
       const c = $("#card"); c.classList.add("flash-ok"); setTimeout(() => c.classList.remove("flash-ok"), 900);
       set("known").add(card.id);
@@ -327,12 +428,12 @@
   function go(delta) {
     if (!order.length) return;
     const lv = levelVal();
-    if (lv === "review" || lv === "star") {
+    if (lv === "review" || lv === "star" || lv === "due") {
       const cur = order[idx];
-      const fresh = deck().cards.filter((c) => set(lv === "review" ? "review" : "stars").has(c.id));
+      const fresh = lv === "due" ? dueCards() : deck().cards.filter((c) => set(lv === "review" ? "review" : "stars").has(c.id));
       let at = fresh.indexOf(cur);
       if (at === -1) at = Math.min(idx, fresh.length) - (delta > 0 ? 1 : 0);
-      order = prefs.order === "shuffle" ? fresh : fresh;
+      order = fresh;
       if (!order.length) { idx = 0; loadCard(); return; }
       idx = ((at + delta) % order.length + order.length) % order.length;
     } else {
@@ -348,8 +449,10 @@
 
   // ---------- Sự kiện ----------
   window.HocTu.setupOnboard("tuvung");
-  const deckSel = $("#deck"), levelSel = $("#level"), orderSel = $("#order");
-  deckSel.value = prefs.deck; orderSel.value = prefs.order;
+  const deckSel = $("#deck"), levelSel = $("#level"), orderSel = $("#order"), ansSel = $("#answerMode");
+  deckSel.value = prefs.deck; orderSel.value = prefs.order; ansSel.value = prefs.answer;
+  ansSel.addEventListener("change", () => { prefs.answer = ansSel.value; persist(); if (phase === "ask") { options = []; render(); } });
+  $("#dueBtn").addEventListener("click", () => { prefs.level[prefs.deck] = "due"; levelSel.value = "due"; persist(); buildOrder(); loadCard(); });
   deckSel.addEventListener("change", () => { prefs.deck = deckSel.value; persist(); start(); });
   levelSel.addEventListener("change", () => { prefs.level[prefs.deck] = levelSel.value; persist(); buildOrder(); loadCard(); });
   orderSel.addEventListener("change", () => { prefs.order = orderSel.value; persist(); buildOrder(); loadCard(); });
@@ -386,6 +489,8 @@
   });
   document.addEventListener("keydown", (e) => {
     if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+    if (prefs.answer === "choice" && phase === "ask" && /^[1-4]$/.test(e.key) && !e.ctrlKey && !e.metaKey) { e.preventDefault(); choose(+e.key - 1); return; }
+    if (e.key === "Enter" && !e.ctrlKey && !e.metaKey && phase === "done" && e.target.tagName !== "BUTTON") { e.preventDefault(); next(); return; }
     if (e.key === "PageDown") { e.preventDefault(); next(); }
     else if (e.key === "PageUp") { e.preventDefault(); prev(); }
     else if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); const c = order[idx]; if (c) speak(c.word, prefs.deck); }

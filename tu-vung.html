@@ -34,6 +34,8 @@
       <li>Đọc <b>nghĩa tiếng Việt</b>. Các ô bên dưới cho biết từ có mấy chữ / mấy chữ cái.</li>
       <li>Gõ từ: tiếng Trung gõ <b>pinyin không dấu</b> (vd: <i>xuesheng</i>) hoặc chữ Hán; tiếng Anh gõ từ tiếng Anh. Bấm <b>Kiểm tra</b>.</li>
       <li>Chưa nhớ thì bấm <b>Gợi ý</b> để mở dần từng chữ, hoặc <b>Không biết</b> để xem đáp án. Từ đó sẽ vào mục <b>Cần ôn lại</b>.</li>
+      <li><b>Lặp lại ngắt quãng</b>: từ trả lời đúng sẽ hẹn ôn lại sau 1 → 3 → 7 → 16 → 35 ngày, từ sai thì ôn lại ngay hôm nay. Khi có từ đến hạn, nút <b>Ôn … từ đến hạn</b> sẽ hiện ra.</li>
+      <li>Muốn học nhanh trên điện thoại: đổi <b>Cách trả lời</b> sang <b>Chọn đáp án</b> (bấm hoặc nhấn phím 1–4).</li>
     </ol>
     <div class="legend"><span><i style="border-color:var(--ok)"></i>Đúng ngay lần đầu → tính là đã thuộc</span><span><i style="border-color:var(--amber)"></i>Xem gợi ý / không biết → ôn lại sau</span></div>
     <button class="btn primary ok-btn" data-close>Bắt đầu học</button>
@@ -48,6 +50,12 @@
       </select>
     </label>
     <label class="field"><span>Cấp độ</span><select id="level"></select></label>
+    <label class="field"><span>Cách trả lời</span>
+      <select id="answerMode">
+        <option value="type">Gõ từ</option>
+        <option value="choice">Chọn đáp án</option>
+      </select>
+    </label>
     <label class="field"><span>Thứ tự</span>
       <select id="order">
         <option value="seq">Dễ → khó</option>
@@ -65,6 +73,7 @@
       <span id="posTag" class="badge soft"></span>
       <span id="counter" class="counter">0/0</span>
       <span class="spacer"></span>
+      <button id="dueBtn" class="due-btn" hidden title="Ôn các từ đã đến hạn theo lịch lặp lại ngắt quãng"></button>
       <span class="counter"><b id="known">0</b> đã thuộc</span>
       <button id="star" class="icon-btn" title="Đánh dấu từ này"><svg viewBox="0 0 24 24"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg></button>
     </div>
@@ -74,6 +83,7 @@
       <p id="meaning" class="wv-meaning"></p>
       <p id="sub" class="wv-sub"></p>
       <div id="hintRow" class="wv-hint" aria-label="Gợi ý độ dài"></div>
+      <div id="choices" class="wv-choices" hidden></div>
       <input id="answer" class="wv-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Gõ từ">
       <div class="wv-actions">
         <button id="check" class="btn primary">Kiểm tra <span class="kbds"><kbd>Enter</kbd></span></button>
@@ -90,7 +100,7 @@
     </div>
   </article>
 
-  <p class="help"><kbd>Enter</kbd> kiểm tra / từ tiếp · <kbd>Shift</kbd>+<kbd>Enter</kbd> gợi ý từng chữ · <kbd class="mod">Ctrl</kbd>+<kbd>Enter</kbd> nghe · <kbd>PageUp</kbd>/<kbd>PageDown</kbd> đổi từ</p>
+  <p class="help"><kbd>1</kbd>–<kbd>4</kbd> chọn đáp án · <kbd>Enter</kbd> kiểm tra / từ tiếp · <kbd>Shift</kbd>+<kbd>Enter</kbd> gợi ý từng chữ · <kbd class="mod">Ctrl</kbd>+<kbd>Enter</kbd> nghe · <kbd>PageUp</kbd>/<kbd>PageDown</kbd> đổi từ</p>
   <p class="credits">Nguồn: cấp HSK 3.0 và pinyin từ complete-hsk-vocabulary (CC-CEDICT) · nghĩa Trung–Việt từ CVDICT (Phong Phan, CC BY-SA 4.0) · cấp CEFR từ CEFR-J Wordlist (Tono Lab, TUFS) · nghĩa Anh–Việt từ Từ điển Anh-Việt β (catusf/tudien) · tần suất từ FrequencyWords.</p>
 </main>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
