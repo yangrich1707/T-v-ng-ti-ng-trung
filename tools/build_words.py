@@ -209,6 +209,9 @@ def build_zh():
                 g = clean_vi_zh(pick, 36)
             if g:
                 glosses.append((x, g))
+        if not glosses and f_fix and f_fix[1]:      # từ điển không có: dùng nghĩa hiệu đính tay
+            x0 = dict(w["f"][0]); x0["i"] = dict(x0["i"]); x0["m"] = [f_fix[2] or ""]
+            glosses = [(x0, f_fix[1])]
         if not glosses:
             missing.append(w["s"])
             continue
@@ -222,7 +225,7 @@ def build_zh():
         if force_py:
             glosses = glosses[:1]
             glosses[0][0]["i"]["y"] = force_py
-        py = " / ".join(fix_numbered(x["i"]["y"]) for x, _ in glosses)
+        py = " / ".join(fix_numbered(x["i"]["y"]).replace("u:", "ü") for x, _ in glosses)
         if f_fix and "/" in f_fix[0]:
             py = f_fix[0]                # hai cách đọc do hiệu đính chỉ định
         en = "; ".join(f["m"][:3]) if len(glosses) == 1 else " ‖ ".join("; ".join(x["m"][:2]) for x, _ in glosses)
@@ -571,10 +574,12 @@ def build_en():
         f = fix.get(head)
         if f and f[0] == "-":           # dạng chia của động từ khác: không đưa vào bộ từ
             continue
-        if not body:
+        if not body and f and f[0]:     # từ điển không có: dùng nghĩa hiệu đính tay, không có IPA
+            body = ""
+        if body is None:
             missing.append(head)
             continue
-        ipa, secs = parse_envi(body)
+        ipa, secs = parse_envi(body) if body else ("", [])
         if f and f[0]:                  # nghĩa hiệu đính tay: ví dụ phải khớp đúng nghĩa này
             vi, (ex_en, ex_vi) = pick_senses(secs, w["pos"], head)
             if f[1]:
