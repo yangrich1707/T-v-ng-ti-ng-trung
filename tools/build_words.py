@@ -65,6 +65,31 @@ def is_variant(defs):
     return all(SKIP.match(x.strip()) for x in defs.split("/") if x.strip())
 
 
+JUNK = re.compile(r"\((văn học|cổ|cũ|văn cổ|thông tục|tiếng lóng|phương ngữ|tiếng địa phương|nghĩa bóng|từ Mỹ|nghĩa Mỹ|từ cổ|hiếm)\)|\.\.\.|…", re.I)
+
+
+def shorten(vi, limit=30):
+    """Rút gọn nghĩa tự động: tối đa 2 nghĩa, mỗi nghĩa tối đa 3 từ đồng nghĩa, bỏ nghĩa cổ/lóng."""
+    out_r = []
+    for part in vi.split(" ‖ "):
+        senses = [x.strip() for x in part.split(";") if x.strip()]
+        good = [x for x in senses if not JUNK.search(x)] or senses[:1]
+        keep = []
+        for sn in good:
+            items = [i.strip() for i in re.split(r",(?![^(]*\))", sn) if i.strip()]
+            sn = ", ".join(dict.fromkeys(items[:3]))
+            if sn.count("(") != sn.count(")"):
+                sn = re.sub(r"\s*\(.*$", "", sn).strip() or sn
+            if len(sn) > 40:   # nghĩa giải thích dài: bỏ phần trong ngoặc
+                sn = re.sub(r"\s*\([^)]*\)", "", sn).strip() or sn
+            if keep and (len("; ".join(keep + [sn])) > limit or len(keep) >= 2):
+                break
+            if sn not in keep:
+                keep.append(sn)
+        out_r.append("; ".join(keep))
+    return " ‖ ".join(out_r)
+
+
 def clean_vi_zh(defs, limit=70):
     senses = [x.strip() for x in defs.split("/") if x.strip()]
     keep = [strip_refs(x) for x in senses if not SKIP.match(x.strip())]
@@ -122,7 +147,8 @@ def load_fix(name):
             if not line.strip() or line.startswith("#"):
                 continue
             parts = (line.split("\t") + ["", "", "", ""])[:4]
-            fix[parts[0]] = parts[1:]
+            old = fix.get(parts[0], ["", "", ""])
+            fix[parts[0]] = [n or o for n, o in zip(parts[1:], old)]   # dòng sau chỉ ghi đè các cột có nội dung
     return fix
 
 
@@ -192,7 +218,7 @@ def build_zh():
         f = glosses[0][0]
         if f_fix and f_fix[0] and "/" not in f_fix[0]:
             glosses = glosses[:1]       # hiệu đính chỉ ghi một cách đọc → chỉ hiện cách đọc đó
-        vi = " ‖ ".join(g for _, g in glosses)
+        vi = shorten(" ‖ ".join(g for _, g in glosses), 30 if len(glosses) == 1 else 22)
         if force_py:
             glosses = glosses[:1]
             glosses[0][0]["i"]["y"] = force_py
@@ -200,6 +226,18 @@ def build_zh():
         if f_fix and "/" in f_fix[0]:
             py = f_fix[0]                # hai cách đọc do hiệu đính chỉ định
         en = "; ".join(f["m"][:3]) if len(glosses) == 1 else " ‖ ".join("; ".join(x["m"][:2]) for x, _ in glosses)
+        if not (f_fix and len(f_fix) > 2 and f_fix[2]):   # nghĩa tiếng Anh phụ: gọn, tối đa ~45 ký tự
+            parts = []
+            for p_ in re.split(r"\s*‖\s*", en):
+                items = [re.sub(r"\s*\((used|of|esp|lit|fig|coll|literary|old)[^)]*\)", "", i).strip() for i in p_.split(";")]
+                items = [i for i in items if i]
+                keep = []
+                for i in items:
+                    if keep and len("; ".join(keep + [i])) > 45:
+                        break
+                    keep.append(i)
+                parts.append("; ".join(keep[:3]))
+            en = " ‖ ".join(parts)
         if f_fix and f_fix[1]:
             vi = f_fix[1]
         if f_fix and len(f_fix) > 2 and f_fix[2]:
@@ -567,7 +605,7 @@ def build_en():
                 out2, s_en, s_vi = align_example(secs, out, s_en, s_vi)
             if s_en:
                 out, ex_en, ex_vi = out2, s_en, s_vi
-        vi = "; ".join(out)
+        vi = shorten("; ".join(out))
         if ex_en and not any(vi_overlap(ex_vi, o) for o in out):   # luật cuối: ví dụ phải cùng nghĩa với phần nghĩa
             ex_en, ex_vi = "", ""
         if not vi:

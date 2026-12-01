@@ -34,7 +34,7 @@ Hiện **nghĩa tiếng Việt**, bạn gõ lại từ. Ô gợi ý cho biết t
 |-------|------:|-----|
 | Tiếng Trung · HSK 3.0 | 5341 | cấp 1–6: 504 / 746 / 948 / 970 / 1053 / 1120 từ |
 | Tiếng Anh · IELTS cốt lõi | 410 (đợt 1–2) | B1 / B2 / học thuật 6.5+: 114 / 202 / 94 từ, **soạn tay**: một nghĩa chính + câu ví dụ đúng nghĩa; lọc theo 12 chủ đề IELTS (gồm Truyền thông, Du lịch, Đô thị, Pháp luật, Mô tả biểu đồ Task 1) |
-| Tiếng Anh · mở rộng | 6587 | A1 / A2 / B1 / B2: 1028 / 1191 / 2059 / 2309 từ (B2 ≈ IELTS 5.5–6.5); nghĩa A1–A2 **hiệu đính tay**, B1–B2 tự động |
+| Tiếng Anh · mở rộng | 6584 | A1 / A2 / B1 / B2: 1028 / 1191 / 2059 / 2306 từ (B2 ≈ IELTS 5.5–6.5); nghĩa **hiệu đính tay toàn bộ**, ngắn gọn |
 
 - Trong mỗi cấp, từ được xếp theo tần suất sử dụng: từ hay gặp trước, từ hiếm sau. Có thể chọn **Trộn ngẫu nhiên**.
 - Tiếng Trung: gõ pinyin không dấu hoặc chữ Hán. Từ đa âm (行, 长, 得…) gõ cách đọc nào cũng được.
@@ -53,7 +53,7 @@ nghĩa Trung–Việt ([CVDICT](https://github.com/ph0ngp/CVDICT), Phong Phan, C
 cấp CEFR ([CEFR-J Wordlist 1.5](https://github.com/openlanguageprofiles/olp-en-cefrj), Tono Laboratory, TUFS),
 nghĩa Anh–Việt + IPA ([Từ điển Anh-Việt β](https://github.com/catusf/tudien)),
 tần suất ([FrequencyWords](https://github.com/hermitdave/FrequencyWords)).
-Nghĩa hiệu đính tay nằm ở `tools/zh_fix.tsv` (toàn bộ HSK 1–3 và các chữ đơn HSK 4–6 bị sai) và `tools/en_fix.tsv` (toàn bộ A1–A2); phần còn lại lấy tự động nên đôi khi chưa sát — gặp từ nghĩa lạ hãy báo để sửa.
+Nghĩa hiệu đính tay nằm ở `tools/zh_fix.tsv` (toàn bộ HSK 1–3 và các chữ đơn HSK 4–6 bị sai) và `tools/en_fix.tsv` (toàn bộ A1–B2); nghĩa tự động được rút gọn còn tối đa 2 nghĩa chính. Từ ghép HSK 4–6 vẫn lấy tự động nên đôi khi chưa sát — gặp từ nghĩa lạ hãy báo để sửa.
 
 ## Trang Luyện câu
 
