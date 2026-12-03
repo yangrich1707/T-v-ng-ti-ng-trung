@@ -32,7 +32,7 @@ video gốc đã có **phụ đề Trung cứng trên hình** (phụ đề Việ
 pip3 install faster-whisper edge-tts numpy   # bắt buộc
 pip3 install demucs                          # để tách nhạc nền (nặng: kéo theo PyTorch)
 ```
-ffmpeg phải có libass (filter `subtitles`). Mạng phải tới được `huggingface.co` (tải model
+ffmpeg phải có libass (filter `subtitles`). Mạng phải tới được `huggingface.co`, `us.aws.cdn.hf.co`, `cas-server.xethub.hf.co` (tải model
 Whisper lần đầu), `speech.platform.bing.com` (giọng đọc) và `dl.fbaipublicfiles.com` (model Demucs).
 Nếu bị chặn: báo rõ host nào, không giả vờ đã làm xong.
 

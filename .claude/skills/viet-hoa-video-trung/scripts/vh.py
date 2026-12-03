@@ -97,7 +97,9 @@ def pct(x):
 
 async def tts_edge(text, path, rate):
     import edge_tts
-    await edge_tts.Communicate(text, VOICE, rate=pct(rate)).save(path)
+    # aiohttp không tự đọc biến môi trường proxy → truyền vào nếu có
+    proxy = os.environ.get("HTTPS_PROXY") or os.environ.get("https_proxy")
+    await edge_tts.Communicate(text, VOICE, rate=pct(rate), proxy=proxy).save(path)
 
 
 def tts_fake(text, path, rate):
