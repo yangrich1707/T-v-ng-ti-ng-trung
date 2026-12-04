@@ -92,7 +92,7 @@ export async function render(root, ctx) {
     root.querySelector("[data-count]").textContent = `${fmtNum(list.length)} từ${F.q ? ` khớp “${F.q}”` : ""}`;
     if (!list.length) {
       $list.innerHTML = empty(F.q ? "Không tìm thấy từ" : "Chưa có từ nào ở mục này",
-        F.q ? "Thử bỏ dấu, gõ pinyin không dấu, hoặc chọn “Tất cả cấp”." : F.st === "due" ? "Không có từ nào đến hạn ôn. Tuyệt!" : F.level === "HSK7-9" ? "Dữ liệu HSK 7–9 chưa được nạp vào hệ thống (sẽ bổ sung, kèm ghi chú nghĩa chưa soát tay)." : "",
+        F.q ? "Thử bỏ dấu, gõ pinyin không dấu, hoặc chọn “Tất cả cấp”." : F.st === "due" ? "Không có từ nào đến hạn ôn. Tuyệt!" : "",
         F.q ? `<button class="btn btn-primary btn-sm" data-act="add-q">${icon("plus")} Thêm “${esc(F.q)}”</button>` : "", "search");
       root.querySelector('[data-act="add-q"]')?.addEventListener("click", () => openEditor(lang, null, { word: F.q }).then(reload));
       root.querySelector("[data-more]").innerHTML = "";
@@ -145,7 +145,7 @@ function row(it, { p, s }, settings, today) {
     <span class="status-dot ${dot}" title="${due ? "Đến hạn ôn" : STATUS_LABEL[s]}"></span>
     <div class="w-main"><div class="w-head"><span class="w-word ${zh ? "zh" : ""}">${zh ? hanziHtml(it.word, it.py) : esc(it.word)}</span>${sub}</div>
       <div class="w-vi">${esc(it.vi)}</div></div>
-    <div class="w-meta"><span class="chip">${esc(levelLabel(it.lang, it.level))}${it.ielts ? " · IELTS" : ""}</span>
+    <div class="w-meta"><span class="chip">${esc(levelLabel(it.lang, it.level))}${it.ielts ? " · IELTS" : ""}</span>${it.autoVi && !it.edited ? `<span class="chip chip-warn" title="Nghĩa tiếng Việt lấy tự động từ từ điển CVDICT, chưa soát tay">nghĩa tự động</span>` : ""}
       <span style="display:flex"><button class="icon-btn" data-say aria-label="Nghe">${icon("volume")}</button>
       <button class="icon-btn ${p?.fav ? "on" : ""}" data-fav aria-pressed="${!!p?.fav}" aria-label="Yêu thích">${icon("star")}</button></span></div>
   </div>`;
@@ -187,6 +187,7 @@ async function renderDetail(root, ctx, id) {
       <dt>Loại từ</dt><dd>${esc(it.pos || "—")}</dd>
       ${zh ? `<dt>Thanh điệu</dt><dd>${tones.map((t) => `<span class="t${t}">${t === 5 ? "nhẹ" : t}</span>`).join(" · ")}</dd>` : ""}
       <dt>Cấp độ</dt><dd>${esc(levelLabel(lang, it.level))}${it.ieltsBand ? ` · IELTS cốt lõi: ${esc(it.ieltsBand)}` : ""}</dd>
+      ${it.autoVi && !it.edited ? `<dt>Nghĩa</dt><dd><span class="chip chip-warn">tự động, chưa soát tay</span> — nếu thấy chưa đúng, bấm Sửa để chỉnh (dữ liệu gốc vẫn giữ nguyên)</dd>` : ""}
       <dt>Trạng thái</dt><dd>${STATUS_LABEL[s]}${isDue(p, today) ? ' · <span class="chip chip-bad">đến hạn ôn</span>' : ""}</dd>
       ${p && s !== "new" ? `<dt>Lịch ôn</dt><dd>Khoảng cách ${ivlLabel(p.ivl)} · lần tới ${isoFromDayNum(p.due).split("-").reverse().join("/")} · ${p.reps} lượt, sai ${p.wrong || 0}</dd>` : ""}
     </dl></div>

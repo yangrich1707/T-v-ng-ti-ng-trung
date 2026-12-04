@@ -29,6 +29,7 @@ export const LANG = {
 
 export const SOURCES = {
   hsk: "Danh sách HSK 3.0 (2021) qua complete-hsk-vocabulary; nghĩa Việt CVDICT, soát tay",
+  hsk79: "Danh sách HSK 3.0 bậc 7–9 qua complete-hsk-vocabulary; nghĩa Việt lấy TỰ ĐỘNG từ CVDICT, chưa soát tay",
   cefrj: "Cấp CEFR-J Wordlist 1.5; nghĩa Anh–Việt hiệu đính tay",
   ielts: "Bộ IELTS cốt lõi soạn tay — mức B1/B2/6.5+ là ước lượng, không phải CEFR chính thức",
   sent: "Câu soạn tay; cấp câu là ước lượng theo từ vựng",
@@ -55,11 +56,17 @@ const sentKey = (zh) => zh.replace(/[\s*]|\[[^\]]*\]/g, ""); // = id câu của 
 const cache = { zh: null, en: null };
 
 async function loadZh() {
-  await Promise.all([loadScript(DATA + "zh-words.js"), ...[1, 2, 3, 4, 5].map((n) => loadScript(`${DATA}hsk${n}.js`))]);
+  await Promise.all([loadScript(DATA + "zh-words.js"), loadScript(DATA + "zh-words-79.js"), ...[1, 2, 3, 4, 5].map((n) => loadScript(`${DATA}hsk${n}.js`))]);
   const words = (window.ZH_WORDS || []).map((r) => ({
     id: "zh:w:" + r[1], lang: "zh", kind: "word", src: "hsk", legacyId: r[1],
     level: "HSK" + r[0], word: r[1], py: r[2], vi: r[3], gloss: r[4], pos: r[5],
   }));
+  // Bậc 7–9: cấp lấy từ danh sách chính thức, nghĩa Việt tự động (autoVi) — giao diện ghi rõ
+  const have = new Set(words.map((w) => w.word));
+  for (const r of window.ZH_WORDS_79 || []) if (!have.has(r[1])) words.push({
+    id: "zh:w:" + r[1], lang: "zh", kind: "word", src: "hsk79", legacyId: r[1], autoVi: true,
+    level: "HSK7-9", word: r[1], py: r[2], vi: r[3], gloss: r[4], pos: r[5],
+  });
   const sentences = [];
   const exByWord = new Map();
   const seen = new Set();
