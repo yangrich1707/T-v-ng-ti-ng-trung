@@ -89,6 +89,10 @@ export async function render(root, ctx) {
       ${tile("#/review?src=due", "repeat", "Ôn tập", `${fmtNum(due)} mục đến hạn`)}
       ${tile("#/review?src=hard", "alert", "Ôn mục khó", `${fmtNum(s.words.hard + s.sentences.hard)} mục`)}
       ${tile("#/vocab", "search", "Tra từ vựng", `${fmtNum(words.length)} từ`)}
+      ${tile("#/sentences", "chat", "Luyện câu", "Đọc, ghi âm, nghe chép")}
+      ${tile("#/listening", "headphones", "Luyện nghe", "Nghe hiểu, điền từ")}
+      ${tile("#/shadowing", "mic", "Shadowing", "7 chế độ, ghi âm so sánh")}
+      ${tile("#/youtube", "video", "YouTube", "Luyện theo video của bạn")}
     </div>
   </section>`;
 
@@ -100,7 +104,7 @@ export async function render(root, ctx) {
 
 const kpi = (ic, label, val, sub) => `<div class="kpi"><div class="k-label">${icon(ic)}${label}</div><div class="k-val">${val}</div><div class="k-sub">${sub}</div></div>`;
 const tile = (href, ic, title, sub) => `<a class="tile" href="${href}"><span class="t-ic">${icon(ic)}</span><b>${title}</b><span>${sub}</span></a>`;
-export const modeName = (m) => ({ flashcard: "Flashcard", choice: "Trắc nghiệm", type: "Gõ từ", listen: "Nghe chọn", sentence: "Luyện câu", shadow: "Shadowing" }[m] || m);
+export const modeName = (m) => ({ flashcard: "Flashcard", choice: "Trắc nghiệm", type: "Gõ từ", listen: "Nghe chọn", sentence: "Luyện câu", shadow: "Shadowing", read: "Đọc câu", dictation: "Nghe chép", "listen-comp": "Nghe hiểu", "listen-gap": "Nghe điền từ", cloze: "Điền từ" }[m] || m);
 export function timeAgo(t) {
   const s = (Date.now() - t) / 1000;
   if (s < 60) return "vừa xong";

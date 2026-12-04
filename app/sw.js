@@ -2,7 +2,7 @@
 // Chiến lược:
 //  - Mã ứng dụng (/app/*): mạng trước, mất mạng thì dùng bản lưu → sau khi cập nhật không bị trộn mã cũ/mới.
 //  - Dữ liệu học (/data, /vendor): dùng bản lưu ngay, tải bản mới ở nền.
-const VERSION = "v3-2026-12-04";
+const VERSION = "v4-2026-12-04";
 const CACHE = "hocngoaingu-" + VERSION;
 // Toàn bộ file của ứng dụng + dữ liệu học (để dùng offline). Thêm file mới → thêm vào đây và đổi VERSION.
 const CORE = [

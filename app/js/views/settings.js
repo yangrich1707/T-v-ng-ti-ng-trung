@@ -14,6 +14,8 @@ export async function render(root, ctx) {
   const mig = await migrate.status();
   const backups = (await db.getAll("backups")).sort((a, b) => b.at - a.at);
   const lastExport = await db.kvGet("lastExport", 0);
+  const recs = await db.getAll("recordings");
+  const recBytes = recs.reduce((a, r) => a + (r.size || 0), 0);
 
   root.innerHTML = `
   <div class="page-head"><div><h1>Cài đặt</h1><p class="sub">Giao diện, giọng đọc, mục tiêu và dữ liệu của bạn</p></div></div>
@@ -61,6 +63,8 @@ export async function render(root, ctx) {
     <div class="set-row"><div class="sr-text"><b>Bản sao lưu nội bộ</b><span>Tự tạo trước khi chuyển/nhập/xóa. Có thể tải về.</span>
       ${backups.length ? `<div class="list" style="margin-top:6px">${backups.map((b) => `<div class="list-row"><div class="lr-main"><div class="lr-title" style="font-size:14px">${esc(b.reason || b.type)}</div><div class="lr-sub">${new Date(b.at).toLocaleString("vi-VN")}</div></div>
         <button class="btn btn-ghost btn-sm" data-dl="${esc(b.id)}">${icon("download")}</button></div>`).join("")}</div>` : `<div class="muted" style="font-size:13px;margin-top:4px">Chưa có.</div>`}</div></div>
+    <div class="set-row"><div class="sr-text"><b>Bản ghi âm</b><span>${recs.length ? `${recs.length} bản ghi · ${fmtBytes(recBytes)} (Trung: ${recs.filter((r) => r.lang === "zh").length}, Anh: ${recs.filter((r) => r.lang === "en").length}). Bản ghi chỉ nằm trên máy này — muốn giữ, hãy “Xuất file → Kèm ghi âm”.` : "Chưa có bản ghi âm nào."}</span></div>
+      <button class="btn btn-ghost btn-sm" data-act="del-recs" ${recs.length ? "" : "disabled"}>${icon("trash")} Xóa tất cả</button></div>
     <div class="set-row"><div class="sr-text"><b>Xóa dữ liệu ứng dụng mới</b><span>Xóa tiến độ trong ứng dụng mới (có xác nhận, tự sao lưu trước). Không ảnh hưởng trang cũ.</span></div>
       <button class="btn btn-ghost btn-sm" style="color:var(--bad)" data-act="wipe">${icon("trash")} Xóa…</button></div>
   </section>
@@ -70,8 +74,10 @@ export async function render(root, ctx) {
     <table class="feature-table"><thead><tr><th>Tính năng</th><th>Tình trạng</th></tr></thead><tbody>
       <tr><td>Từ vựng, ôn tập SRS, thống kê, sao lưu</td><td><span class="chip chip-ok">Hoạt động</span> chạy hoàn toàn trên máy</td></tr>
       <tr><td>Phát âm</td><td><span class="chip chip-ok">Hoạt động</span> giọng máy của thiết bị, không phải audio người thật</td></tr>
-      <tr><td>Luyện câu, Luyện nghe, Shadowing, YouTube</td><td><span class="chip chip-warn">Đang xây dựng</span> ở các bước tiếp theo</td></tr>
-      <tr><td>Dịch transcript tự động</td><td><span class="chip">Cần API</span> dịch vụ dịch/LLM có trả phí, chưa cấu hình</td></tr>
+      <tr><td>Luyện câu, Luyện nghe, Shadowing Studio</td><td><span class="chip chip-ok">Hoạt động</span> câu mẫu là giọng máy; ghi âm lưu trên máy</td></tr>
+      <tr><td>YouTube Shadowing</td><td><span class="chip chip-ok">Hoạt động</span> cần mạng; transcript do bạn dán/tải lên — ứng dụng không tự lấy phụ đề YouTube</td></tr>
+      <tr><td>Dịch transcript tự động</td><td><span class="chip">Cần API</span> dịch vụ dịch/LLM có trả phí, chưa cấu hình — hiện nhập bản dịch bằng file SRT/VTT hoặc gõ tay</td></tr>
+      <tr><td>Viết chữ Hán theo nét</td><td><span class="chip">Hoãn</span> theo kế hoạch</td></tr>
       <tr><td>Chấm điểm phát âm/thanh điệu</td><td><span class="chip">Cần API</span> chưa tích hợp — ứng dụng không tự tạo điểm</td></tr>
       <tr><td>Đồng bộ nhiều thiết bị</td><td><span class="chip">Hoãn</span> dùng Xuất/Nhập file</td></tr>
     </tbody></table>
@@ -104,6 +110,10 @@ export async function render(root, ctx) {
   // --- Dữ liệu ---
   const act = (name, fn) => root.querySelector(`[data-act="${name}"]`)?.addEventListener(name === "import" ? "change" : "click", fn);
   act("export", () => doExport(false));
+  act("del-recs", async () => {
+    if (!(await confirmDialog("Xóa tất cả bản ghi âm?", `${recs.length} bản ghi (${fmtBytes(recBytes)}) sẽ bị xóa vĩnh viễn khỏi thiết bị. Nên xuất file kèm ghi âm trước nếu muốn giữ.`, { ok: "Xóa", danger: true }))) return;
+    await db.clear("recordings"); toast("Đã xóa bản ghi âm", "success"); ctx.navigate("#/settings");
+  });
   act("export-rec", () => doExport(true));
   async function doExport(withRecordings) {
     try { const r = await backup.exportFile({ withRecordings }); toast(`Đã xuất ${fmtBytes(r.bytes)}`, "success"); }
@@ -131,7 +141,7 @@ export async function render(root, ctx) {
     if (b) download(`sao-luu-${b.type}-${isoDate(new Date(b.at))}.json`, JSON.stringify(b));
   }));
   act("wipe", async () => {
-    const typed = await modal({ title: "Xóa dữ liệu ứng dụng mới", body: `<p>Toàn bộ tiến độ, từ/câu tự thêm, nhật ký và cài đặt <b>trong ứng dụng mới</b> sẽ bị xóa. Dữ liệu trang cũ không bị ảnh hưởng. Một bản sao lưu nội bộ sẽ được tạo trước.</p>
+    const typed = await modal({ title: "Xóa dữ liệu ứng dụng mới", body: `<p>Toàn bộ tiến độ, từ/câu tự thêm, nhật ký và cài đặt <b>trong ứng dụng mới</b> sẽ bị xóa. Dữ liệu trang cũ không bị ảnh hưởng. Bản ghi âm được giữ lại (xóa riêng ở mục “Bản ghi âm”). Một bản sao lưu nội bộ sẽ được tạo trước.</p>
       <label class="field" style="margin-top:12px"><span>Gõ <b>XOA</b> để xác nhận</span><input class="input" name="c" autocomplete="off"></label>`,
       actions: [{ label: "Hủy", value: null }, { label: "Xóa", kind: "danger", value: (d) => d.querySelector("[name=c]").value.trim(), validate: (d) => d.querySelector("[name=c]").value.trim().toUpperCase() === "XOA" }] });
     if (!typed) return;

@@ -94,6 +94,7 @@ export async function importData(obj, mode = "merge") {
 
 export async function wipeAll() {
   await autoSnapshot("Trước khi xóa toàn bộ dữ liệu");
-  for (const s of DATA_STORES) await db.clear(s);
+  // bản ghi âm không nằm trong bản sao lưu tự động → giữ lại, xóa riêng ở Cài đặt nếu muốn
+  for (const s of DATA_STORES) if (s !== "recordings") await db.clear(s);
   invalidate(); resetCache();
 }
