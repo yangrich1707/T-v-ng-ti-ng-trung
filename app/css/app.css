@@ -112,7 +112,7 @@ p { margin: 0; }
 .card-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
 .card-title h2, .card-title h3 { font-size: 16px; font-weight: 700; }
 .card-title a { font-size: 13px; color: var(--acc); text-decoration: none; font-weight: 600; }
-.grid { display: grid; gap: 14px; }
+.grid { display: grid; gap: 14px; align-items: start; }
 @media (min-width: 700px) { .grid-2 { grid-template-columns: 1fr 1fr; } .grid-3 { grid-template-columns: repeat(3, 1fr); } }
 @media (min-width: 1000px) { .grid-4 { grid-template-columns: repeat(4, 1fr); } .grid-main { grid-template-columns: 1.6fr 1fr; } }
 .stack > * + * { margin-top: 14px; }
