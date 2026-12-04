@@ -5,25 +5,30 @@ import * as db from "./db.js";
 
 const IDLE_MS = 90_000, TICK_MS = 15_000, SESSION_GAP = 30 * 60_000;
 let current = null;           // { lang, kind }
-let lastInput = 0, timer = null, pending = { sec: 0, shadowSec: 0 };
+let lastInput = 0, timer = null, pending = { sec: 0, shadowSec: 0 }, lastTick = 0;
 
 const onInput = () => { lastInput = Date.now(); };
 ["pointerdown", "keydown", "touchstart", "scroll"].forEach((e) => addEventListener(e, onInput, { passive: true, capture: true }));
 
-async function tick() {
-  if (!current || document.hidden) return;
-  // Đang phát video/ghi âm cũng tính là hoạt động
+// cộng phần thời gian từ lần đếm trước (tối đa một nhịp) nếu người học còn hoạt động
+function accrue() {
+  const now = Date.now(), dt = Math.min(TICK_MS, now - lastTick) / 1000;
+  lastTick = now;
+  if (!current || document.hidden || dt <= 0) return;
   const busy = document.querySelector("[data-busy='1']");
-  if (!busy && Date.now() - lastInput > IDLE_MS) return;
-  pending.sec += TICK_MS / 1000;
-  if (current.kind === "shadow") pending.shadowSec += TICK_MS / 1000;
+  if (!busy && now - lastInput > IDLE_MS) return;
+  pending.sec += dt;
+  if (current.kind === "shadow") pending.shadowSec += dt;
+}
+async function tick() {
+  accrue();
   if (pending.sec >= 60) await flush();
 }
-
 export async function flush() {
-  if (!current || !pending.sec) return;
+  accrue();
+  if (!current || pending.sec < 1) return;
   const { lang } = current;
-  const inc = { ...pending };
+  const inc = { sec: Math.round(pending.sec), shadowSec: Math.round(pending.shadowSec) };
   pending = { sec: 0, shadowSec: 0 };
   const last = await db.kvGet("lastActive:" + lang, 0);
   const now = Date.now();
@@ -35,7 +40,7 @@ export async function flush() {
 export function start(lang, kind = "study") {
   if (current && (current.lang !== lang || current.kind !== kind)) flush();
   current = { lang, kind };
-  lastInput = Date.now();
+  lastInput = lastTick = Date.now();
   if (!timer) timer = setInterval(tick, TICK_MS);
 }
 export function stop() {
@@ -43,5 +48,5 @@ export function stop() {
   current = null;
   clearInterval(timer); timer = null;
 }
-addEventListener("visibilitychange", () => { if (document.hidden) flush(); });
+addEventListener("visibilitychange", () => { if (document.hidden) flush(); else lastTick = Date.now(); });
 addEventListener("pagehide", () => flush());

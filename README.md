@@ -26,6 +26,17 @@ Nút **Giọng đọc** (ở hàng tùy chọn) để chọn giọng đọc ti�
 
 Lần đầu mở mỗi trang sẽ có bảng **Cách học** (mở lại bằng nút `?`). Góc trên hiện số câu/từ đã học hôm nay và số ngày học liên tiếp.
 
+
+## Ứng dụng mới (đang phát triển) — `app/`
+
+Bản làm lại toàn bộ, chạy song song với trang cũ: **https://yangrich1707.github.io/T-v-ng-ti-ng-trung/app/** (có sau khi merge vào `main`).
+
+- Tách riêng tiếng Trung (HSK 3.0) và tiếng Anh (CEFR); tổng quan, từ vựng, ôn tập SRS (flashcard, nhận diện nghĩa, nghe & chọn, gõ từ, điền từ), thống kê, cài đặt.
+- Dữ liệu cá nhân lưu trong IndexedDB của trình duyệt; **Cài đặt → Xuất file** để sao lưu, **Nhập** để phục hồi hoặc chuyển sang máy khác.
+- Lần đầu mở sẽ đề nghị chuyển tiến độ từ trang cũ: dữ liệu cũ được sao lưu nguyên văn trước và **không bị sửa/xóa**.
+- Dùng offline, thêm vào Màn hình chính trên iPhone (PWA).
+- Đang làm tiếp: Luyện câu, Luyện nghe, Shadowing Studio, Shadowing từ YouTube.
+
 ## Trang Từ vựng
 
 Hiện **nghĩa tiếng Việt**, bạn gõ lại từ. Ô gợi ý cho biết từ có mấy chữ / mấy chữ cái; bấm Gợi ý để mở dần từng chữ.
