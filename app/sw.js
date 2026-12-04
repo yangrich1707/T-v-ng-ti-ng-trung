@@ -2,7 +2,7 @@
 // Chiến lược:
 //  - Mã ứng dụng (/app/*): mạng trước, mất mạng thì dùng bản lưu → sau khi cập nhật không bị trộn mã cũ/mới.
 //  - Dữ liệu học (/data, /vendor): dùng bản lưu ngay, tải bản mới ở nền.
-const VERSION = "v2-2026-12-04";
+const VERSION = "v3-2026-12-04";
 const CACHE = "hocngoaingu-" + VERSION;
 // Toàn bộ file của ứng dụng + dữ liệu học (để dùng offline). Thêm file mới → thêm vào đây và đổi VERSION.
 const CORE = [
@@ -32,6 +32,12 @@ const CORE = [
   "./js/views/settings.js",
   "./js/views/stats.js",
   "./js/views/vocab.js",
+  "./js/core/recorder.js",
+  "./js/core/sentence.js",
+  "./js/ui/recbox.js",
+  "./js/views/sentences.js",
+  "./js/views/listening.js",
+  "./js/views/sentkit.js",
   "./manifest.webmanifest",
   "../data/zh-words.js",
   "../data/en-words.js",
