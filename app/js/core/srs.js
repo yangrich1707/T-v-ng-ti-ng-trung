@@ -37,7 +37,7 @@ export function schedule(p, grade, now = Date.now()) {
       n.ease = Math.max(1.3, n.ease - 0.15);
       break;
     case GRADES.good:
-      n.ivl = ivl === 0 ? 1 : ivl < 3 ? 3 : Math.round(ivl * n.ease);
+      n.ivl = ivl === 0 ? 2 : Math.max(ivl + 1, Math.round(ivl * n.ease));
       break;
     case GRADES.easy:
       n.ivl = ivl === 0 ? 4 : Math.round(ivl * n.ease * 1.3);

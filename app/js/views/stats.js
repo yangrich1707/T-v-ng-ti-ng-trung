@@ -56,7 +56,7 @@ const kpi = (label, val, sub) => `<div class="kpi"><div class="k-label">${label}
 function barChart(data, metric) {
   const vals = data.map((d) => metric === "sec" ? Math.round(d.sec / 60) : d[metric]);
   const max = Math.max(1, ...vals);
-  if (!vals.some(Boolean)) return `<p class="muted" style="padding:40px 0;text-align:center">Chưa có hoạt động trong 30 ngày qua.</p>`;
+  if (!vals.some(Boolean)) return `<p class="muted" style="padding:40px 0;text-align:center">${metric === "sec" ? "Chưa ghi nhận phút học nào trong 30 ngày qua (thời gian được tính theo từng 15 giây học liên tục)." : "Chưa có số liệu trong 30 ngày qua."}</p>`;
   const W = 600, H = 180, pad = 22, bw = (W - pad) / data.length;
   const bars = vals.map((v, i) => {
     const h = v ? Math.max(3, (v / max) * (H - 40)) : 2;
