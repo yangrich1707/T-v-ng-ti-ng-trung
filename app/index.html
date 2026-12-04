@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Học Trung · Anh</title>
+  <meta name="description" content="Công cụ học tiếng Trung (HSK 3.0) và tiếng Anh cá nhân">
+  <meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#15171c" media="(prefers-color-scheme: dark)">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Học Trung·Anh">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <div id="app" class="app">
+    <aside class="sidebar" aria-label="Điều hướng chính">
+      <a class="brand" href="#/"><span class="brand-mark" aria-hidden="true">学</span><span>Học Trung · Anh</span></a>
+      <nav id="sideNav" class="side-nav"></nav>
+      <div class="side-foot"><a href="../" class="side-old">Mở trang cũ ↗</a></div>
+    </aside>
+    <div class="main">
+      <header class="topbar">
+        <div class="lang-switch" id="langSwitch" role="radiogroup" aria-label="Ngôn ngữ đang học">
+          <button type="button" role="radio" data-lang="zh"><span class="lang-glyph">中</span><span class="lang-name">Tiếng Trung</span><span class="lang-short">Trung</span></button>
+          <button type="button" role="radio" data-lang="en"><span class="lang-glyph">A</span><span class="lang-name">Tiếng Anh</span><span class="lang-short">Anh</span></button>
+        </div>
+        <div class="top-right">
+          <span class="streak-chip" id="streakChip" title="Số ngày học liên tiếp"></span>
+          <a class="icon-btn top-settings" href="#/settings" aria-label="Cài đặt"></a>
+        </div>
+      </header>
+      <main id="view" class="view" tabindex="-1"><div class="state state-loading"><span class="spinner"></span><p>Đang mở…</p></div></main>
+    </div>
+    <nav class="tabbar" id="tabBar" aria-label="Điều hướng"></nav>
+  </div>
+  <noscript>Ứng dụng cần bật JavaScript.</noscript>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
