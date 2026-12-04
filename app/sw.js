@@ -38,6 +38,7 @@ const CORE = [
   "./js/views/sentences.js",
   "./js/views/listening.js",
   "./js/views/sentkit.js",
+  "./js/views/shadowing.js",
   "./manifest.webmanifest",
   "../data/zh-words.js",
   "../data/en-words.js",

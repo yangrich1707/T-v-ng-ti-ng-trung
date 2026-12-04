@@ -505,3 +505,22 @@ input[type=range] { accent-color: var(--acc); width: 160px; }
 .main, .view { max-width: 100%; }
 .view { overflow-x: clip; }
 .grid > * { min-width: 0; }
+/* ---------- Shadowing ---------- */
+.shadow-modes { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+.shadow-modes .mode-card { text-align: left; }
+.shadow-modes .mode-card small { display: block; margin-top: 4px; }
+.opt-group { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+.opt-group > span:first-child { min-width: 120px; font-weight: 600; font-size: 14px; color: var(--ink-2); }
+.card .switch-row { display: flex; margin-top: 10px; }
+.shadow-mode-line { display: flex; align-items: center; gap: 8px; margin: 8px 0 10px; flex-wrap: wrap; }
+.shadow-mode-line .grow { flex: 1; }
+.shadow-text.blind { filter: blur(9px); user-select: none; transition: filter .2s; }
+.peek-text .shadow-text.blind { filter: none; }
+.shadow-status { margin: 14px 0 4px; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--surface-2); display: flex; align-items: center; gap: 8px; font-weight: 600; min-height: 44px; }
+.shadow-status.play { background: var(--acc-soft); color: var(--acc); }
+.shadow-status.turn, .shadow-status.rec { background: var(--ok-soft); color: var(--ok); }
+.shadow-status.rec .ic { color: var(--bad); animation: pulse 1s infinite; }
+.shadow-status.err { background: var(--bad-soft); color: var(--bad); }
+.shadow-ctrl { display: flex; justify-content: center; align-items: center; gap: 14px; margin: 12px 0; }
+.play-big.sm { width: 56px; height: 56px; }
+.hist-list .list-row { display: flex; gap: 10px; flex-wrap: wrap; font-size: 14px; }
