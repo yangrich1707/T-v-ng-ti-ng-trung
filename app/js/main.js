@@ -13,6 +13,7 @@ const NAV = [
   { id: "sentences", label: "Luyện câu", icon: "chat" },
   { id: "listening", label: "Luyện nghe", icon: "headphones" },
   { id: "shadowing", label: "Shadowing", icon: "mic", tab: true },
+  { id: "youtube", label: "YouTube", icon: "video" },
   { id: "stats", label: "Thống kê", icon: "chart" },
   { id: "settings", label: "Cài đặt", icon: "settings" },
 ];
@@ -23,6 +24,7 @@ const VIEWS = {
   sentences: () => import("./views/sentences.js"),
   listening: () => import("./views/listening.js"),
   shadowing: () => import("./views/shadowing.js"),
+  youtube: () => import("./views/youtube.js"),
   stats: () => import("./views/stats.js"),
   settings: () => import("./views/settings.js"),
   more: () => import("./views/more.js"),
