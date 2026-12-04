@@ -1,0 +1,15 @@
+(function(){ // CHỈ DÙNG KHI KIỂM THỬ: giả lập YouTube IFrame API (máy kiểm thử không vào được youtube.com)
+  function Player(id, o){ var el=document.getElementById(id), self=this; var f=document.createElement('iframe'); f.id=id; f.title='fake'; el.replaceWith(f);
+    this.t=o.playerVars.start||0; this.state=-1; this.rate=1; this.last=performance.now(); this.o=o; window.__yt=this;
+    setTimeout(function(){ o.events.onReady&&o.events.onReady({target:self}); },50); }
+  Player.prototype._upd=function(){ var n=performance.now(); if(this.state===1) this.t+=(n-this.last)/1000*this.rate; this.last=n; };
+  Player.prototype.getCurrentTime=function(){ this._upd(); return this.t; };
+  Player.prototype.seekTo=function(s){ this._upd(); this.t=s; };
+  Player.prototype.playVideo=function(){ this._upd(); this.state=1; this.o.events.onStateChange&&this.o.events.onStateChange({data:1}); };
+  Player.prototype.pauseVideo=function(){ this._upd(); this.state=2; this.o.events.onStateChange&&this.o.events.onStateChange({data:2}); };
+  Player.prototype.getPlayerState=function(){ return this.state; };
+  Player.prototype.setPlaybackRate=function(r){ this._upd(); this.rate=r; };
+  Player.prototype.getVideoData=function(){ return {title:'Video thử nghiệm 中文'}; };
+  Player.prototype.destroy=function(){}; Player.prototype.loadModule=function(){}; Player.prototype.unloadModule=function(){}; Player.prototype.setOption=function(){};
+  window.YT={Player:Player}; setTimeout(function(){ window.onYouTubeIframeAPIReady&&window.onYouTubeIframeAPIReady(); },10);
+})();
