@@ -3,7 +3,10 @@
 Ứng dụng chạy hoàn toàn trên máy bạn: không cần tài khoản, hosting hay Claude Code.
 Cần Internet chỉ khi xem video YouTube (và giọng đọc “Online” của Edge nếu bạn chọn).
 
-## 1. Cài Python (một lần)
+## 1. Python (một lần)
+
+Không cần làm trước: khi bấm đúp `START-WINDOWS.bat` mà máy chưa có Python, file sẽ hỏi **“Cài Python tự động? Y/N”** — nhấn **Y** (cần Internet, vài phút). Nếu máy không hỗ trợ cài tự động, trang tải Python tự mở và làm theo hướng dẫn dưới đây.
+
 
 1. Kiểm tra: bấm phím Windows, gõ `cmd`, Enter, rồi gõ `py --version`.
    Thấy `Python 3.8` trở lên (ví dụ `Python 3.13.1`) là đã có, chuyển sang bước 2.
@@ -21,9 +24,9 @@ Cần Internet chỉ khi xem video YouTube (và giọng đọc “Online” củ
 ## 3. Mở ứng dụng (mỗi lần học)
 
 1. Vào thư mục vừa giải nén, **bấm đúp `START-WINDOWS.bat`**.
-2. Lần đầu Windows có thể hiện “Windows protected your PC” → **More info** → **Run anyway**.
+2. Lần đầu Windows có thể hiện “Windows protected your PC” → **More info** → **Run anyway** (hoặc hộp “Open File – Security Warning” → **Run**).
    Nếu tường lửa hỏi cho phép Python: chọn **Cancel/Hủy** cũng được — máy chủ chỉ chạy trong máy, không cần mạng ngoài.
-3. Cửa sổ đen hiện **“ỨNG DỤNG HỌC NGOẠI NGỮ — ĐANG CHẠY”** và trình duyệt tự mở
+3. Cửa sổ đen hiện **“ỨNG DỤNG HỌC NGOẠI NGỮ — ĐANG CHẠY”** và **Chrome** (nếu có, nếu không thì trình duyệt mặc định) tự mở
    **http://localhost:8790/app/**. Trang cũ vẫn ở **http://localhost:8790/**.
 4. **Giữ cửa sổ đen mở** trong lúc học (có thể thu nhỏ).
 

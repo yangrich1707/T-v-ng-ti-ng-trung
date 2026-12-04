@@ -15,20 +15,17 @@ Dự án hỗ trợ học và ôn tập **từ vựng tiếng Trung** dành cho 
 | 你好 | nǐ hǎo | xin chào | 你好，我叫小明。 |
 | 谢谢 | xièxie | cảm ơn | 谢谢你的帮助。 |
 
-## Cách dùng: chạy trên máy tính (Windows / macOS)
+## Bắt đầu nhanh
 
-Không cần hosting, tài khoản hay Claude Code. Cần Python 3.8+ (hướng dẫn cài có trong tài liệu).
+1. **Tải về:** https://github.com/yangrich1707/T-v-ng-ti-ng-trung/archive/refs/heads/main.zip → giải nén.
+2. **Bấm đúp:** `START-WINDOWS.bat` (Windows) hoặc `START-MAC.command` (Mac).
+3. **Học:** trình duyệt tự mở http://localhost:8790/app/ — giữ cửa sổ máy chủ mở trong lúc học, đóng nó để dừng.
 
-| Máy | Cách mở | Hướng dẫn |
-|---|---|---|
-| Windows | bấm đúp **`START-WINDOWS.bat`** | [docs/HUONG-DAN-WINDOWS.md](docs/HUONG-DAN-WINDOWS.md) |
-| macOS | bấm đúp **`START-MAC.command`** | [docs/HUONG-DAN-MAC.md](docs/HUONG-DAN-MAC.md) |
+Lần đầu: nếu máy chưa có Python, file khởi động tự đề nghị cài (Windows) hoặc mở hộp thoại cài của Apple (Mac).
+Mac báo “nhà phát triển không xác định” → chuột phải file → **Open** → **Open** (một lần).
+Dữ liệu học lưu trên từng máy và tự sao lưu ra `Documents/HocNgoaiNgu-DuLieu`; sao lưu/phục hồi ở **Cài đặt → Sao lưu trên ổ đĩa**.
 
-Trình duyệt tự mở **http://localhost:8790/app/** (ứng dụng mới); trang cũ ở **http://localhost:8790/**.
-Dừng: Ctrl+C trong cửa sổ máy chủ. Sao lưu tự động ra `Documents/HocNgoaiNgu-DuLieu` (ngoài thư mục mã nguồn, không đưa lên GitHub).
-Chuyển dữ liệu giữa hai máy: [docs/CHUYEN-MAY.md](docs/CHUYEN-MAY.md) · Giới hạn trình duyệt: [docs/GIOI-HAN-TRINH-DUYET.md](docs/GIOI-HAN-TRINH-DUYET.md) · Tự kiểm tra: [docs/KIEM-TRA-TREN-MAY-THAT.md](docs/KIEM-TRA-TREN-MAY-THAT.md)
-
-> Dự án **không** triển khai lên GitHub Pages (chưa từng bật). Mã nguồn công khai, dữ liệu học chỉ nằm trên máy bạn.
+Chi tiết: [Windows](docs/HUONG-DAN-WINDOWS.md) · [macOS](docs/HUONG-DAN-MAC.md) · [Chuyển máy](docs/CHUYEN-MAY.md) · [Giới hạn trình duyệt](docs/GIOI-HAN-TRINH-DUYET.md) · [Tự kiểm tra](docs/KIEM-TRA-TREN-MAY-THAT.md)
 
 ## Trang cũ
 

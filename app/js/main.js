@@ -103,6 +103,7 @@ function applyTheme(theme) {
 }
 
 async function init() {
+  window.__appStarted = true;
   buildNav();
   try { await db.openDB(); }
   catch (e) {

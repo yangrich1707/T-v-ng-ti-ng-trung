@@ -3,7 +3,10 @@
 Ứng dụng chạy hoàn toàn trên máy bạn: không cần tài khoản, hosting hay Claude Code.
 Cần Internet chỉ khi xem video YouTube.
 
-## 1. Kiểm tra Python (một lần)
+## 1. Python (một lần)
+
+Không cần làm trước: nếu máy chưa có Python, bấm đúp `START-MAC.command` sẽ hiện hộp thoại cài của Apple — bấm **Install**, chờ xong rồi bấm đúp lại. Kiểm tra bằng tay nếu muốn:
+
 
 Mở **Terminal** (Spotlight ⌘+Space → gõ “Terminal”) và gõ `python3 --version`.
 
@@ -25,7 +28,7 @@ Mở **Terminal** (Spotlight ⌘+Space → gõ “Terminal”) và gõ `python3 
    **chuột phải (Control+bấm) vào file → Open → Open**. Chỉ cần làm một lần.
    (macOS 15 trở lên: vào **System Settings → Privacy & Security**, kéo xuống, bấm **Open Anyway**.)
 3. Nếu báo *“không có quyền thực thi”* (permission denied): mở Terminal, gõ `chmod +x ` (có dấu cách), kéo file `START-MAC.command` vào cửa sổ Terminal, Enter.
-4. Cửa sổ Terminal hiện **“ỨNG DỤNG HỌC NGOẠI NGỮ — ĐANG CHẠY”** và trình duyệt mặc định mở
+4. Cửa sổ Terminal hiện **“ỨNG DỤNG HỌC NGOẠI NGỮ — ĐANG CHẠY”** và **Chrome** (nếu có, nếu không thì trình duyệt mặc định) mở
    **http://localhost:8790/app/**. Trang cũ vẫn ở **http://localhost:8790/**.
 5. **Giữ cửa sổ Terminal mở** trong lúc học.
 

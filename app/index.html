@@ -39,6 +39,15 @@
     <nav class="tabbar" id="tabBar" aria-label="Điều hướng"></nav>
   </div>
   <noscript>Ứng dụng cần bật JavaScript.</noscript>
+  <script>
+    // Không để trang trắng: mở nhầm bằng file:// hoặc không tải được mã → hiện hướng dẫn
+    (function () {
+      function show(html) { var v = document.getElementById("view"); if (v) v.innerHTML = '<div class="state" style="max-width:560px;margin:40px auto;text-align:left;line-height:1.6">' + html + "</div>"; }
+      var how = "<p>Hãy mở ứng dụng bằng cách <b>bấm đúp</b> file <b>START-WINDOWS.bat</b> (Windows) hoặc <b>START-MAC.command</b> (Mac) trong thư mục ứng dụng. Trình duyệt sẽ tự mở đúng địa chỉ <b>http://localhost:8790/app/</b>.</p>";
+      if (location.protocol === "file:") { show("<h2>Chưa mở đúng cách</h2>" + how); return; }
+      setTimeout(function () { if (!window.__appStarted) show("<h2>Ứng dụng chưa tải xong</h2><p>Kiểm tra cửa sổ máy chủ (cửa sổ đen/Terminal) còn mở, rồi tải lại trang (Ctrl+F5 hoặc ⌘+Shift+R).</p>" + how); }, 12000);
+    })();
+  </script>
   <script type="module" src="js/main.js"></script>
 </body>
 </html>

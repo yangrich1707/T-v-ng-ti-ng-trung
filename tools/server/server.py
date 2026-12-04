@@ -155,6 +155,42 @@ def open_folder(path):
         subprocess.Popen(["xdg-open", str(path)])
 
 
+def find_chrome():
+    s = platform.system()
+    if s == "Windows":
+        for env in ("PROGRAMFILES", "PROGRAMFILES(X86)", "LOCALAPPDATA"):
+            base = os.environ.get(env)
+            if base:
+                p = Path(base) / "Google" / "Chrome" / "Application" / "chrome.exe"
+                if p.is_file():
+                    return [str(p)]
+    elif s == "Darwin":
+        for p in (Path("/Applications/Google Chrome.app"), Path.home() / "Applications" / "Google Chrome.app"):
+            if p.is_dir():
+                return ["open", "-a", str(p)]
+    return None
+
+
+def open_browser(url):
+    """Ưu tiên Chrome (luôn cùng một trình duyệt = luôn cùng một kho dữ liệu); không có thì dùng trình duyệt mặc định."""
+    if os.environ.get("HOCNGOAINGU_BROWSER", "").lower() != "default":
+        cmd = find_chrome()
+        if cmd:
+            try:
+                subprocess.Popen(cmd + [url], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                return "Google Chrome"
+            except OSError:
+                pass
+    try:
+        if platform.system() == "Darwin":
+            subprocess.Popen(["open", url])
+        elif not webbrowser.open(url):
+            return None
+        return "trình duyệt mặc định"
+    except Exception:
+        return None
+
+
 class Handler(http.server.SimpleHTTPRequestHandler):
     server_version = "HocNgoaiNgu/" + SERVER_VERSION
 
@@ -318,9 +354,10 @@ def main():
     except OSError as e:
         if e.errno in (errno.EADDRINUSE, getattr(errno, "WSAEADDRINUSE", -1), 10048) or "in use" in str(e).lower():
             if ours_running():
-                say("Ứng dụng ĐANG CHẠY sẵn (một cửa sổ khác). Đang mở trình duyệt: " + APP_URL)
+                say("Ứng dụng ĐANG CHẠY sẵn trong một cửa sổ khác — không mở thêm máy chủ.")
+                say("Đang mở trình duyệt: " + APP_URL)
                 if not no_browser:
-                    webbrowser.open(APP_URL)
+                    open_browser(APP_URL)
                 return 0
             say("LỖI: cổng %d đang bị chương trình khác dùng." % PORT)
             say("Ứng dụng phải dùng đúng cổng này (đổi cổng = trình duyệt coi là trang khác, không thấy dữ liệu cũ).")
@@ -354,7 +391,10 @@ def main():
     say("  Giữ cửa sổ này mở trong lúc học.")
     say(line)
     if not no_browser:
-        threading.Timer(0.6, lambda: webbrowser.open(APP_URL)).start()
+        def _open():
+            used = open_browser(APP_URL)
+            say("  Đã mở bằng %s." % used if used else "  Không tự mở được trình duyệt — hãy mở " + APP_URL + " bằng tay.")
+        threading.Timer(0.6, _open).start()
     try:
         srv.serve_forever()
     except KeyboardInterrupt:
