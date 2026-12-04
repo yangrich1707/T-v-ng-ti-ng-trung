@@ -66,7 +66,10 @@ async function render() {
   updateStreak();
   if (cleanup) { try { cleanup(); } catch {} cleanup = null; }
   activity.stop();
-  const view = $("#view");
+  // phần tử mới cho mỗi lần hiển thị → listener của màn trước không bị cộng dồn
+  const prev = $("#view");
+  const view = prev.cloneNode(false);
+  prev.replaceWith(view);
   view.innerHTML = loading();
   try {
     const mod = await VIEWS[ctx.route]();

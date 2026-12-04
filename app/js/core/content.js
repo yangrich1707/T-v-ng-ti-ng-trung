@@ -84,12 +84,13 @@ async function loadEn() {
   const BAND = ["", "B1 (ước lượng)", "B2 · IELTS 5.5–6.0 (ước lượng)", "IELTS 6.5+ (ước lượng)"];
   const map = new Map();
   for (const r of window.EN_WORDS || []) {
-    map.set(r[1].toLowerCase(), { id: "en:w:" + r[1], lang: "en", kind: "word", src: "cefrj", legacyId: r[1],
+    map.set(r[1], { id: "en:w:" + r[1], lang: "en", kind: "word", src: "cefrj", legacyId: r[1],
       level: CEFR[r[0]] || UNVERIFIED, word: r[1], ipa: r[2], pos: r[3], vi: r[4], exText: r[5] || "", exVi: r[6] || "" });
   }
   // Bộ IELTS cốt lõi: gộp vào từ cùng mặt chữ (tránh trùng), giữ cấp CEFR-J nếu có; từ chỉ có trong bộ IELTS → cấp "chưa xác định"
   for (const r of window.IELTS_CORE || []) {
-    const k = r[1].toLowerCase();
+    // khớp đúng mặt chữ (phân biệt hoa/thường: it ≠ IT, may ≠ May)
+    const k = r[1];
     const w = map.get(k);
     const core = { ielts: true, ieltsBand: BAND[r[0]], topic: r[7], coreLegacyId: r[1] };
     if (w) {

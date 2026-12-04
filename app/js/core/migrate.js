@@ -82,8 +82,8 @@ export async function migrate(raw) {
   // --- Từ vựng ---
   const [zhBase, enBase] = await Promise.all([loadBase("zh"), loadBase("en")]);
   const zhIds = new Set(zhBase.words.map((w) => w.id));
-  const enIdx = new Map(enBase.words.map((w) => [w.word.toLowerCase(), w.id]));
-  const resolve = (deck, legacyId) => deck === "zh" ? (zhIds.has("zh:w:" + legacyId) ? "zh:w:" + legacyId : null) : enIdx.get(String(legacyId).toLowerCase()) || null;
+  const enExact = new Map(enBase.words.map((w) => [w.word, w.id]));
+  const resolve = (deck, legacyId) => deck === "zh" ? (zhIds.has("zh:w:" + legacyId) ? "zh:w:" + legacyId : null) : enExact.get(String(legacyId)) || null;
   const unmatched = [];
   for (const deck of ["zh", "en", "core"]) {
     const lang = deck === "zh" ? "zh" : "en";

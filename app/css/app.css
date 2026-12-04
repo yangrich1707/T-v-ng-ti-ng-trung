@@ -386,3 +386,5 @@ input[type=range] { accent-color: var(--acc); width: 160px; }
 .more-list a { display: flex; align-items: center; gap: 14px; padding: 15px 4px; border-bottom: 1px solid var(--line); text-decoration: none; font-weight: 650; }
 .more-list a .ic:last-child { margin-left: auto; color: var(--muted); }
 .more-list a:last-child { border-bottom: 0; }
+/* thanh nhẹ trên chữ Hán: giữ màu chữ thường để không trông như bị mờ */
+.w-word .t5, .wd-word .t5, .q-word .t5 { color: var(--ink); }
