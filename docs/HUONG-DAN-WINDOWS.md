@@ -13,9 +13,10 @@ Cần Internet chỉ khi xem video YouTube (và giọng đọc “Online” củ
 
 ## 2. Lấy mã nguồn về máy (một lần)
 
-- **Cách đơn giản:** mở https://github.com/yangrich1707/T-v-ng-ti-ng-trung → nút xanh **Code** → **Download ZIP**.
+- **Cách đơn giản:** tải thẳng **https://github.com/yangrich1707/T-v-ng-ti-ng-trung/archive/refs/heads/main.zip**.
+  (Đừng dùng nút *Code → Download ZIP* trên trang repo khi nhánh mặc định chưa phải `main` — nó sẽ tải bản cũ.)
   Bấm chuột phải file ZIP → **Extract All…** → chọn nơi cố định, ví dụ `Documents\HocNgoaiNgu-App`.
-- **Nếu có Git:** `git clone https://github.com/yangrich1707/T-v-ng-ti-ng-trung.git` (cập nhật sau này bằng `git pull`).
+- **Nếu có Git:** `git clone -b main https://github.com/yangrich1707/T-v-ng-ti-ng-trung.git` (cập nhật sau này bằng `git pull`).
 
 ## 3. Mở ứng dụng (mỗi lần học)
 
