@@ -71,6 +71,9 @@ def data_dir():
 
 
 DATA = data_dir()
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from media import Media  # noqa: E402  (video trên máy + tạo phụ đề tự động)
+MEDIA = Media(DATA)
 
 
 def ensure_data_dir():
@@ -238,6 +241,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         path, _ = self.api_path()
         if path.startswith("/api/"):
             return self.api_get(path)
+        if path.startswith("/media/"):
+            return self.serve_media(urllib.parse.unquote(path[len("/media/"):]))
         # không phục vụ file/thư mục ẩn (.git, .claude, ...)
         if any(part.startswith(".") for part in urllib.parse.unquote(path).split("/") if part):
             return self.send_error(404)
@@ -246,6 +251,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     def do_HEAD(self):
         if not self.host_ok():
             return self.send_error(403, "Host not allowed")
+        path, _ = self.api_path()
+        if path.startswith("/media/"):
+            return self.serve_media(urllib.parse.unquote(path[len("/media/"):]))
         return super().do_HEAD()
 
     def api_get(self, path):
@@ -254,6 +262,13 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 "app": APP_ID, "version": SERVER_VERSION, "dataDir": str(DATA),
                 "os": platform.system(), "python": platform.python_version(),
             })
+        if path == "/api/media":
+            return self.send_json(200, {"files": MEDIA.list()})
+        if path == "/api/asr":
+            return self.send_json(200, MEDIA.asr_status())
+        m = re.match(r"^/api/transcribe/([^/]+)/(zh|en)$", path)
+        if m:
+            return self.send_json(200, MEDIA.job_status(urllib.parse.unquote(m.group(1)), m.group(2)))
         if path == "/api/backups":
             return self.send_json(200, {"dataDir": str(DATA), "files": list_backups()})
         m = re.match(r"^/api/backups/([a-z-]+)/([^/]+)$", path)
@@ -270,11 +285,90 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return None
         return self.send_json(404, {"error": "Không có API này"})
 
+    def serve_media(self, mid):
+        f = MEDIA.file_path(mid)
+        if not f:
+            return self.send_error(404, "Không có file")
+        size = f.stat().st_size
+        start, end, code = 0, size - 1, 200
+        m = re.match(r"^bytes=(\d*)-(\d*)$", (self.headers.get("Range") or "").strip())
+        if m and (m.group(1) or m.group(2)):
+            if m.group(1):
+                start = int(m.group(1))
+                end = min(int(m.group(2)), size - 1) if m.group(2) else size - 1
+            else:
+                start = max(0, size - int(m.group(2)))
+            if start > end or start >= size:
+                self.send_response(416)
+                self.send_header("Content-Range", "bytes */%d" % size)
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return None
+            code = 206
+        self.send_response(code)
+        self.send_header("Content-Type", MEDIA.content_type(mid))
+        self.send_header("Accept-Ranges", "bytes")
+        self.send_header("Content-Length", str(end - start + 1))
+        if code == 206:
+            self.send_header("Content-Range", "bytes %d-%d/%d" % (start, end, size))
+        self.end_headers()
+        if self.command == "HEAD":
+            return None
+        try:
+            with open(str(f), "rb") as fh:
+                fh.seek(start)
+                left = end - start + 1
+                while left > 0:
+                    chunk = fh.read(min(256 * 1024, left))
+                    if not chunk:
+                        break
+                    self.wfile.write(chunk)
+                    left -= len(chunk)
+        except (ConnectionResetError, BrokenPipeError, ConnectionAbortedError):
+            pass
+        return None
+
+    def read_json(self):
+        try:
+            n = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            n = 0
+        if n <= 0 or n > 1024 * 1024:
+            return None
+        try:
+            return json.loads(self.rfile.read(n).decode("utf-8"))
+        except Exception:
+            return None
+
     # ---- POST ----
     def do_POST(self):
         if not self.host_ok() or not self.origin_ok():
             return self.send_json(403, {"error": "Chỉ nhận yêu cầu từ chính ứng dụng trên máy này"})
         path, q = self.api_path()
+        if path == "/api/media":
+            try:
+                n = int(self.headers.get("Content-Length") or 0)
+            except ValueError:
+                n = 0
+            try:
+                meta = MEDIA.save_upload(self.rfile, n, urllib.parse.unquote(self.headers.get("X-Filename") or ""))
+                return self.send_json(200, meta)
+            except ValueError as e:
+                self.close_connection = True
+                return self.send_json(400, {"error": str(e)})
+            except OSError as e:
+                self.close_connection = True
+                return self.send_json(500, {"error": "Không ghi được file: %s" % e})
+        if path == "/api/asr/install":
+            MEDIA.start_install()
+            return self.send_json(200, MEDIA.asr_status())
+        if path == "/api/transcribe":
+            body = self.read_json() or {}
+            try:
+                MEDIA.start_job(str(body.get("id", "")), str(body.get("lang", "zh")), str(body.get("model", "small")))
+                return self.send_json(200, MEDIA.job_status(str(body.get("id", "")), str(body.get("lang", "zh"))))
+            except ValueError as e:
+                return self.send_json(400, {"error": str(e)})
         if path == "/api/open-folder":
             try:
                 ensure_data_dir()

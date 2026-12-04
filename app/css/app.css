@@ -608,3 +608,13 @@ input[type=range] { accent-color: var(--acc); width: 160px; }
   .yt-head .icon-btn { width: 32px; height: 32px; }
 }
 .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; }
+/* Video trên máy + tự tạo phụ đề */
+.yt-drop { display: grid; justify-items: center; gap: 6px; text-align: center; padding: 22px 16px; border: 2px dashed var(--line); border-radius: var(--radius-sm); cursor: pointer; transition: border-color .15s, background .15s; }
+.yt-drop:hover, .yt-drop.over { border-color: var(--acc); background: var(--acc-soft); }
+.yt-drop svg { width: 28px; height: 28px; color: var(--acc); }
+.yt-thumb-file { width: 128px; height: 72px; flex: none; display: grid; place-items: center; border-radius: 8px; background: var(--surface-2); color: var(--muted); }
+.yt-thumb-file svg { width: 28px; height: 28px; }
+.asr-prog { display: grid; gap: 6px; margin-top: 12px; }
+.asr-prog p { white-space: pre-wrap; margin: 0; }
+.yt-import .field { margin: 10px 0; max-width: 420px; }
+.asr-prog[hidden] { display: none; }

@@ -2,6 +2,8 @@
 // đồng bộ & highlight câu, chạm để nhảy, lặp câu / lặp đoạn A–B, sửa mốc thời gian, tách từ + pinyin + tra nghĩa, bản dịch, ghi âm từng câu, tiến độ theo video.
 // KHÔNG tự lấy phụ đề từ YouTube và KHÔNG tải video: YouTube không cung cấp cách hợp lệ cho việc này khi không có quyền của chủ video.
 import * as yt from "../core/youtube.js";
+import * as lm from "../core/localmedia.js";
+import * as disk from "../core/localserver.js";
 import { parseAny, parseCues, parsePlain, attachTranslation, activeIndex, fmtTime, parseTime, toSRT, fillEnds } from "../core/transcript.js";
 import { pinyinLine } from "../core/sentence.js";
 import { getItems } from "../core/content.js";
@@ -9,7 +11,7 @@ import { patch, progressMap, bumpDay } from "../core/progress.js";
 import * as activity from "../core/activity.js";
 import * as db from "../core/db.js";
 import { releaseMic } from "../core/recorder.js";
-import { download, isoDate, fmtNum } from "../core/util.js";
+import { download, isoDate, fmtNum, fmtBytes } from "../core/util.js";
 import { mountRecBox } from "../ui/recbox.js";
 import { $, $$, icon, esc, toast, modal, confirmDialog, empty, loading, pinyinHtml, seg, onSeg } from "../ui/ui.js";
 
@@ -22,8 +24,17 @@ export async function render(root, ctx) {
 async function library(root, ctx) {
   const lang = ctx.lang;
   const vids = await yt.listVideos(lang);
-  root.innerHTML = `<div class="page-head"><div><h1>YouTube Shadowing</h1><p class="sub">Video ${lang === "zh" ? "tiếng Trung" : "tiếng Anh"} của bạn · lưu riêng theo ngôn ngữ</p></div></div>
-    <section class="card"><h2 class="card-title">Thêm video</h2>
+  const srv = await disk.status();
+  const L = lang === "zh" ? "tiếng Trung" : "tiếng Anh";
+  root.innerHTML = `<div class="page-head"><div><h1>YouTube Shadowing</h1><p class="sub">Video ${L} của bạn · lưu riêng theo ngôn ngữ</p></div></div>
+    <section class="card"><h2 class="card-title">Video trên máy · tự tạo phụ đề</h2>
+      ${srv ? `<label class="yt-drop" data-drop><input type="file" accept="video/*,audio/*,.mkv,.m4a,.flac" hidden data-upfile>${icon("upload")}
+        <b>Chọn hoặc kéo thả file video / âm thanh vào đây</b>
+        <span class="muted small">MP4, MOV, WEBM, MP3, M4A, WAV… File được chép vào thư mục dữ liệu trên máy; máy tự nghe và tạo phụ đề ${L} có thời gian từng câu.</span></label>
+        <div class="asr-prog" data-up hidden><div class="bar"><i style="width:0%"></i></div><p class="small" data-upmsg></p></div>`
+      : `<p class="muted small">Tính năng này cần mở ứng dụng bằng <b>START-MAC.command</b> hoặc <b>START-WINDOWS.bat</b>.</p>`}
+    </section>
+    <section class="card"><h2 class="card-title">Thêm video YouTube</h2>
       <form class="yt-add" data-add><input class="input" name="url" inputmode="url" autocomplete="off" placeholder="Dán link YouTube (youtube.com/watch?v=…, youtu.be/…, shorts/…)" aria-label="Link YouTube">
         <button class="btn btn-primary">${icon("plus")} Thêm</button></form>
       <p class="field-err" data-err></p>
@@ -37,12 +48,31 @@ async function library(root, ctx) {
     <section class="card"><h2 class="card-title">Video đã lưu</h2>
       ${vids.length ? `<div class="yt-list">${vids.map((v) => {
         const done = Object.keys(v.practiced || {}).length, n = v.lineCount || 0;
-        return `<a class="yt-item" href="#/youtube/${v.vid}"><img loading="lazy" src="${yt.thumbUrl(v.vid)}" alt="" width="160" height="90" onerror="this.style.visibility='hidden'">
+        return `<a class="yt-item" href="#/youtube/${v.vid}">${v.source === "file" ? `<span class="yt-thumb-file">${icon("video")}</span>` : `<img loading="lazy" src="${yt.thumbUrl(v.vid)}" alt="" width="160" height="90" onerror="this.style.visibility='hidden'">`}
           <div><b>${esc(v.title || "Video " + v.vid)}</b>
             <span class="muted small">${n ? `${done}/${n} câu đã luyện` : "Chưa có transcript"} · mở lần cuối ${new Date(v.updatedAt).toLocaleDateString("vi-VN")}</span>
             ${n ? `<div class="bar"><i style="width:${Math.round((done / n) * 100)}%"></i></div>` : ""}</div></a>`;
       }).join("")}</div>` : empty("Chưa có video nào", "Dán link YouTube ở trên để bắt đầu.", "", "video")}
     </section>`;
+  // ---- tải file từ máy ----
+  const drop = $("[data-drop]", root);
+  async function take(f) {
+    if (!f) return;
+    const box = $("[data-up]", root); box.hidden = false;
+    const show = (pct, msg) => { $(".bar i", box).style.width = pct + "%"; $("[data-upmsg]", box).textContent = msg; };
+    try {
+      show(0, `Đang chép “${f.name}” (${fmtBytes(f.size)})…`);
+      const meta = await lm.upload(f, (r) => show(Math.round(r * 100), `Đang chép “${f.name}” — ${Math.round(r * 100)}%`));
+      await yt.addVideo(lang, meta.id, meta.name.replace(/\.[^.]+$/, ""), { source: "file", file: meta.id });
+      ctx.navigate(`#/youtube/${meta.id}`);
+    } catch (e) { show(0, e.message); toast(e.message, "error", 6000); }
+  }
+  if (drop) {
+    $("[data-upfile]", drop).addEventListener("change", (e) => take(e.target.files[0]));
+    drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("over"); });
+    drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+    drop.addEventListener("drop", (e) => { e.preventDefault(); drop.classList.remove("over"); take(e.dataTransfer.files[0]); });
+  }
   $("[data-add]", root).addEventListener("submit", async (e) => {
     e.preventDefault();
     const url = e.target.url.value;
@@ -59,7 +89,9 @@ async function library(root, ctx) {
 async function player(root, ctx, vid) {
   const lang = ctx.lang;
   let video = await yt.getVideo(lang, vid);
-  if (!video) video = (await yt.addVideo(lang, vid)).video;
+  if (!video) video = (await yt.addVideo(lang, vid, "", yt.isFileVid(vid) ? { source: "file", file: vid } : {})).video;
+  const isFile = video.source === "file";
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   let tr = await yt.getTranscript(lang, vid);
   let lines = tr?.lines || [];
   const prefs = { auto: true, py: true, tr: true, rate: "1", cc: false, ...(await db.kvGet("ytPrefs:" + lang, {})) };
@@ -74,8 +106,8 @@ async function player(root, ctx, vid) {
   root.innerHTML = `<div class="yt-page">
     <div class="yt-left">
       <div class="yt-head"><a class="icon-btn" href="#/youtube" aria-label="Danh sách video">${icon("left")}</a><h1 data-title>${esc(video.title || "Đang tải…")}</h1>
-        <a class="icon-btn" href="${yt.watchUrl(vid)}" target="_blank" rel="noopener" title="Mở trên YouTube" aria-label="Mở trên YouTube">${icon("link")}</a></div>
-      <div class="yt-frame"><div id="ytPlayer"></div><div class="yt-msg" data-msg>${loading("Đang tải trình phát YouTube…")}</div></div>
+        ${isFile ? "" : `<a class="icon-btn" href="${yt.watchUrl(vid)}" target="_blank" rel="noopener" title="Mở trên YouTube" aria-label="Mở trên YouTube">${icon("link")}</a>`}</div>
+      <div class="yt-frame"><div id="ytPlayer"></div><div class="yt-msg" data-msg>${loading(isFile ? "Đang mở video…" : "Đang tải trình phát YouTube…")}</div></div>
       <div class="yt-bar">
         <button type="button" class="btn btn-ghost btn-sm" data-act="back5" title="Lùi 3 giây">−3s</button>
         <button type="button" class="btn btn-soft btn-sm" data-act="replay" title="Phát lại câu hiện tại">${icon("repeat")}<span class="lbl"> Câu này</span></button>
@@ -91,7 +123,7 @@ async function player(root, ctx, vid) {
         <button type="button" class="icon-btn tg" data-tg="auto" aria-pressed="${prefs.auto}">${icon(prefs.auto ? "eye" : "eyeOff")}<span>Tự cuộn</span></button>
         ${lang === "zh" ? `<button type="button" class="icon-btn tg" data-tg="py" aria-pressed="${prefs.py}">${icon(prefs.py ? "eye" : "eyeOff")}<span>Pinyin</span></button>` : ""}
         <button type="button" class="icon-btn tg" data-tg="tr" aria-pressed="${prefs.tr}">${icon(prefs.tr ? "eye" : "eyeOff")}<span>Dịch</span></button>
-        <button type="button" class="icon-btn tg" data-tg="cc" aria-pressed="${prefs.cc}" title="Phụ đề của YouTube trong khung video (nếu video có)">${icon(prefs.cc ? "eye" : "eyeOff")}<span>CC</span></button>
+        ${isFile ? "" : `<button type="button" class="icon-btn tg" data-tg="cc" aria-pressed="${prefs.cc}" title="Phụ đề của YouTube trong khung video (nếu video có)">${icon(prefs.cc ? "eye" : "eyeOff")}<span>CC</span></button>`}
         <span class="grow"></span>
         <button type="button" class="icon-btn" data-act="menu" aria-label="Thao tác transcript" title="Thao tác transcript">${icon("more")}</button>
       </div>
@@ -148,10 +180,16 @@ async function player(root, ctx, vid) {
     }
   }
   function importPanel() {
-    return `<div class="yt-import"><h3>Thêm transcript cho video này</h3>
-      <p class="muted small">Ứng dụng không tự lấy phụ đề từ YouTube. Chọn một cách:</p>
-      <div class="seg-tabs">${seg("imp", [["paste", "Dán transcript"], ["file", "File SRT/VTT"], ["plain", "Văn bản không có thời gian"]], "paste")}</div>
-      <div data-imp="paste"><p class="small muted">Trên YouTube (máy tính): bấm <b>…Thêm</b> dưới video → <b>Hiện bản chép lời</b> → bôi đen toàn bộ danh sách → sao chép → dán vào đây. Mỗi câu có mốc thời gian dạng <code>0:05</code>.</p>
+    const tabs = [["paste", "Dán transcript"], ["file", "File SRT/VTT"], ["plain", "Văn bản không có thời gian"]];
+    if (isFile) tabs.unshift(["auto", "Tự tạo phụ đề"]);
+    return `<div class="yt-import"><h3>${isFile ? "Phụ đề cho video này" : "Thêm transcript cho video này"}</h3>
+      ${isFile ? "" : `<p class="muted small">Ứng dụng không tự lấy phụ đề từ YouTube. Chọn một cách:</p>`}
+      <div class="seg-tabs">${seg("imp", tabs, isFile ? "auto" : "paste")}</div>
+      ${isFile ? `<div data-imp="auto"><p class="small muted">Máy tự nghe file và chép lời ${lang === "zh" ? "tiếng Trung" : "tiếng Anh"} kèm thời gian từng câu. Âm thanh được xử lý ngay trên máy, không gửi đi đâu. Kết quả có thể sai vài chữ — bấm ✎ ở mỗi câu để sửa.</p>
+        <label class="field"><span>Mức nhận dạng</span><select class="input" data-model>${lm.MODELS.map(([v, t]) => `<option value="${v}">${esc(t)}</option>`).join("")}</select></label>
+        <button class="btn btn-primary" data-act="asr">${icon("refresh")} Tạo phụ đề</button>
+        <div class="asr-prog" data-asr hidden><div class="bar"><i style="width:0%"></i></div><p class="small" data-asrmsg></p></div></div>` : ""}
+      <div data-imp="paste" ${isFile ? "hidden" : ""}><p class="small muted">Trên YouTube (máy tính): bấm <b>…Thêm</b> dưới video → <b>Hiện bản chép lời</b> → bôi đen toàn bộ danh sách → sao chép → dán vào đây. Mỗi câu có mốc thời gian dạng <code>0:05</code>.</p>
         <textarea class="input" rows="8" data-paste placeholder="0:00&#10;大家好&#10;0:03&#10;今天我们学习…"></textarea>
         <button class="btn btn-primary" data-act="do-paste">Nhập transcript</button></div>
       <div data-imp="file" hidden><p class="small muted">Chọn file phụ đề <code>.srt</code> hoặc <code>.vtt</code> ngôn ngữ ${lang === "zh" ? "tiếng Trung" : "tiếng Anh"}.</p>
@@ -203,7 +241,73 @@ async function player(root, ctx, vid) {
   }
 
   // ---------- Trình phát ----------
+  function makeFilePlayer() {
+    const v = Object.assign(document.createElement("video"), { src: lm.mediaUrl(video.file), controls: true, playsInline: true, preload: "metadata" });
+    v.style.cssText = "width:100%;height:100%;background:#000";
+    $("#ytPlayer", root).append(v);
+    P = {
+      getCurrentTime: () => v.currentTime, seekTo: (t) => { v.currentTime = t; }, playVideo: () => v.play().catch(() => {}), pauseVideo: () => v.pause(),
+      getPlayerState: () => (v.paused || v.ended ? 2 : 1), setPlaybackRate: (r) => { v.playbackRate = r; },
+      destroy: () => { v.pause(); v.removeAttribute("src"); v.load(); },
+    };
+    v.addEventListener("loadedmetadata", () => {
+      ready = true; $("[data-msg]", root).hidden = true; v.playbackRate = +prefs.rate;
+      const start = +(ctx.query.get("t") || 0) || Math.max(0, Math.floor(video.lastPos || 0) - 2);
+      if (start) v.currentTime = start;
+    }, { once: true });
+    v.addEventListener("error", () => {
+      $("[data-msg]", root).hidden = false;
+      $("[data-msg]", root).innerHTML = `<div class="state state-error">${icon("alert", "state-ic")}<p>Không mở được file video trên máy này. Nếu bạn vừa chuyển sang máy khác, hãy chép file vào thư mục <b>HocNgoaiNgu-DuLieu/video</b> (tên ${esc(video.file || "")}), hoặc thêm lại video. Cũng cần mở ứng dụng bằng file START.</p></div>`;
+    });
+    v.addEventListener("play", () => { root.dataset.busy = "1"; });
+    ["pause", "ended"].forEach((ev) => v.addEventListener(ev, () => { delete root.dataset.busy; }));
+    timer = setInterval(tick, 200);
+  }
+  // ---------- Tự tạo phụ đề (máy chủ cục bộ) ----------
+  function asrShow(pct, msg) {
+    const box = $("[data-asr]", linesEl); if (!box) return;
+    box.hidden = false; $(".bar i", box).style.width = pct + "%"; $("[data-asrmsg]", box).textContent = msg;
+  }
+  async function pollJob() {
+    while (!dead) {
+      const st = await lm.jobStatus(video.file, lang);
+      if (st.stage === "done") {
+        const ls = fillEnds(parseCues(st.srt || ""));
+        if (!ls.length) throw new Error("Không nhận ra lời nói nào trong file.");
+        return setLines(ls, "asr");
+      }
+      if (st.stage === "error") throw new Error(st.msg);
+      if (st.stage === "none") return;
+      asrShow(st.stage === "run" ? Math.max(3, st.pct || 0) : 2, st.msg || "Đang xử lý…");
+      await wait(1500);
+    }
+  }
+  async function runAsr() {
+    const model = $("[data-model]", linesEl)?.value || "small";
+    const btn = $('[data-act="asr"]', linesEl); if (btn) btn.disabled = true;
+    try {
+      let st = await lm.asrStatus();
+      if (!st.ready) {
+        if (!(await confirmDialog("Cài bộ nhận dạng giọng nói?", "Chỉ cần làm một lần: tải khoảng 100–300 MB phần mềm, rồi lần tạo phụ đề đầu tiên tải thêm mô hình (≈0,5 GB với mức “Nhanh”). Cần Internet và vài phút. Sau đó chạy ngay trên máy, không mất phí.", { ok: "Cài đặt" }))) { if (btn) btn.disabled = false; return; }
+        await lm.installAsr();
+        for (;;) { if (dead) return; st = await lm.asrStatus(); asrShow(5, st.install.msg || "Đang cài…"); if (st.install.state !== "running") break; await wait(2000); }
+        if (!st.ready) throw new Error(st.install.msg || "Cài bộ nhận dạng không thành công");
+      }
+      await lm.startJob(video.file, lang, model);
+      asrShow(2, "Đang khởi động…");
+      await pollJob();
+    } catch (e) { asrShow(0, e.message); toast(e.message, "error", 7000); }
+    if (btn && btn.isConnected) btn.disabled = false;
+  }
+  async function resumeAsr() {
+    try {
+      const st = await lm.jobStatus(video.file, lang);
+      if (["start", "model", "run"].includes(st.stage)) { const btn = $('[data-act="asr"]', linesEl); if (btn) btn.disabled = true; await pollJob(); }
+    } catch (e) { asrShow(0, e.message); }
+  }
+
   async function makePlayer() {
+    if (isFile) return makeFilePlayer();
     try {
       const YT = await yt.loadApi();
       if (dead) return;
@@ -360,6 +464,7 @@ async function player(root, ctx, vid) {
   async function menu() {
     let pick = null;
     await modal({ title: "Transcript", body: `<div class="more-list menu-list">
+      ${isFile ? `<button type="button" data-v="asr">${icon("refresh")}<span>Tạo lại phụ đề tự động</span></button>` : ""}
       <button type="button" data-v="replace">${icon("upload")}<span>Thay transcript (dán / file)</span></button>
       <button type="button" data-v="addtr" ${lines.length ? "" : "disabled"}>${icon("file")}<span>Nhập bản dịch tiếng Việt (SRT/VTT, khớp theo thời gian)</span></button>
       <button type="button" data-v="timing" ${lines.length ? "" : "disabled"}>${icon("flag")}<span>Gắn lại thời gian từ đầu khi nghe</span></button>
@@ -397,6 +502,7 @@ async function player(root, ctx, vid) {
     const i = row ? +row.dataset.i : cur;
     switch (b.dataset.act) {
       case "retry": return makePlayer();
+      case "asr": return runAsr();
       case "seek": if (ready && lines[i]?.start != null) { P.seekTo(lines[i].start, true); P.playVideo(); } return;
       case "back5": if (ready) P.seekTo(Math.max(0, P.getCurrentTime() - 3), true); return;
       case "replay": if (ready && lines[cur]?.start != null) { P.seekTo(lines[cur].start, true); P.playVideo(); } else toast("Chưa có câu đang phát", "info"); return;
@@ -431,13 +537,14 @@ async function player(root, ctx, vid) {
       case "endtiming": timing = null; fillEnds(lines); await persistLines(); return drawLines();
       case "menu": {
         const v = await menu();
+        if (v === "asr") { if (lines.length && !(await confirmDialog("Tạo lại phụ đề?", "Transcript hiện tại (kể cả chỗ bạn đã sửa) sẽ được thay khi phụ đề mới tạo xong. Bản ghi âm vẫn giữ.", { ok: "Tiếp tục" }))) return; lines = []; return drawLines(); }
         if (v === "replace") { if (lines.length && !(await confirmDialog("Thay transcript?", "Transcript hiện tại (kể cả thời gian bạn đã sửa và bản dịch) sẽ bị thay. Bản ghi âm vẫn giữ.", { ok: "Thay", danger: true }))) return; lines = []; return drawLines(); }
         if (v === "addtr") return importTranslation();
         if (v === "timing") { if (!(await confirmDialog("Gắn lại thời gian?", "Mốc thời gian hiện có sẽ được ghi đè lần lượt khi bạn bấm Đánh dấu.", { ok: "Bắt đầu" }))) return; timing = { k: 0 }; if (ready) P.seekTo(0, true); return drawLines(); }
         if (v === "export") return download(`${(video.title || vid).replace(/[\\/:*?"<>|]+/g, "_").slice(0, 60)}.${lang}.srt`, toSRT(lines), "application/x-subrip");
         if (v === "reset") { if (!(await confirmDialog("Xóa tiến độ?", "Đánh dấu “đã luyện” của mọi câu trong video này sẽ bị xóa. Bản ghi âm vẫn giữ.", { ok: "Xóa", danger: true }))) return; video.practiced = {}; await yt.saveVideo(video); return drawLines(); }
         if (v === "delete") {
-          if (!(await confirmDialog("Xóa video?", "Xóa video, transcript, tiến độ và các bản ghi âm của video này khỏi thiết bị.", { ok: "Xóa", danger: true }))) return;
+          if (!(await confirmDialog("Xóa video?", isFile ? "Xóa video khỏi danh sách, cùng transcript, tiến độ và các bản ghi âm của nó. File video gốc vẫn nằm trong thư mục HocNgoaiNgu-DuLieu/video — tự xóa ở đó nếu muốn." : "Xóa video, transcript, tiến độ và các bản ghi âm của video này khỏi thiết bị.", { ok: "Xóa", danger: true }))) return;
           const n = await yt.deleteVideo(lang, vid); toast(`Đã xóa video${n ? ` và ${n} bản ghi` : ""}`, "success"); return ctx.navigate("#/youtube");
         }
         return;
@@ -471,6 +578,7 @@ async function player(root, ctx, vid) {
 
   drawLines();
   makePlayer();
+  if (isFile && !lines.length) resumeAsr();
   return () => {
     dead = true; clearInterval(timer); document.removeEventListener("keydown", onKey);
     if (ready) { try { video.lastPos = P.getCurrentTime(); yt.saveVideo(video); } catch {} }

@@ -16,6 +16,7 @@ export function parseVideoId(input) {
 }
 export const startOf = (input) => { try { const t = new URL(input).searchParams.get("t"); return t ? parseInt(t, 10) || 0 : 0; } catch { return 0; } };
 export const thumbUrl = (vid) => `https://i.ytimg.com/vi/${vid}/mqdefault.jpg`;
+export const isFileVid = (vid) => /^f-[a-z0-9]+\.[a-z0-9]+$/.test(vid || "");
 export const watchUrl = (vid) => `https://www.youtube.com/watch?v=${vid}`;
 
 let apiPromise = null;
@@ -47,10 +48,11 @@ export const vkey = (lang, vid) => `${lang}:${vid}`;
 export async function listVideos(lang) { return (await db.getAll("videos", "lang", lang)).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)); }
 export const getVideo = (lang, vid) => db.get("videos", vkey(lang, vid));
 export async function saveVideo(v) { v.updatedAt = Date.now(); await db.put("videos", v); return v; }
-export async function addVideo(lang, vid, title = "") {
+// extra: { source: "file", file: "f-….mp4" } cho video/âm thanh trên máy
+export async function addVideo(lang, vid, title = "", extra = {}) {
   const cur = await getVideo(lang, vid);
   if (cur) return { video: cur, existed: true };
-  const v = { id: vkey(lang, vid), lang, vid, title, addedAt: Date.now(), lastPos: 0, practiced: {}, lineCount: 0 };
+  const v = { id: vkey(lang, vid), lang, vid, title, addedAt: Date.now(), lastPos: 0, practiced: {}, lineCount: 0, ...extra };
   await saveVideo(v);
   return { video: v, existed: false };
 }

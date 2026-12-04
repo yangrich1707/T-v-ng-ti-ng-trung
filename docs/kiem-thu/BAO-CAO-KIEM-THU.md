@@ -82,3 +82,19 @@ Kiểm thử tự động `tools/tests/t11.js` (Linux, Chromium 158 — **không
 Ảnh: `anh/3-l1-cai-dat-sao-luu-o-dia.jpg`, `anh/3-l2-goi-y-khoi-phuc.jpg`.
 
 Chưa kiểm chứng: chạy file .bat trên Windows thật, .command trên Mac thật, micro/giọng đọc thật, YouTube phát thật, Safari/Edge/Firefox — xem `docs/GIOI-HAN-TRINH-DUYET.md`.
+
+## 7. Video trên máy + tự tạo phụ đề (2026-12-04)
+
+Mục YouTube → “Video trên máy”: chọn/kéo thả file video hoặc âm thanh → file được chép vào `HocNgoaiNgu-DuLieu/video/` → bấm “Tạo phụ đề” → máy tự nhận dạng giọng nói (faster-whisper, chạy trên máy) → câu có thời gian, pinyin, chạm để tua, lặp câu, ghi âm từng câu như video YouTube. Không tải gì từ YouTube.
+
+Lần đầu: cài bộ nhận dạng vào `HocNgoaiNgu-DuLieu/.bo-nhan-dang/` (không đụng Python của máy) và tải mô hình (≈0,5 GB “Nhanh”, ≈1,5 GB “Chính xác hơn”).
+
+Kiểm thử `tools/tests/t13.js` (Linux, Chromium, Internet thật để cài/tải mô hình): 11/11 PASS
+- tải file lên → mở trình phát; video phát được (webm và mp4); tab “Tự tạo phụ đề” mặc định
+- cài bộ nhận dạng + tải mô hình + nhận dạng đoạn 12 giây: 21 giây tổng; 4/4 câu tiếng Trung đúng nguyên văn, chữ giản thể, dấu câu tiếng Trung
+- pinyin hiện; chạm câu → video tua đúng chỗ và câu sáng; tải lại trang vẫn còn transcript; 0 lỗi console
+- máy chủ: phát file có tua (HTTP Range 206), chặn định dạng lạ và đường dẫn ngoài thư mục
+
+Ảnh: `anh/4-v1-video-tren-may.jpg`, `anh/4-v2-phu-de-tu-dong.jpg`.
+
+Chưa kiểm chứng: cài bộ nhận dạng trên Mac/Windows thật (đặc biệt Mac chip Intel), tốc độ trên máy thật, độ chính xác với video thật có nhạc nền/nhiều người nói.
