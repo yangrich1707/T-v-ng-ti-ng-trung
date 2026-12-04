@@ -15,7 +15,22 @@ Dự án hỗ trợ học và ôn tập **từ vựng tiếng Trung** dành cho 
 | 你好 | nǐ hǎo | xin chào | 你好，我叫小明。 |
 | 谢谢 | xièxie | cảm ơn | 谢谢你的帮助。 |
 
-**Xem trang web:** https://yangrich1707.github.io/T-v-ng-ti-ng-trung/
+## Cách dùng: chạy trên máy tính (Windows / macOS)
+
+Không cần hosting, tài khoản hay Claude Code. Cần Python 3.8+ (hướng dẫn cài có trong tài liệu).
+
+| Máy | Cách mở | Hướng dẫn |
+|---|---|---|
+| Windows | bấm đúp **`START-WINDOWS.bat`** | [docs/HUONG-DAN-WINDOWS.md](docs/HUONG-DAN-WINDOWS.md) |
+| macOS | bấm đúp **`START-MAC.command`** | [docs/HUONG-DAN-MAC.md](docs/HUONG-DAN-MAC.md) |
+
+Trình duyệt tự mở **http://localhost:8790/app/** (ứng dụng mới); trang cũ ở **http://localhost:8790/**.
+Dừng: Ctrl+C trong cửa sổ máy chủ. Sao lưu tự động ra `Documents/HocNgoaiNgu-DuLieu` (ngoài thư mục mã nguồn, không đưa lên GitHub).
+Chuyển dữ liệu giữa hai máy: [docs/CHUYEN-MAY.md](docs/CHUYEN-MAY.md) · Giới hạn trình duyệt: [docs/GIOI-HAN-TRINH-DUYET.md](docs/GIOI-HAN-TRINH-DUYET.md) · Tự kiểm tra: [docs/KIEM-TRA-TREN-MAY-THAT.md](docs/KIEM-TRA-TREN-MAY-THAT.md)
+
+> Dự án **không** triển khai lên GitHub Pages (chưa từng bật). Mã nguồn công khai, dữ liệu học chỉ nằm trên máy bạn.
+
+## Trang cũ
 
 Có hai trang, chuyển qua lại bằng thanh **Luyện câu / Từ vựng** ở trên cùng:
 
@@ -27,15 +42,14 @@ Nút **Giọng đọc** (ở hàng tùy chọn) để chọn giọng đọc ti�
 Lần đầu mở mỗi trang sẽ có bảng **Cách học** (mở lại bằng nút `?`). Góc trên hiện số câu/từ đã học hôm nay và số ngày học liên tiếp.
 
 
-## Ứng dụng mới (đang phát triển) — `app/`
+## Ứng dụng mới — `app/`
 
-Bản làm lại toàn bộ, chạy song song với trang cũ: **https://yangrich1707.github.io/T-v-ng-ti-ng-trung/app/** (có sau khi merge vào `main`).
+Chạy song song với trang cũ tại http://localhost:8790/app/ (mở bằng file START ở trên).
 
-- Tách riêng tiếng Trung (HSK 3.0) và tiếng Anh (CEFR); tổng quan, từ vựng, ôn tập SRS (flashcard, nhận diện nghĩa, nghe & chọn, gõ từ, điền từ), thống kê, cài đặt.
-- Dữ liệu cá nhân lưu trong IndexedDB của trình duyệt; **Cài đặt → Xuất file** để sao lưu, **Nhập** để phục hồi hoặc chuyển sang máy khác.
-- Lần đầu mở sẽ đề nghị chuyển tiến độ từ trang cũ: dữ liệu cũ được sao lưu nguyên văn trước và **không bị sửa/xóa**.
-- Dùng offline, thêm vào Màn hình chính trên iPhone (PWA).
-- Đang làm tiếp: Luyện câu, Luyện nghe, Shadowing Studio, Shadowing từ YouTube.
+- Tách riêng tiếng Trung (HSK 3.0, gồm 7–9) và tiếng Anh (CEFR): tổng quan, từ vựng, ôn tập SRS, **Luyện câu** (đọc, nghe–chép), **Luyện nghe**, **Shadowing** (7 chế độ, ghi âm, so sánh), **YouTube Shadowing** (transcript do bạn dán/tải lên), thống kê, cài đặt.
+- Dữ liệu cá nhân lưu trong IndexedDB của trình duyệt + **tự sao lưu ra ổ đĩa**; Cài đặt → Sao lưu trên ổ đĩa để khôi phục hoặc chuyển máy.
+- Chuyển tiến độ từ trang cũ (cùng địa chỉ localhost:8790): dữ liệu cũ được sao lưu nguyên văn trước và **không bị sửa/xóa**.
+- Báo cáo kiểm thử: [docs/kiem-thu/BAO-CAO-KIEM-THU.md](docs/kiem-thu/BAO-CAO-KIEM-THU.md).
 
 ## Trang Từ vựng
 

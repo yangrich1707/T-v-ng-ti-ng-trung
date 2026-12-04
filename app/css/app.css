@@ -607,3 +607,4 @@ input[type=range] { accent-color: var(--acc); width: 160px; }
   .yt-head { margin-bottom: 4px; }
   .yt-head .icon-btn { width: 32px; height: 32px; }
 }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; }

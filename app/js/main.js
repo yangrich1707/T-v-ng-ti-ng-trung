@@ -4,7 +4,7 @@ import { getSettings, setSetting } from "./core/settings.js";
 import { bus } from "./core/progress.js";
 import * as activity from "./core/activity.js";
 import { streakInfo } from "./core/stats.js";
-import { $, $$, icon, toast, errorState, loading } from "./ui/ui.js";
+import { $, $$, icon, toast, modal, errorState, loading } from "./ui/ui.js";
 
 const NAV = [
   { id: "dashboard", label: "Tổng quan", icon: "home", tab: true },
@@ -126,11 +126,29 @@ async function init() {
   updateStreak();
   render();
   db.requestPersist();
+  localDisk();
 
   if ("serviceWorker" in navigator && location.protocol !== "file:") {
     navigator.serviceWorker.register("sw.js", { scope: "./" }).catch((e) => console.warn("SW", e));
   }
 }
+// Máy chủ cục bộ (START-WINDOWS.bat / START-MAC.command): tự sao lưu ra ổ đĩa + gợi ý khôi phục khi trình duyệt trống
+async function localDisk() {
+  const ls = await import("./core/localserver.js");
+  if (!(await ls.startAuto())) return;
+  ls.onAuto((e) => {
+    if (e.warn) toast("Sao lưu tự động: " + e.warn, "info", 8000);
+    if (e.error) toast("Không tự sao lưu ra ổ đĩa được: " + e.error, "error", 6000);
+  });
+  const f = await ls.restoreHint();
+  if (!f) return;
+  const go = await modal({ title: "Có bản sao lưu trên ổ đĩa",
+    body: `<p>Trình duyệt này <b>chưa có dữ liệu học</b>, nhưng thư mục sao lưu trên máy có bản <b>${new Date(f.mtime).toLocaleString("vi-VN")}</b>.</p>
+      <p class="muted" style="font-size:13.5px">Thường gặp khi mở bằng trình duyệt khác, sau khi xóa dữ liệu duyệt web, hoặc ở máy mới. Bạn có thể khôi phục trong Cài đặt → Sao lưu trên ổ đĩa.</p>`,
+    actions: [{ label: "Để sau", value: false }, { label: "Mở Cài đặt", kind: "primary", value: true }] });
+  if (go) location.hash = "#/settings";
+}
+
 addEventListener("error", (e) => console.error(e.error || e.message));
 addEventListener("unhandledrejection", (e) => { console.error(e.reason); toast(e.reason?.message || "Có lỗi không mong muốn", "error"); });
 init();

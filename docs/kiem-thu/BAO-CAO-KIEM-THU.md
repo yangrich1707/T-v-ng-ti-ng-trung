@@ -66,3 +66,19 @@ Chromium giả lập **không phải Safari thật**. Giọng đọc, micro, cà
 **Trạng thái GitHub Pages trước khi merge**: API GitHub trả về `has_pages: false`; truy cập thật `https://yangrich1707.github.io/T-v-ng-ti-ng-trung/` → **HTTP 404**. Tức là **GitHub Pages chưa được bật** cho repo này (cả trang cũ hiện cũng không có trên web). Nhánh mặc định của repo là `claude/bold-rubin-8g9g7t` (2 commit đầu tiên, đã nằm trong `main`).
 
 Kịch bản kiểm thử được lưu trong `tools/tests/` (chạy: `node tools/tests/t4.js`, cần Playwright). `ttsstub.js`, `ytstub.txt` là bộ giả lập **chỉ dùng khi kiểm thử**.
+
+## 6. Chạy trên máy tính bằng Python (2026-12-04)
+
+Phương án mới: không dùng GitHub Pages/hosting. `START-WINDOWS.bat` / `START-MAC.command` → `tools/server/server.py` (thư viện chuẩn, Python 3.8+) → http://localhost:8790/app/.
+
+Kiểm thử tự động `tools/tests/t11.js` (Linux, Chromium 158 — **không phải Windows/Mac thật**): 16/16 PASS
+- máy chủ khởi động / dừng sạch bằng Ctrl+C / báo “đang chạy sẵn” khi mở lần hai; chặn `.git`, file ẩn, Host và Origin lạ
+- `localhost` là ngữ cảnh an toàn: getUserMedia, MediaRecorder, speechSynthesis có mặt
+- tự sao lưu ra ổ đĩa khi mở; bản đầy đủ kèm ghi âm; khôi phục sang trình duyệt trống đúng số bản ghi, ghi âm về lại dạng Blob; gộp lần hai không nhân đôi
+- trình duyệt trống → hiện gợi ý khôi phục, và **không** tự sao lưu kho trống; sau khi xóa dữ liệu, bản tốt trong ngày không bị ghi đè
+- trang cũ vẫn chạy ở `/`; 0 lỗi console
+- t1–t7, t9, t10 chạy lại: 0 lỗi console, không tràn màn hình iPhone
+
+Ảnh: `anh/3-l1-cai-dat-sao-luu-o-dia.jpg`, `anh/3-l2-goi-y-khoi-phuc.jpg`.
+
+Chưa kiểm chứng: chạy file .bat trên Windows thật, .command trên Mac thật, micro/giọng đọc thật, YouTube phát thật, Safari/Edge/Firefox — xem `docs/GIOI-HAN-TRINH-DUYET.md`.

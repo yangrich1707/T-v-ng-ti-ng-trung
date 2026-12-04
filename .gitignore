@@ -1,1 +1,7 @@
 __pycache__/
+
+# Dữ liệu học cá nhân không bao giờ đưa lên GitHub (repo công khai)
+HocNgoaiNgu-DuLieu/
+tu-dong-*.json
+day-du-*.json
+hoc-ngoai-ngu-*.json

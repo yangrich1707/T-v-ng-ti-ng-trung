@@ -3,6 +3,7 @@ import { getSettings, setSetting } from "../core/settings.js";
 import * as backup from "../core/backup.js";
 import * as migrate from "../core/migrate.js";
 import * as db from "../core/db.js";
+import * as disk from "../core/localserver.js";
 import { voiceList, onVoices, speak, accentOf, installTip, ttsSupported } from "../core/audio.js";
 import { fmtBytes, download, isoDate, esc } from "../core/util.js";
 import { icon, toast, modal, confirmDialog, seg, onSeg } from "../ui/ui.js";
@@ -16,6 +17,11 @@ export async function render(root, ctx) {
   const lastExport = await db.kvGet("lastExport", 0);
   const recs = await db.getAll("recordings");
   const recBytes = recs.reduce((a, r) => a + (r.size || 0), 0);
+  const srv = await disk.status();
+  let diskFiles = [], diskErr = "";
+  if (srv) { try { diskFiles = (await disk.listFiles()).files; } catch (e) { diskErr = e.message; } }
+  const diskAuto = await db.kvGet("meta:diskAuto", null), diskFull = await db.kvGet("meta:diskFull", null);
+  const when = (m) => (m ? new Date(m.at).toLocaleString("vi-VN") : "chưa có");
 
   root.innerHTML = `
   <div class="page-head"><div><h1>Cài đặt</h1><p class="sub">Giao diện, giọng đọc, mục tiêu và dữ liệu của bạn</p></div></div>
@@ -49,7 +55,7 @@ export async function render(root, ctx) {
 
   <section class="card" style="margin-top:14px">
     <div class="card-title"><h2>Dữ liệu &amp; sao lưu</h2></div>
-    <div class="set-row"><div class="sr-text"><b>Lưu trữ bền vững</b><span>${persist.supported ? (persist.persisted ? "Trình duyệt đã cho phép giữ dữ liệu lâu dài." : "Chưa được cấp — trên iPhone hãy “Thêm vào Màn hình chính” để giảm nguy cơ bị xóa.") : "Trình duyệt không cho biết."}${persist.usage != null ? ` Đang dùng ${fmtBytes(persist.usage)}.` : ""}</span></div>
+    <div class="set-row"><div class="sr-text"><b>Lưu trữ bền vững</b><span>${persist.supported ? (persist.persisted ? "Trình duyệt đã cho phép giữ dữ liệu lâu dài." : "Chưa được cấp — dữ liệu vẫn được giữ khi tắt trình duyệt/máy, nhưng trình duyệt có thể dọn khi ổ đĩa gần đầy. Mục “Sao lưu trên ổ đĩa” bên dưới bảo vệ trường hợp này.") : "Trình duyệt không cho biết."}${persist.usage != null ? ` Đang dùng ${fmtBytes(persist.usage)}.` : ""}</span></div>
       <span class="chip ${persist.persisted ? "chip-ok" : "chip-warn"}">${persist.persisted ? "Bền vững" : "Có thể bị xóa"}</span></div>
     <div class="set-row"><div class="sr-text"><b>Xuất bản sao lưu</b><span>File JSON chứa toàn bộ tiến độ, từ/câu tự thêm, cài đặt. ${lastExport ? "Lần gần nhất: " + new Date(lastExport).toLocaleString("vi-VN") : "Chưa xuất lần nào."}</span></div>
       <div class="btn-row"><button class="btn btn-primary btn-sm" data-act="export">${icon("download")} Xuất file</button>
@@ -68,6 +74,22 @@ export async function render(root, ctx) {
     <div class="set-row"><div class="sr-text"><b>Xóa dữ liệu ứng dụng mới</b><span>Xóa tiến độ trong ứng dụng mới (có xác nhận, tự sao lưu trước). Không ảnh hưởng trang cũ.</span></div>
       <button class="btn btn-ghost btn-sm" style="color:var(--bad)" data-act="wipe">${icon("trash")} Xóa…</button></div>
   </section>
+  <section class="card" style="margin-top:14px" id="disk">
+    <div class="card-title"><h2>Sao lưu trên ổ đĩa</h2>${srv ? `<span class="chip chip-ok">Đang bật</span>` : `<span class="chip chip-warn">Chưa bật</span>`}</div>
+    ${srv ? `
+    <p class="muted" style="font-size:13.5px">Bản sao lưu được ghi ra thư mục trên máy, <b>độc lập với trình duyệt</b> — còn nguyên dù xóa dữ liệu duyệt web. Chép một file sang máy kia rồi bấm “Khôi phục” để chuyển dữ liệu.</p>
+    <div class="set-row"><div class="sr-text"><b>Thư mục</b><span class="mono" style="word-break:break-all">${esc(srv.dataDir)}</span></div>
+      <button class="btn btn-ghost btn-sm" data-act="open-folder">${icon("file")} Mở thư mục</button></div>
+    <div class="set-row"><div class="sr-text"><b>Tự động</b><span>Khi mở ứng dụng và mỗi 10 phút nếu có thay đổi, mỗi ngày một file (không gồm ghi âm). Lần gần nhất: ${esc(when(diskAuto))}.</span></div>
+      <button class="btn btn-ghost btn-sm" data-act="disk-auto">${icon("refresh")} Lưu ngay</button></div>
+    <div class="set-row"><div class="sr-text"><b>Bản đầy đủ</b><span>Gồm cả bản ghi âm — dùng để chuyển máy hoặc cất giữ. Không bao giờ bị ghi đè. Lần gần nhất: ${esc(when(diskFull))}.</span></div>
+      <div class="btn-row"><button class="btn btn-primary btn-sm" data-act="disk-full-rec">${icon("download")} Sao lưu kèm ghi âm</button>
+      <button class="btn btn-ghost btn-sm" data-act="disk-full">Không kèm ghi âm</button></div></div>
+    <div class="set-row" style="display:block"><div class="sr-text"><b>Các bản trên ổ đĩa</b><span>Khôi phục luôn hỏi Gộp hay Thay thế, và tự tạo bản sao lưu nội bộ trước.</span></div>
+      ${diskErr ? `<p class="muted">Không đọc được thư mục: ${esc(diskErr)}</p>` : diskFiles.length ? `<div class="list" style="margin-top:6px">${diskFiles.slice(0, 15).map((f) => `<div class="list-row"><div class="lr-main"><div class="lr-title" style="font-size:14px">${esc(f.name)}</div><div class="lr-sub">${f.kind === "tu-dong" ? "Tự động" : "Đầy đủ"} · ${new Date(f.mtime).toLocaleString("vi-VN")} · ${fmtBytes(f.size)}</div></div>
+        <button class="btn btn-ghost btn-sm" data-restore="${esc(f.kind)}/${esc(f.name)}">${icon("upload")} Khôi phục</button></div>`).join("")}</div>${diskFiles.length > 15 ? `<p class="muted" style="font-size:13px;margin-top:6px">Còn ${diskFiles.length - 15} bản cũ hơn trong thư mục.</p>` : ""}` : `<div class="muted" style="font-size:13px;margin-top:4px">Chưa có bản nào.</div>`}</div>`
+    : `<p style="font-size:14px">Ứng dụng đang mở <b>không qua máy chủ cục bộ</b> nên chưa ghi được bản sao lưu ra ổ đĩa. Hãy mở bằng <b>START-WINDOWS.bat</b> (Windows) hoặc <b>START-MAC.command</b> (macOS) — địa chỉ <span class="mono">http://localhost:8790/app/</span>. Trong lúc này vẫn có thể dùng “Xuất file” ở trên.</p>`}
+  </section>
 
   <section class="card" style="margin-top:14px">
     <div class="card-title"><h2>Tình trạng tính năng</h2></div>
@@ -79,7 +101,7 @@ export async function render(root, ctx) {
       <tr><td>Dịch transcript tự động</td><td><span class="chip">Cần API</span> dịch vụ dịch/LLM có trả phí, chưa cấu hình — hiện nhập bản dịch bằng file SRT/VTT hoặc gõ tay</td></tr>
       <tr><td>Viết chữ Hán theo nét</td><td><span class="chip">Hoãn</span> theo kế hoạch</td></tr>
       <tr><td>Chấm điểm phát âm/thanh điệu</td><td><span class="chip">Cần API</span> chưa tích hợp — ứng dụng không tự tạo điểm</td></tr>
-      <tr><td>Đồng bộ nhiều thiết bị</td><td><span class="chip">Hoãn</span> dùng Xuất/Nhập file</td></tr>
+      <tr><td>Chuyển dữ liệu giữa các máy</td><td><span class="chip">Thủ công</span> không tự đồng bộ — chép file từ “Sao lưu trên ổ đĩa” sang máy kia rồi Khôi phục (Gộp)</td></tr>
     </tbody></table>
   </section>`;
 
@@ -124,17 +146,40 @@ export async function render(root, ctx) {
     if (!f) return;
     let obj;
     try { obj = JSON.parse(await f.text()); } catch { toast("File không phải JSON hợp lệ", "error"); return; }
+    await importFlow(obj);
+  });
+  async function importFlow(obj, source = "") {
     const errs = backup.validate(obj);
     if (errs.length) { toast(errs.join(" "), "error", 6000); return; }
     const counts = Object.entries(obj.stores).map(([k, v]) => `${k}: ${v.length}`).join(" · ");
-    const mode = await modal({ title: "Nhập bản sao lưu", body: `<p>File tạo lúc <b>${esc(new Date(obj.exportedAt).toLocaleString("vi-VN"))}</b>.</p><p class="muted" style="font-size:13px">${esc(counts)}</p>
-      <p><b>Gộp</b>: giữ bản ghi mới hơn ở mỗi mục. <b>Thay thế</b>: xóa dữ liệu hiện tại rồi nạp file. Cả hai đều tự sao lưu dữ liệu hiện tại trước.</p>`,
+    const mode = await modal({ title: "Nhập bản sao lưu", body: `${source ? `<p class="mono" style="font-size:13px;word-break:break-all">${esc(source)}</p>` : ""}<p>File tạo lúc <b>${esc(new Date(obj.exportedAt).toLocaleString("vi-VN"))}</b>.</p><p class="muted" style="font-size:13px">${esc(counts)}</p>
+      <p><b>Gộp</b> (nên dùng): giữ bản ghi mới hơn ở mỗi mục, không mất gì đang có. <b>Thay thế</b>: xóa dữ liệu hiện tại rồi nạp file. Cả hai đều tự sao lưu dữ liệu hiện tại trước.</p>`,
       actions: [{ label: "Hủy", value: null }, { label: "Thay thế", kind: "danger", value: "replace" }, { label: "Gộp", kind: "primary", value: "merge" }] });
     if (!mode) return;
     if (mode === "replace" && !(await confirmDialog("Thay thế toàn bộ?", "Dữ liệu hiện tại sẽ được thay bằng file. Một bản sao lưu nội bộ được tạo trước.", { ok: "Thay thế", danger: true }))) return;
     try { const r = await backup.importData(obj, mode); toast(`Đã nhập: ${Object.values(r).reduce((a, b) => a + b, 0)} bản ghi`, "success"); ctx.navigate("#/settings"); }
     catch (err) { toast("Nhập thất bại: " + err.message, "error", 6000); }
-  });
+  }
+  // --- Sao lưu trên ổ đĩa (máy chủ cục bộ) ---
+  act("open-folder", () => disk.openFolder().catch((e) => toast(e.message, "error")));
+  const diskSave = (kind, withRecordings) => async (e) => {
+    const b = e.currentTarget; b.disabled = true;
+    try {
+      const r = await disk.saveToDisk(kind, { withRecordings });
+      toast(`Đã lưu ${r.name} (${fmtBytes(r.size)})`, "success", 5000);
+      if (r.note) toast(r.note, "info", 8000);
+      ctx.navigate("#/settings");
+    } catch (err) { toast("Không lưu được: " + err.message, "error", 6000); b.disabled = false; }
+  };
+  act("disk-auto", diskSave("tu-dong", false));
+  act("disk-full", diskSave("day-du", false));
+  act("disk-full-rec", diskSave("day-du", true));
+  root.querySelectorAll("[data-restore]").forEach((el) => el.addEventListener("click", async () => {
+    const [kind, name] = el.dataset.restore.split("/");
+    let obj;
+    try { obj = await disk.loadFile(kind, name); } catch (e) { toast("Không đọc được file: " + e.message, "error"); return; }
+    await importFlow(obj, name);
+  }));
   act("migrate", async () => { if (await runMigrationFlow(mig.raw)) ctx.navigate("#/settings"); });
   root.querySelectorAll("[data-dl]").forEach((el) => el.addEventListener("click", async () => {
     const b = await db.get("backups", el.dataset.dl);

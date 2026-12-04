@@ -21,6 +21,11 @@ export const STORES = {
 
 let dbPromise = null;
 
+// Báo cho nơi khác biết có ghi dữ liệu (dùng để tự sao lưu ra ổ đĩa khi có thay đổi)
+const writeHooks = new Set();
+export const onWrite = (fn) => (writeHooks.add(fn), () => writeHooks.delete(fn));
+const notify = (store, key) => { for (const fn of writeHooks) { try { fn(store, key); } catch { /* bỏ qua */ } } };
+
 export function openDB() {
   if (dbPromise) return dbPromise;
   dbPromise = new Promise((resolve, reject) => {
@@ -64,6 +69,7 @@ export async function put(store, value) {
   const tx = db.transaction(store, "readwrite");
   const r = wrap(tx.objectStore(store).put(value));
   await done(tx);
+  notify(store, value?.[STORES[store].keyPath]);
   return r;
 }
 export async function putMany(store, values) {
@@ -73,18 +79,21 @@ export async function putMany(store, values) {
   const os = tx.objectStore(store);
   for (const v of values) os.put(v);
   await done(tx);
+  notify(store, null);
 }
 export async function del(store, key) {
   const db = await openDB();
   const tx = db.transaction(store, "readwrite");
   tx.objectStore(store).delete(key);
   await done(tx);
+  notify(store, key);
 }
 export async function clear(store) {
   const db = await openDB();
   const tx = db.transaction(store, "readwrite");
   tx.objectStore(store).clear();
   await done(tx);
+  notify(store, null);
 }
 export async function count(store) {
   const db = await openDB();
