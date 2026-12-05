@@ -1,0 +1,1464 @@
+{
+  "schemaVersion": 1,
+  "title": "Lộ trình IELTS Academic 6.0 — học T2–T6 (T7, CN nghỉ)",
+  "phases": [
+    {
+      "id": 1,
+      "name": "Nền tảng",
+      "start": "2026-11-25",
+      "end": "2027-01-29"
+    },
+    {
+      "id": 2,
+      "name": "Học dạng bài 4 kỹ năng",
+      "start": "2027-02-01",
+      "end": "2027-04-14"
+    }
+  ],
+  "sourceSummary": {
+    "sessionsCompleted": 8,
+    "totalSessions": 96
+  },
+  "sessions": [
+    {
+      "session": 1,
+      "date": "2026-11-25",
+      "weekday": "Thứ 4",
+      "phase": 1,
+      "category": "grammar",
+      "ref": "Bài 1",
+      "title": "Từ loại – danh, động, tính, trạng từ",
+      "note": null,
+      "source": {
+        "completed": true,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 2,
+      "date": "2026-11-26",
+      "weekday": "Thứ 5",
+      "phase": 1,
+      "category": "grammar",
+      "ref": "Bài 2",
+      "title": "Vị trí từ loại & hậu tố nhận biết",
+      "note": null,
+      "source": {
+        "completed": true,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 3,
+      "date": "2026-11-27",
+      "weekday": "Thứ 6",
+      "phase": 1,
+      "category": "grammar",
+      "ref": "Bài 3",
+      "title": "Cấu trúc câu cơ bản, phủ định, câu hỏi",
+      "note": null,
+      "source": {
+        "completed": true,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 4,
+      "date": "2026-11-30",
+      "weekday": "Thứ 2",
+      "phase": 1,
+      "category": "grammar",
+      "ref": "Bài 4",
+      "title": "Hiện tại đơn & hiện tại tiếp diễn",
+      "note": null,
+      "source": {
+        "completed": true,
+        "homeworkScore": 76
+      },
+      "unclear": null
+    },
+    {
+      "session": 5,
+      "date": "2026-12-01",
+      "weekday": "Thứ 3",
+      "phase": 1,
+      "category": "grammar",
+      "ref": "Bài 5",
+      "title": "Quá khứ đơn & quá khứ tiếp diễn",
+      "note": null,
+      "source": {
+        "completed": true,
+        "homeworkScore": 72
+      },
+      "unclear": null
+    },
+    {
+      "session": 6,
+      "date": "2026-12-02",
+      "weekday": "Thứ 4",
+      "phase": 1,
+      "category": "grammar",
+      "ref": "Bài 6",
+      "title": "Hiện tại hoàn thành (so với quá khứ đơn)",
+      "note": null,
+      "source": {
+        "completed": true,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 7,
+      "date": "2026-12-03",
+      "weekday": "Thứ 5",
+      "phase": 1,
+      "category": "grammar",
+      "ref": "Bài 7",
+      "title": "Tương lai – will, be going to",
+      "note": null,
+      "source": {
+        "completed": true,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 8,
+      "date": "2026-12-04",
+      "weekday": "Thứ 6",
+      "phase": 1,
+      "category": "review",
+      "ref": "Ôn tập",
+      "title": "Kiểm tra tổng hợp bài 1–7",
+      "note": null,
+      "source": {
+        "completed": true,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 9,
+      "date": "2026-12-07",
+      "weekday": "Thứ 2",
+      "phase": 1,
+      "category": "grammar",
+      "ref": "Bài 8",
+      "title": "Quá khứ HT, tương lai HT, tổng hợp các thì",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": "Ô có thể bị cắt sau \"tổng hợp các thì\""
+    },
+    {
+      "session": 10,
+      "date": "2026-12-08",
+      "weekday": "Thứ 3",
+      "phase": 1,
+      "category": "grammar",
+      "ref": "Bài 9",
+      "title": "Danh từ đếm được/không; mạo từ a/an/the",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 11,
+      "date": "2026-12-09",
+      "weekday": "Thứ 4",
+      "phase": 1,
+      "category": "grammar",
+      "ref": "Bài 10",
+      "title": "Động từ khuyết thiếu",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 12,
+      "date": "2026-12-10",
+      "weekday": "Thứ 5",
+      "phase": 1,
+      "category": "grammar",
+      "ref": "Bài 11",
+      "title": "Câu bị động (1)",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 13,
+      "date": "2026-12-11",
+      "weekday": "Thứ 6",
+      "phase": 1,
+      "category": "review",
+      "ref": "Ôn tập",
+      "title": "Kiểm tra tổng hợp bài 8–11",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 14,
+      "date": "2026-12-14",
+      "weekday": "Thứ 2",
+      "phase": 1,
+      "category": "grammar",
+      "ref": "Bài 12",
+      "title": "Câu bị động (2) – mô tả quy trình",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 15,
+      "date": "2026-12-15",
+      "weekday": "Thứ 3",
+      "phase": 1,
+      "category": "grammar",
+      "ref": "Bài 13",
+      "title": "So sánh – mô tả số liệu",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 16,
+      "date": "2026-12-16",
+      "weekday": "Thứ 4",
+      "phase": 1,
+      "category": "grammar",
+      "ref": "Bài 14",
+      "title": "To V và V-ing",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 17,
+      "date": "2026-12-17",
+      "weekday": "Thứ 5",
+      "phase": 1,
+      "category": "grammar",
+      "ref": "Bài 15",
+      "title": "Mệnh đề quan hệ (1)",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 18,
+      "date": "2026-12-18",
+      "weekday": "Thứ 6",
+      "phase": 1,
+      "category": "review",
+      "ref": "Ôn tập",
+      "title": "Kiểm tra tổng hợp bài 12–15",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 19,
+      "date": "2026-12-21",
+      "weekday": "Thứ 2",
+      "phase": 1,
+      "category": "grammar",
+      "ref": "Bài 16",
+      "title": "Mệnh đề quan hệ (2) – rút gọn",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 20,
+      "date": "2026-12-22",
+      "weekday": "Thứ 3",
+      "phase": 1,
+      "category": "grammar",
+      "ref": "Bài 17",
+      "title": "Câu điều kiện loại 1, 2",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 21,
+      "date": "2026-12-23",
+      "weekday": "Thứ 4",
+      "phase": 1,
+      "category": "grammar",
+      "ref": "Bài 18",
+      "title": "Điều kiện loại 3, hỗn hợp; câu ước wish",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 22,
+      "date": "2026-12-24",
+      "weekday": "Thứ 5",
+      "phase": 1,
+      "category": "grammar",
+      "ref": "Bài 19",
+      "title": "Liên từ & từ nối",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 23,
+      "date": "2026-12-25",
+      "weekday": "Thứ 6",
+      "phase": 1,
+      "category": "review",
+      "ref": "Ôn tập",
+      "title": "Kiểm tra tổng hợp bài 16–19",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 24,
+      "date": "2026-12-28",
+      "weekday": "Thứ 2",
+      "phase": 1,
+      "category": "grammar",
+      "ref": "Bài 20",
+      "title": "Câu đơn, ghép, phức; lỗi câu thường gặp",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 25,
+      "date": "2026-12-29",
+      "weekday": "Thứ 3",
+      "phase": 1,
+      "category": "grammar",
+      "ref": "Bài 21",
+      "title": "Câu tường thuật",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 26,
+      "date": "2026-12-30",
+      "weekday": "Thứ 4",
+      "phase": 1,
+      "category": "grammar",
+      "ref": "Bài 22",
+      "title": "Đảo ngữ cơ bản, câu chẻ",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 27,
+      "date": "2026-12-31",
+      "weekday": "Thứ 5",
+      "phase": 1,
+      "category": "grammar",
+      "ref": "Bài 23",
+      "title": "Giới từ",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 28,
+      "date": "2027-01-01",
+      "weekday": "Thứ 6",
+      "phase": 1,
+      "category": "review",
+      "ref": "Ôn tập",
+      "title": "Kiểm tra tổng hợp bài 20–23",
+      "note": "Tết Dương lịch: nếu nghỉ hãy dời buổi ôn này sang đầu tuần sau",
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 29,
+      "date": "2027-01-04",
+      "weekday": "Thứ 2",
+      "phase": 1,
+      "category": "pronunciation",
+      "ref": "Bài 24",
+      "title": "Phát âm – IPA nguyên âm",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 30,
+      "date": "2027-01-05",
+      "weekday": "Thứ 3",
+      "phase": 1,
+      "category": "pronunciation",
+      "ref": "Bài 25",
+      "title": "Phát âm – phụ âm & âm cuối",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 31,
+      "date": "2027-01-06",
+      "weekday": "Thứ 4",
+      "phase": 1,
+      "category": "pronunciation",
+      "ref": "Bài 26",
+      "title": "Phát âm – trọng âm, nối âm, ngữ điệu",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 32,
+      "date": "2027-01-07",
+      "weekday": "Thứ 5",
+      "phase": 1,
+      "category": "vocabulary",
+      "ref": "Bài 27",
+      "title": "Cấu tạo từ – tiền tố, hậu tố",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 33,
+      "date": "2027-01-08",
+      "weekday": "Thứ 6",
+      "phase": 1,
+      "category": "review",
+      "ref": "Ôn tập",
+      "title": "Kiểm tra tổng hợp bài 24–27",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 34,
+      "date": "2027-01-11",
+      "weekday": "Thứ 2",
+      "phase": 1,
+      "category": "vocabulary",
+      "ref": "Bài 28",
+      "title": "Collocation & cách học từ",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 35,
+      "date": "2027-01-12",
+      "weekday": "Thứ 3",
+      "phase": 1,
+      "category": "vocabulary",
+      "ref": "Bài 29",
+      "title": "Từ vựng – Education",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 36,
+      "date": "2027-01-13",
+      "weekday": "Thứ 4",
+      "phase": 1,
+      "category": "vocabulary",
+      "ref": "Bài 30",
+      "title": "Từ vựng – Work and Jobs",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 37,
+      "date": "2027-01-14",
+      "weekday": "Thứ 5",
+      "phase": 1,
+      "category": "vocabulary",
+      "ref": "Bài 31",
+      "title": "Từ vựng – Technology",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 38,
+      "date": "2027-01-15",
+      "weekday": "Thứ 6",
+      "phase": 1,
+      "category": "review",
+      "ref": "Ôn tập",
+      "title": "Kiểm tra tổng hợp bài 28–31",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 39,
+      "date": "2027-01-18",
+      "weekday": "Thứ 2",
+      "phase": 1,
+      "category": "vocabulary",
+      "ref": "Bài 32",
+      "title": "Từ vựng – Environment",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 40,
+      "date": "2027-01-19",
+      "weekday": "Thứ 3",
+      "phase": 1,
+      "category": "vocabulary",
+      "ref": "Bài 33",
+      "title": "Từ vựng – Health",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 41,
+      "date": "2027-01-20",
+      "weekday": "Thứ 4",
+      "phase": 1,
+      "category": "vocabulary",
+      "ref": "Bài 34",
+      "title": "Từ vựng – Cities and Transport",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 42,
+      "date": "2027-01-21",
+      "weekday": "Thứ 5",
+      "phase": 1,
+      "category": "vocabulary",
+      "ref": "Bài 35",
+      "title": "Từ vựng – Media and Advertising",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 43,
+      "date": "2027-01-22",
+      "weekday": "Thứ 6",
+      "phase": 1,
+      "category": "review",
+      "ref": "Ôn tập",
+      "title": "Kiểm tra tổng hợp bài 32–35",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 44,
+      "date": "2027-01-25",
+      "weekday": "Thứ 2",
+      "phase": 1,
+      "category": "vocabulary",
+      "ref": "Bài 36",
+      "title": "Từ vựng – Family and Society",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 45,
+      "date": "2027-01-26",
+      "weekday": "Thứ 3",
+      "phase": 1,
+      "category": "review",
+      "ref": "Ôn tập",
+      "title": "Tổng kết giai đoạn 1 (bài 1–36)",
+      "note": "Chuẩn bị sách Cambridge IELTS 19 cho 3 buổi thi thử",
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 46,
+      "date": "2027-01-27",
+      "weekday": "Thứ 4",
+      "phase": 1,
+      "category": "mock_test",
+      "ref": "Thi thử",
+      "title": "Cambridge IELTS 19 – Test 1: Reading (60 phút)",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": "Chữ \"phút\" bị cắt"
+    },
+    {
+      "session": 47,
+      "date": "2027-01-28",
+      "weekday": "Thứ 5",
+      "phase": 1,
+      "category": "mock_test",
+      "ref": "Thi thử",
+      "title": "Test 1: Listening (30 phút) + Speaking (11–14 phút)",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": "\"(11–14 …\" bị cắt"
+    },
+    {
+      "session": 48,
+      "date": "2027-01-29",
+      "weekday": "Thứ 6",
+      "phase": 1,
+      "category": "mock_test",
+      "ref": "Thi thử",
+      "title": "Test 1: Writing (60 phút)",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 49,
+      "date": "2027-02-01",
+      "weekday": "Thứ 2",
+      "phase": 2,
+      "category": "writing",
+      "ref": "Writing 1",
+      "title": "Tổng quan Writing & 4 tiêu chí chấm",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 50,
+      "date": "2027-02-02",
+      "weekday": "Thứ 3",
+      "phase": 2,
+      "category": "listening",
+      "ref": "Listening 1",
+      "title": "Tổng quan 4 phần, cách chấm, quy đổi band",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": "Chữ \"band\" bị cắt (\"quy đổi b…\")"
+    },
+    {
+      "session": 51,
+      "date": "2027-02-03",
+      "weekday": "Thứ 4",
+      "phase": 2,
+      "category": "reading",
+      "ref": "Reading 1",
+      "title": "Tổng quan Academic Reading, skimming …",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": "Phần sau \"skimming\" bị cắt — CẦN XÁC NHẬN"
+    },
+    {
+      "session": 52,
+      "date": "2027-02-04",
+      "weekday": "Thứ 5",
+      "phase": 2,
+      "category": "speaking",
+      "ref": "Speaking 1",
+      "title": "Tổng quan 3 phần & 4 tiêu chí chấm",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 53,
+      "date": "2027-02-05",
+      "weekday": "Thứ 6",
+      "phase": 2,
+      "category": "review",
+      "ref": "Ôn tập",
+      "title": "Kiểm tra tổng hợp các bài trong tuần",
+      "note": "Tuần sau nghỉ Tết (tạm tính 8–12/2, chỉnh theo lịch nghỉ công ty)",
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 54,
+      "date": "2027-02-15",
+      "weekday": "Thứ 2",
+      "phase": 2,
+      "category": "writing",
+      "ref": "Writing 2",
+      "title": "Task 1 – cấu trúc bài & viết Overview",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 55,
+      "date": "2027-02-16",
+      "weekday": "Thứ 3",
+      "phase": 2,
+      "category": "listening",
+      "ref": "Listening 2",
+      "title": "Form/Note completion (Part 1)",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 56,
+      "date": "2027-02-17",
+      "weekday": "Thứ 4",
+      "phase": 2,
+      "category": "writing",
+      "ref": "Writing 3",
+      "title": "Task 1 – Line graph",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 57,
+      "date": "2027-02-18",
+      "weekday": "Thứ 5",
+      "phase": 2,
+      "category": "reading",
+      "ref": "Reading 2",
+      "title": "True/False/Not Given",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 58,
+      "date": "2027-02-19",
+      "weekday": "Thứ 6",
+      "phase": 2,
+      "category": "review",
+      "ref": "Ôn tập",
+      "title": "Kiểm tra tổng hợp các bài trong tuần",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 59,
+      "date": "2027-02-22",
+      "weekday": "Thứ 2",
+      "phase": 2,
+      "category": "speaking",
+      "ref": "Speaking 2",
+      "title": "Part 1 – trả lời mở rộng",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 60,
+      "date": "2027-02-23",
+      "weekday": "Thứ 3",
+      "phase": 2,
+      "category": "writing",
+      "ref": "Writing 4",
+      "title": "Task 1 – Bar chart & Table",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 61,
+      "date": "2027-02-24",
+      "weekday": "Thứ 4",
+      "phase": 2,
+      "category": "listening",
+      "ref": "Listening 3",
+      "title": "Multiple choice",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 62,
+      "date": "2027-02-25",
+      "weekday": "Thứ 5",
+      "phase": 2,
+      "category": "reading",
+      "ref": "Reading 3",
+      "title": "Yes/No/Not Given",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 63,
+      "date": "2027-02-26",
+      "weekday": "Thứ 6",
+      "phase": 2,
+      "category": "review",
+      "ref": "Ôn tập",
+      "title": "Kiểm tra tổng hợp các bài trong tuần",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 64,
+      "date": "2027-03-01",
+      "weekday": "Thứ 2",
+      "phase": 2,
+      "category": "writing",
+      "ref": "Writing 5",
+      "title": "Task 1 – Pie chart & biểu đồ kết hợp",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 65,
+      "date": "2027-03-02",
+      "weekday": "Thứ 3",
+      "phase": 2,
+      "category": "speaking",
+      "ref": "Speaking 3",
+      "title": "Part 1 – Work, hometown, hobbies",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 66,
+      "date": "2027-03-03",
+      "weekday": "Thứ 4",
+      "phase": 2,
+      "category": "listening",
+      "ref": "Listening 4",
+      "title": "Map/Plan labelling",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 67,
+      "date": "2027-03-04",
+      "weekday": "Thứ 5",
+      "phase": 2,
+      "category": "reading",
+      "ref": "Reading 4",
+      "title": "Matching headings",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 68,
+      "date": "2027-03-05",
+      "weekday": "Thứ 6",
+      "phase": 2,
+      "category": "review",
+      "ref": "Ôn tập",
+      "title": "Kiểm tra tổng hợp các bài trong tuần",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 69,
+      "date": "2027-03-08",
+      "weekday": "Thứ 2",
+      "phase": 2,
+      "category": "writing",
+      "ref": "Writing 6",
+      "title": "Task 1 – Process (quy trình)",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 70,
+      "date": "2027-03-09",
+      "weekday": "Thứ 3",
+      "phase": 2,
+      "category": "speaking",
+      "ref": "Speaking 4",
+      "title": "Part 2 – ghi chú 1 phút, nói đủ 2 phút",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 71,
+      "date": "2027-03-10",
+      "weekday": "Thứ 4",
+      "phase": 2,
+      "category": "writing",
+      "ref": "Writing 7",
+      "title": "Task 1 – Map (bản đồ)",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 72,
+      "date": "2027-03-11",
+      "weekday": "Thứ 5",
+      "phase": 2,
+      "category": "listening",
+      "ref": "Listening 5",
+      "title": "Matching",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 73,
+      "date": "2027-03-12",
+      "weekday": "Thứ 6",
+      "phase": 2,
+      "category": "review",
+      "ref": "Ôn tập",
+      "title": "Kiểm tra tổng hợp các bài trong tuần",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 74,
+      "date": "2027-03-15",
+      "weekday": "Thứ 2",
+      "phase": 2,
+      "category": "reading",
+      "ref": "Reading 5",
+      "title": "Matching information/features",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 75,
+      "date": "2027-03-16",
+      "weekday": "Thứ 3",
+      "phase": 2,
+      "category": "speaking",
+      "ref": "Speaking 5",
+      "title": "Part 2 – tả người, nơi chốn, trải nghiệm",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 76,
+      "date": "2027-03-17",
+      "weekday": "Thứ 4",
+      "phase": 2,
+      "category": "writing",
+      "ref": "Writing 8",
+      "title": "Task 2 – phân tích đề, các dạng bài, bố cục",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 77,
+      "date": "2027-03-18",
+      "weekday": "Thứ 5",
+      "phase": 2,
+      "category": "listening",
+      "ref": "Listening 6",
+      "title": "Sentence/Summary completion (Part 4)",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 78,
+      "date": "2027-03-19",
+      "weekday": "Thứ 6",
+      "phase": 2,
+      "category": "review",
+      "ref": "Ôn tập",
+      "title": "Kiểm tra tổng hợp các bài trong tuần",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 79,
+      "date": "2027-03-22",
+      "weekday": "Thứ 2",
+      "phase": 2,
+      "category": "writing",
+      "ref": "Writing 9",
+      "title": "Task 2 – Opinion essay",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 80,
+      "date": "2027-03-23",
+      "weekday": "Thứ 3",
+      "phase": 2,
+      "category": "reading",
+      "ref": "Reading 6",
+      "title": "Sentence & Summary completion",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 81,
+      "date": "2027-03-24",
+      "weekday": "Thứ 4",
+      "phase": 2,
+      "category": "speaking",
+      "ref": "Speaking 6",
+      "title": "Part 3 – nêu quan điểm, so sánh, dự đoán",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 82,
+      "date": "2027-03-25",
+      "weekday": "Thứ 5",
+      "phase": 2,
+      "category": "writing",
+      "ref": "Writing 10",
+      "title": "Task 2 – Discussion essay",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 83,
+      "date": "2027-03-26",
+      "weekday": "Thứ 6",
+      "phase": 2,
+      "category": "review",
+      "ref": "Ôn tập",
+      "title": "Kiểm tra tổng hợp các bài trong tuần",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 84,
+      "date": "2027-03-29",
+      "weekday": "Thứ 2",
+      "phase": 2,
+      "category": "listening",
+      "ref": "Listening 7",
+      "title": "Bẫy paraphrase & đổi ý",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 85,
+      "date": "2027-03-30",
+      "weekday": "Thứ 3",
+      "phase": 2,
+      "category": "reading",
+      "ref": "Reading 7",
+      "title": "Multiple choice, short answer & quản lý thời gian",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": "Chữ \"thời gian\" bị cắt (\"quản lý t…\")"
+    },
+    {
+      "session": 86,
+      "date": "2027-03-31",
+      "weekday": "Thứ 4",
+      "phase": 2,
+      "category": "writing",
+      "ref": "Writing 11",
+      "title": "Task 2 – Advantages/Disadvantages & Pr…",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": "Phần sau \"& Pr\" bị cắt (có thể Problem–Solution) — CẦN XÁC NHẬN"
+    },
+    {
+      "session": 87,
+      "date": "2027-04-01",
+      "weekday": "Thứ 5",
+      "phase": 2,
+      "category": "speaking",
+      "ref": "Speaking 7",
+      "title": "Độ trôi chảy & phát âm",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 88,
+      "date": "2027-04-02",
+      "weekday": "Thứ 6",
+      "phase": 2,
+      "category": "review",
+      "ref": "Ôn tập",
+      "title": "Kiểm tra tổng hợp các bài trong tuần",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 89,
+      "date": "2027-04-05",
+      "weekday": "Thứ 2",
+      "phase": 2,
+      "category": "writing",
+      "ref": "Writing 12",
+      "title": "Task 2 – Two-part question; mở bài & kết bài",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": "Chữ \"bài\" cuối bị cắt"
+    },
+    {
+      "session": 90,
+      "date": "2027-04-06",
+      "weekday": "Thứ 3",
+      "phase": 2,
+      "category": "listening",
+      "ref": "Listening 8",
+      "title": "Làm full đề Listening + chữa",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 91,
+      "date": "2027-04-07",
+      "weekday": "Thứ 4",
+      "phase": 2,
+      "category": "reading",
+      "ref": "Reading 8",
+      "title": "Làm full đề Reading + chữa",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 92,
+      "date": "2027-04-08",
+      "weekday": "Thứ 5",
+      "phase": 2,
+      "category": "speaking",
+      "ref": "Speaking 8",
+      "title": "Thi thử Speaking",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 93,
+      "date": "2027-04-09",
+      "weekday": "Thứ 6",
+      "phase": 2,
+      "category": "review",
+      "ref": "Ôn tập",
+      "title": "Ôn tập tổng hợp giai đoạn 2",
+      "note": "Chuẩn bị Cambridge IELTS 19 – Test 2",
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": null
+    },
+    {
+      "session": 94,
+      "date": "2027-04-12",
+      "weekday": "Thứ 2",
+      "phase": 2,
+      "category": "mock_test",
+      "ref": "Thi thử",
+      "title": "Cambridge IELTS 19 – Test 2: Reading (60 phút)",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": "Chữ \"phút\" bị cắt"
+    },
+    {
+      "session": 95,
+      "date": "2027-04-13",
+      "weekday": "Thứ 3",
+      "phase": 2,
+      "category": "mock_test",
+      "ref": "Thi thử",
+      "title": "Test 2: Listening (30 phút) + Speaking (11–14 phút)",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": "\"(11–14 …\" bị cắt"
+    },
+    {
+      "session": 96,
+      "date": "2027-04-14",
+      "weekday": "Thứ 4",
+      "phase": 2,
+      "category": "mock_test",
+      "ref": "Thi thử",
+      "title": "Test 2: Writing (60 phút)",
+      "note": null,
+      "source": {
+        "completed": false,
+        "homeworkScore": null
+      },
+      "unclear": null
+    }
+  ]
+}
