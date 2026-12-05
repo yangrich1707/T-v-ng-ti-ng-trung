@@ -9,6 +9,7 @@
 | [3 — Shadowing tiếng Trung (nội dung)](3-SHADOWING-NOI-DUNG-TIENG-TRUNG.md) | 1.385 câu + logic transcript | Câu và bản dịch tốt; pinyin trên câu thiếu thanh nhẹ; phụ đề tự tạo thiếu nhãn |
 | [4 — Shadowing tiếng Anh (nội dung)](4-SHADOWING-NOI-DUNG-TIENG-ANH.md) | 1.385 câu + logic transcript | 21,6% từ trên câu không có IPA; IPA dạng mạnh thay vì dạng yếu |
 | [5 — Chức năng Shadowing](5-SHADOWING-CHUC-NANG.md) | Studio + video | Chạy đúng trong kiểm thử; thiếu chế độ Nhắc lại/Blind cho video; 1 thông báo sai; 2 rủi ro |
+| [6 — Từ vựng tiếng Anh C1 (riêng)](6-TU-VUNG-TIENG-ANH-C1.md) | 113 mục có căn cứ C1 (Octanove) + 65 từ IELTS không có căn cứ | **Dữ liệu không có nhãn C1 nào**; 9 lỗi từ loại; nhiều nghĩa C1 bị thiếu; nghĩa IELTS bị nghĩa cũ che |
 
 Phụ lục (mở bằng Excel/Numbers): [`phu-luc/A1-pinyin-tieng-trung.tsv`](phu-luc/A1-pinyin-tieng-trung.tsv) (666 dòng), [`phu-luc/A2-ipa-tieng-anh.tsv`](phu-luc/A2-ipa-tieng-anh.tsv) (1.628 dòng).
 Công cụ để chạy lại: `tools/ra-soat/` (chỉ đọc).
