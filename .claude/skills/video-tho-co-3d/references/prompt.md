@@ -8,7 +8,7 @@ Chép nguyên khối, thay phần trong ngoặc vuông.
 ```
 Dùng skill video-tho-co-3d. Làm video cho bài thơ:
 [dán nguyên văn chữ Hán, tên bài, tác giả]
-Dài [20–30] giây, khổ [ngang 1920×1080], có phụ đề tiếng Việt.
+Dài [20–30] giây, khổ [ngang, 4K 3840×2160], có phụ đề tiếng Việt.
 Không khí: [ấm áp đêm hội / cô tịch / hào sảng].
 Cho tôi xem bảng kịch bản và ý đạo diễn trước, tôi duyệt rồi mới dựng.
 ```
@@ -32,7 +32,7 @@ Bạn là đạo diễn kiêm lập trình đồ họa. Dựng một phim ngắn
 [dán nguyên văn chữ Hán, tên bài, tác giả]
 
 PHONG CÁCH
-- Thế giới 3D thật, một cú máy liền không cắt, [25] giây, 1920×1080, 30 fps.
+- Thế giới 3D thật, một cú máy liền không cắt, [25] giây, 3840×2160 (4K), 30 fps.
 - Nền xanh chàm đậm. Mọi vật viền bằng nét vàng 3D hơi run tay, dày mỏng khác nhau. Bên trong là mảng màu phẳng
   như bột màu: mái xanh ngọc, cột đỏ son, cửa giấy cam phát sáng.
 - Người là hình phẳng viền vàng, không vẽ mặt, luôn hướng về máy quay.
@@ -69,7 +69,7 @@ Giây 12: giữ yên thêm 1 giây trước khi ngước lên.
 Chữ cột 3 bị chìm vào mái nhà, dời sang trái hoặc làm tối phía sau.
 Bớt một nửa đèn trời, trăng to gấp rưỡi.
 Cảnh cuối lạnh và vắng hơn: bỏ người qua lại, chỉ còn nhân vật và một ngọn đèn.
-Xuất thêm bản dọc 1080×1920, đặt lại góc máy cho nhân vật nằm giữa.
+Xuất thêm bản dọc 2160×3840, đặt lại góc máy cho nhân vật nằm giữa.
 ```
 Nếu kết quả "đẹp mà nhạt", hãy sửa ý đạo diễn, đừng thêm hiệu ứng:
 ```

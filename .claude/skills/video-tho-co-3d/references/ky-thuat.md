@@ -47,15 +47,16 @@ Rồng, cá: thân là đường cong `P(s, t)` theo thời gian, mỗi khung t�
 | Cháy trắng lúc thành phố đang vẽ | Hàng nghìn đầu bút cùng phát sáng qua bloom. Giữ độ sáng đầu bút ≤1,5, ngưỡng bloom ≥0,9 |
 | Chữ vàng chìm vào mái vàng | Cần dải tối mềm sau cột chữ (`LopChu` đã có) |
 | Áo trắng thành cục sáng, mất viền | Dùng màu áo trung tính như `#b4c4e2`; `damDong` đã chặn mức sáng tối đa |
+| Lên 4K thì quầng sáng teo lại, người và bóng nước mờ | Những thứ này tính theo điểm ảnh. Bloom đã khóa ở cỡ 1080p; `damDong` và `nuoc` tự tăng cỡ theo `CO.w/CO.h`. Hiệu ứng mới có kích thước theo điểm ảnh thì cũng phải nhân theo `CO` |
 | Nét xa nhấp nháy | Nét mảnh hơn 1 điểm ảnh. Shader giữ tối thiểu ~0,6 px và giảm sáng bù lại |
 | Máy quay xuyên đèn, mái, cành | Chỉ lộ khi chạy. Dùng `kiem-tra.sh`; đáy vật phải cách đường bay ≥1 m |
 | Dải núi đứt đoạn giữa hình | Chỗ nối của vòng núi rơi vào hướng nhìn; giữ chỗ nối ở `+z` |
 | Quầng đèn bị cắt ngang bởi mặt đất | Quầng là tấm phẳng cắm xuống đất; cho tắt dần khi gần `y=1` (`denLong` đã có) |
-| Cánh hoa to bằng cái đĩa | Hạt quá gần ống kính, bỏ hạt dưới 3,5 m |
+| Cánh hoa to bằng cái đĩa | Hạt quá gần ống kính, bỏ hạt dưới 4,5 m |
 | Chữ vuông hoặc thiếu nét | Font chưa nạp: gọi `await chu.nap()` trước khi vẽ. Chữ hiếm có thể không có trong font, hãy xem ảnh |
 | Hỏng cả shader sau khi sửa | Ghi chú `//` chen giữa dòng GLSL nuốt phần còn lại; dùng `/* */`. `xuat.mjs` dừng ngay khi gặp lỗi shader |
 | Uniform không cập nhật | `material.clone()` và `UniformsUtils.clone` cắt liên kết với `G`. Tạo vật liệu mới bằng `vatLieu()` |
 | Hình cũ lẫn hình mới | Khung đã xuất được giữ lại để làm tiếp; sửa code xong phải xóa thư mục `khung-*` cũ |
 
 ## Tốc độ
-Đo trên máy ảo 4 nhân, không GPU, cảnh `mau.js`: khoảng 0,1 s/khung ở 480×270, 0,65 s ở 1280×720, khoảng 2–2,5 s ở 1920×1080. Chậm hơn thì giảm theo thứ tự: số lầu dựng đủ chi tiết, `day` của cây liễu, kích thước ảnh phản chiếu `nuoc(..., px)`. Máy có GPU: thêm `--gpu`.
+Đo trên máy ảo 4 nhân, không GPU, cảnh `mau.js`: khoảng 0,1 s/khung ở 480×270, 0,65 s ở 1280×720, khoảng 1–2 s ở 1920×1080, khoảng 3 s ở 3840×2160 (phim 27 giây mất chừng 45 phút). Ổ đĩa: mỗi khung 4K 3–4 MB, cả phim khoảng 3 GB. Chậm hơn thì giảm theo thứ tự: số lầu dựng đủ chi tiết, `day` của cây liễu, kích thước ảnh phản chiếu `nuoc(..., px)`. Máy có GPU: thêm `--gpu`.

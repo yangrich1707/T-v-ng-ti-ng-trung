@@ -1,6 +1,6 @@
 // NHÂN VẬT: hình phẳng viền vàng vẽ bằng canvas, dựng đứng và luôn quay mặt về máy quay.
 import * as THREE from 'three';
-import { V, gl, vatLieu, rng } from './loi.js';
+import { V, CO, gl, vatLieu, rng } from './loi.js';
 const VANG = '#f0c765', DA = '#e6b48c', TOC = '#17121f';
 const ve = (c, d, to, net = 3, vien = VANG) => { const p = new Path2D(d); if (to) { c.fillStyle = to; c.fill(p); } if (net) { c.strokeStyle = vien; c.lineWidth = net; c.lineJoin = c.lineCap = 'round'; c.stroke(p); } };
 const hoa = (c, x, y, r, m = VANG) => { c.fillStyle = m; for (let i = 0; i < 5; i++) { const a = i * 1.2566; c.beginPath(); c.arc(x + Math.cos(a) * r, y + Math.sin(a) * r, r * .62, 0, 7); c.fill(); } };
@@ -45,6 +45,7 @@ export function veNguoi(c, { kieu = 'nu', ao = '#2f74b5', phu = '', hoaVan = tru
 
 // Đám đông. mauNguoi: danh sách kiểu; ds: [{p, loai, cao, lat, di:[vx,vz], tu, den}]
 export function damDong(mauNguoi, ds, { oPx = 256 } = {}) {
+  if (Math.min(CO.w, CO.h) > 1200) oPx *= 2; // 4K: vẽ người nét gấp đôi
   const cot = Math.ceil(Math.sqrt(mauNguoi.length * 2)), hang = Math.ceil(mauNguoi.length / cot), cv = document.createElement('canvas'); cv.width = cot * oPx; cv.height = hang * oPx * 2; const c = cv.getContext('2d');
   mauNguoi.forEach((m, i) => { c.save(); c.translate((i % cot) * oPx, Math.floor(i / cot) * oPx * 2); c.scale(oPx / 256, oPx / 256); c.beginPath(); c.rect(0, 0, 256, 512); c.clip(); veNguoi(c, m); c.restore(); });
   const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 4; tx.premultiplyAlpha = true;

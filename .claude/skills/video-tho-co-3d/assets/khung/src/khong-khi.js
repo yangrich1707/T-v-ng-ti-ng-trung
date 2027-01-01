@@ -1,7 +1,7 @@
 // KHÔNG KHÍ: trời, trăng, núi, mây, nước, đèn lồng, đèn trời, pháo hoa, sao rơi vẽ thành phố, cánh hoa.
 import * as THREE from 'three';
 import { Reflector } from 'three/addons/objects/Reflector.js';
-import { V, G, gl, mau, vatLieu, Net, meshNet, rng, GLSL } from './loi.js';
+import { V, G, CO, gl, mau, vatLieu, Net, meshNet, rng, GLSL } from './loi.js';
 
 const ins = (base, n, at) => { const g = new THREE.InstancedBufferGeometry(); g.index = base.index; for (const k in base.attributes) g.setAttribute(k, base.attributes[k]); g.instanceCount = n; for (const [k, [a, s]] of Object.entries(at)) g.setAttribute(k, new THREE.InstancedBufferAttribute(new Float32Array(a), s)); return g; };
 const QUAD = new THREE.PlaneGeometry(1, 1);
@@ -49,7 +49,7 @@ export function may(ds) { // ds: [{p:[x,y,z], s}] mây cuộn nét vàng mờ
   const m = meshNet(net.hinh(2), -9, 1, 2.2); return khongCat(m);
 }
 
-export function nuoc(w, d, z, px = 768) {
+export function nuoc(w, d, z, px = Math.round(Math.max(768, CO.w / 2))) {
   const sh = { name: 'Nuoc', uniforms: { color: { value: null }, tDiffuse: { value: null }, textureMatrix: { value: null } },
     vertexShader: 'uniform mat4 textureMatrix; varying vec4 vT; varying vec3 vW; void main(){vT=textureMatrix*vec4(position,1.); vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w;}',
     fragmentShader: GLSL + /* glsl */`uniform vec3 color; uniform sampler2D tDiffuse; varying vec4 vT; varying vec3 vW;
@@ -115,6 +115,6 @@ export function canhHoa(n, tu, den, mauH = ['#ffb3c6', '#ffe2b0', '#ffffff'], se
   const r = rng(seed), a = [], b = [], c = [], k = mau('#fff'); for (let i = 0; i < n; i++) { a.push(r() * 30 - 15, r() * 14, r() * 30 - 15); b.push(r(), r(), .06 + r() * .07); k.set(mauH[(r() * mauH.length) | 0]); c.push(k.r, k.g, k.b); }
   return khongCat(new THREE.Mesh(ins(QUAD, n, { aP: [a, 3], aX: [b, 3], aMau: [c, 3] }), vatLieu(/* glsl */`attribute vec3 aP,aX,aMau; uniform vec2 uK; varying vec2 vQ; varying vec3 vM; void main(){ vQ=position.xy*2.; vM=aMau; float hien=smoothstep(uK.x,uK.x+2.,uTime+aX.x)*(1.-smoothstep(uK.y-1.,uK.y,uTime));
     vec3 g=vec3(uTime*(.5+aX.x*.5)+sin(uTime+aX.y*9.)*.5,-uTime*(.55+aX.y*.4),sin(uTime*.7+aX.x*9.)*.6); vec3 c0=cameraPosition; vec3 p=mod(aP+g-c0+vec3(15.,7.,15.),vec3(30.,14.,30.))-vec3(15.,7.,15.)+c0;
-    float q=uTime*(1.5+aX.x*2.)+aX.y*20.; vec2 s=vec2(position.x*abs(cos(q))*.55+position.y*.15,position.y); s=mat2(cos(q*.6),-sin(q*.6),sin(q*.6),cos(q*.6))*s*aX.z*2.*hien; vec4 v=viewMatrix*vec4(p,1.); v.xy+=s; if(-v.z<3.5) v.xy=vec2(1e4); /* quá sát ống kính thì bỏ */ gl_Position=projectionMatrix*v;}`,
+    float q=uTime*(1.5+aX.x*2.)+aX.y*20.; vec2 s=vec2(position.x*abs(cos(q))*.55+position.y*.15,position.y); s=mat2(cos(q*.6),-sin(q*.6),sin(q*.6),cos(q*.6))*s*aX.z*1.35*hien; vec4 v=viewMatrix*vec4(p,1.); v.xy+=s; if(-v.z<4.5) v.xy=vec2(1e4); /* quá sát ống kính thì bỏ */ gl_Position=projectionMatrix*v;}`,
     `varying vec2 vQ; varying vec3 vM; void main(){ if(length(vQ)>1.) discard; gl_FragColor=vec4(vM*(.75+.3*vQ.y)*mix(.7,1.,uAm),1.);}`, { uK: { value: new THREE.Vector2(tu, den) } }, { side: THREE.DoubleSide })));
 }

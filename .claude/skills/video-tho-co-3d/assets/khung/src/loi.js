@@ -19,6 +19,7 @@ export function rng(seed = 1) { // ngẫu nhiên có hạt giống: lần nào c
   return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
 
+export const CO = { w: 1280, h: 720 }; // cỡ khung đang vẽ; MayChieu đặt, các phần khác đọc để tăng độ nét theo
 export const G = {
   uTime: { value: 0 }, uFog: { value: mau('#131c4c') }, uFogDen: { value: 0.0062 },
   uAm: { value: 1 },            // 1 = đêm hội ấm, 0 = lạnh vắng
@@ -61,7 +62,7 @@ export class Net {
       const rung = Math.min(.04, l.r * .7);
       pts.forEach((p, i) => { if (i && i < pts.length - 1) p.add(q.set(this.r() - .5, this.r() - .5, this.r() - .5).multiplyScalar(rung * 2)); });
       // 2. dựng ống bằng khung song song
-      const canh = l.r > .08 ? 6 : 4, goc = P.length / 3, m = pts.length;
+      const canh = l.r > .2 ? 12 : l.r > .08 ? 7 : 4, goc = P.length / 3, m = pts.length;
       const tre = l.tre ?? (.62 * (1 - Math.max(0, pts[0].y) / maxY) + .38 * this.r()); // trên trước, dưới sau
       c.set(l.mau);
       t.copy(pts[1]).sub(pts[0]).normalize();
@@ -182,10 +183,11 @@ export class MayChieu {
   constructor(canvas, w, h) {
     this.r = new THREE.WebGLRenderer({ canvas, antialias: false, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
     this.r.setPixelRatio(1); this.r.setSize(w, h, false); this.r.outputColorSpace = THREE.LinearSRGBColorSpace;
-    this.w = w; this.h = h; this.scene = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(45, w / h, .1, 2000);
+    CO.w = w; CO.h = h; this.w = w; this.h = h; this.scene = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(45, w / h, .1, 2000);
     const rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: 4 });
     this.c = new EffectComposer(this.r, rt); this.c.addPass(new RenderPass(this.scene, this.cam));
-    this.c.addPass(new UnrealBloomPass(new THREE.Vector2(w / 2, h / 2), .34, .55, .9));
+    // Bloom nhoè theo số điểm ảnh: vẽ 4K mà để nguyên thì quầng hẹp đi một nửa. Giữ lớp bloom ở cỡ 1080p để mọi độ phân giải giống nhau.
+    const bloom = new UnrealBloomPass(new THREE.Vector2(w / 2, h / 2), .34, .55, .9), co = bloom.setSize.bind(bloom), k = Math.min(1, 1080 / Math.min(w, h)); bloom.setSize = () => co(w * k, h * k); this.c.addPass(bloom);
     this.cuoi = new ShaderPass(new THREE.ShaderMaterial({
       uniforms: { tDiffuse: { value: null }, tChu: { value: null }, uT: G.uTime, uAm: G.uAm, uToi: { value: 1 }, uTL: { value: w / h } },
       vertexShader: 'varying vec2 vUv; void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',

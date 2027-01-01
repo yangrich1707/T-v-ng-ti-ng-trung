@@ -58,12 +58,12 @@ node xuat.mjs --phim <ten-bai> --w 480 --h 270 --fps 10 --nhac nhac.wav --ra thu
 ```
 Xem lại từng giây được báo. Chớp pháo hoa cũng bị báo và là bình thường; các mốc khác phải giải thích được hoặc sửa.
 
-### 6. Xuất bản cuối
-Chạy nền vì lâu. Mỗi khung độc lập nên dừng giữa chừng rồi chạy lại sẽ làm tiếp. Nếu đã sửa code sau lần xuất trước, xóa thư mục `khung-*` của chính lần xuất đó, nếu không khung cũ và mới sẽ lẫn nhau.
+### 6. Xuất bản cuối (mặc định 4K)
+Xuất thật ở 3840×2160, không phóng to từ bản nhỏ; chỉ hạ xuống 1080p khi người dùng yêu cầu. Chạy nền vì lâu. Mỗi khung độc lập nên dừng giữa chừng rồi chạy lại sẽ làm tiếp. Nếu đã sửa code sau lần xuất trước, xóa thư mục `khung-*` của chính lần xuất đó, nếu không khung cũ và mới sẽ lẫn nhau.
 ```bash
-node xuat.mjs --phim <ten-bai> --w 1920 --h 1080 --fps 30 --nhac nhac.wav --ra <ten-bai>.mp4
+node xuat.mjs --phim <ten-bai> --w 3840 --h 2160 --fps 30 --crf 20 --nhac nhac.wav --ra <ten-bai>.mp4
 ```
-Video dọc cho TikTok/Reels: `--w 1080 --h 1920`, nhưng phải chỉnh lại góc máy và cỡ chữ vì khung hẹp hơn nhiều.
+Video dọc cho TikTok/Reels: `--w 2160 --h 3840`, nhưng phải chỉnh lại góc máy và cỡ chữ vì khung hẹp hơn nhiều.
 
 ### 7. Bàn giao
 Gửi MP4. Nói rõ: thời lượng, độ phân giải, nhạc tự tổng hợp hay nhạc của ai, điều gì chưa đạt. Hỏi người dùng muốn đổi gì bằng từ ngữ hình ảnh ("chậm lại ở trăng", "ít đèn hơn"), không hỏi về code.
