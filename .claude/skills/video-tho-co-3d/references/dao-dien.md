@@ -45,6 +45,7 @@ Người lướt mạng quyết định ở lại trong khoảng hai giây. Mở
 - Nối hai thời đại bằng một **động tác vật lý**, không bằng mờ chồng: rơi xuyên kính xuống các tầng đất, đáy hố chính là nòng pháo, pháo nổ bắn ra năm 1882.
 - Cao trào mạnh vì trước đó có mất mát. Giữ 5 giây gần như im lặng trước cú nổ lớn nhất.
 - Mỗi con số trên màn hình phải có nguồn. Nguồn lệch nhau thì bỏ con số đó khỏi phim. Công trình không còn hình dáng chắc chắn thì ghi "hình phỏng dựng" ngay trên khung hình.
+- Soi **vật lạc thời đại** ở hậu cảnh từng cảnh quá khứ. Phim này từng để cờ đỏ sao vàng (có từ 1940) bay phía xa trong cảnh 1882; chỉ thấy khi phóng to khung 4K. Nhà cao tầng, đèn điện, điện thoại cũng vậy.
 - Mốc chiến tranh: nêu ngày tháng và dấu tích, không bình luận.
 
 ## 2. Chia nhịp
