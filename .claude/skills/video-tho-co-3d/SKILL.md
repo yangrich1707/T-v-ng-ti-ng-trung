@@ -1,6 +1,6 @@
 ---
 name: video-tho-co-3d
-description: Dựng video 3D minh họa thơ cổ hoặc câu chuyện cổ phong theo phong cách nét vàng trên nền chàm (鎏金, 国风, tranh sơn mài, đêm hoa đăng) bằng Three.js, máy quay bay liền một cú, chữ thư pháp hiện theo nhạc, xuất MP4. Dùng khi người dùng muốn "làm video thơ Đường/thơ Tống", "video cổ phong 3D", "video kiểu nét vàng", "làm video giống mẫu này" kèm một clip có lầu các, đèn lồng, trăng, chữ Hán dọc; hoặc đưa một bài thơ và muốn có video, kể cả khi không nhắc tới 3D hay Three.js. Không dùng để dịch, lồng tiếng hay làm phụ đề cho video có sẵn.
+description: Dựng video 3D minh họa thơ cổ hoặc câu chuyện cổ phong theo phong cách nét vàng trên nền chàm (鎏金, 国风, tranh sơn mài, đêm hoa đăng) bằng Three.js, máy quay bay liền một cú, chữ thư pháp hiện theo nhạc, xuất MP4. Dùng khi người dùng muốn "làm video thơ Đường/thơ Tống", "video cổ phong 3D", "video kiểu nét vàng", "làm video giống mẫu này" kèm một clip có lầu các, đèn lồng, trăng, chữ Hán dọc; khi muốn video kiểu này về di tích Việt Nam (Văn Miếu – Quốc Tử Giám, Khuê Văn Các, đình chùa, cung điện); hoặc đưa một bài thơ và muốn có video, kể cả khi không nhắc tới 3D hay Three.js. Không dùng để dịch, lồng tiếng hay làm phụ đề cho video có sẵn.
 ---
 
 # Video thơ cổ 3D
@@ -16,9 +16,11 @@ Thứ làm video hay là **một ý đạo diễn**, không phải số lượng
 | `src/loi.js` | bút nét vàng `Net`, mảng màu `Mang`, máy quay `duongMay`, hậu kỳ `MayChieu` |
 | `src/mo-dun.js` | `lau`, `cong`, `cau`, `lieu`, `thuyen`, `nhaNen`, `mai`, `lanCan` |
 | `src/khong-khi.js` | trời, trăng, núi, mây, nước, đèn lồng, đèn trời, pháo hoa, sao rơi vẽ nhà, cánh hoa |
+| `src/van-mieu.js` | kiến trúc Việt: `khueVan`, `congChinh`, `nhaGian`, `nhaBia`, `biaRua`, `tuong`, `lanCanDa`, `cayCo`, `coHoi`, `bien`, `chomKhue` |
 | `src/nguoi.js`, `src/chu.js` | người phẳng viền vàng, chữ thư pháp và phụ đề |
 | `kich-ban/toi-gian.js` | khung ~35 dòng để bắt đầu bài mới (静夜思) |
 | `kich-ban/mau.js` | ví dụ đầy đủ (生查子·元夕, 27,5 giây, 8 câu) |
+| `kich-ban/van-mieu.js` | ví dụ di tích Việt Nam (Văn Miếu, 35 giây, lời văn bia 1442, đèn tắt rồi sáng lại) |
 | `xuat.mjs`, `nhac.py`, `kiem-tra.sh` | xuất video, tạo nhạc, kiểm tra lỗi |
 
 Cần Node, ffmpeg, Python có numpy, Playwright kèm Chromium. Không cần GPU để xuất; có GPU thì xem trước mượt hơn.
@@ -29,6 +31,8 @@ Cần Node, ffmpeg, Python có numpy, Playwright kèm Chromium. Không cần GPU
 Đọc `references/dao-dien.md`. Viết kịch bản dạng bảng (giây, câu thơ, hình, máy quay, nhạc) và **một câu** nói rõ ý đạo diễn. Cho người dùng xem bảng trước khi dựng nếu họ chưa nói rõ mong muốn; nếu họ bảo cứ làm thì làm luôn.
 
 Kiểm tra lại nguyên văn bài thơ và tên tác giả. Nếu không chắc một chữ, hỏi hoặc tra; chữ sai trong video thơ là lỗi nặng nhất.
+
+Với di tích có thật: tìm ảnh chụp trước (Wikimedia Commons), đếm gian, trụ, lớp mái và ước kích thước từ người đứng trong ảnh rồi mới dựng. Công trình nổi tiếng mà sai tỉ lệ thì ai cũng nhận ra. Ảnh chỉ để tham khảo, không đưa vào phim nếu chưa xét giấy phép. Ghi lại chỗ nào giản lược để nói khi bàn giao.
 
 Nếu người dùng đưa clip mẫu: học nhịp, bố cục, kỹ thuật; không chép lại y nguyên cảnh, và không dùng lại nhạc của clip. Nói điều này với họ một câu.
 
@@ -50,6 +54,7 @@ Hàm, tham số và các lỗi hay gặp: `references/ky-thuat.md`. Đọc trư�
 ```bash
 python3 nhac.py --dai 27.5 --bpm 96 --cau 2.5,5,7.5,10 --vang-tu 12.5 --no 1.55 --ra nhac.wav
 ```
+Tùy chọn: câu dài ngắn khác nhau thì ghi `giây:số-chữ` (`--cau 15:7,18.125:9`); đoạn chưa có chữ cũng cần câu đàn, nếu không chỉ nghe thấy trống; `--chuong 1.25` tiếng chuông, `--im 25-28.7` khoảng lặng, `--sang-lai 28.75` đầy trở lại, `--thang 0,2,5,7,9` màu Bắc Việt Nam.
 
 ### 5. Kiểm tra chuyển động bằng bản nhỏ
 Ảnh tĩnh không lộ lỗi chuyển động (máy quay xuyên đèn, vật bật tắt đột ngột). Xuất bản nhỏ rồi quét:
@@ -59,7 +64,7 @@ node xuat.mjs --phim <ten-bai> --w 480 --h 270 --fps 10 --nhac nhac.wav --ra thu
 Xem lại từng giây được báo. Chớp pháo hoa cũng bị báo và là bình thường; các mốc khác phải giải thích được hoặc sửa.
 
 ### 6. Xuất bản cuối (mặc định 4K)
-Xuất thật ở 3840×2160, không phóng to từ bản nhỏ; chỉ hạ xuống 1080p khi người dùng yêu cầu. Chạy nền vì lâu. Mỗi khung độc lập nên dừng giữa chừng rồi chạy lại sẽ làm tiếp. Nếu đã sửa code sau lần xuất trước, xóa thư mục `khung-*` của chính lần xuất đó, nếu không khung cũ và mới sẽ lẫn nhau.
+Xuất thật ở 3840×2160, không phóng to từ bản nhỏ; chỉ hạ xuống 1080p khi người dùng yêu cầu. Chạy nền vì lâu. Mỗi khung độc lập nên dừng giữa chừng rồi chạy lại sẽ làm tiếp. Nếu code đã đổi, `xuat.mjs` tự bỏ khung cũ và vẽ lại từ đầu; vì vậy đừng sửa code trong lúc đang xuất bản cuối.
 ```bash
 node xuat.mjs --phim <ten-bai> --w 3840 --h 2160 --fps 30 --crf 20 --nhac nhac.wav --ra <ten-bai>.mp4
 ```

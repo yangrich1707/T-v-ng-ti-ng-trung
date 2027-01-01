@@ -62,10 +62,10 @@ export function nuoc(w, d, z, px = Math.round(Math.max(768, CO.w / 2))) {
 }
 
 // Đèn lồng: ds [{p:Vector3, r, bat: giây bật}]
-export function denLong(ds) {
+export function denLong(ds, { rieng = false } = {}) { // rieng: không tắt theo sangDen
   const n = ds.length, g = new THREE.Group(), A = { aP: [ds.flatMap((d) => [d.p.x, d.p.y, d.p.z]), 3], aX: [ds.flatMap((d, i) => [d.r ?? .42, d.bat, (i * .618) % 1]), 3] };
   const du = 'vec3 p0=aP; float s=sin(uTime*1.3+aX.z*20.)*.06; p0.xz+=s*aX.x;';
-  g.add(khongCat(new THREE.Mesh(ins(new THREE.SphereGeometry(1, 20, 14), n, A), vatLieu(`attribute vec3 aP,aX; varying vec3 vO,vN; varying float vS,vD,vH; void main(){${du} vO=position; vH=aX.z; vS=smoothstep(aX.y,aX.y+.5,uTime); float an=smoothstep(aX.y-1.6,aX.y-.9,uTime);
+  g.add(khongCat(new THREE.Mesh(ins(new THREE.SphereGeometry(1, 20, 14), n, A), vatLieu(`attribute vec3 aP,aX; varying vec3 vO,vN; varying float vS,vD,vH; void main(){${du} vO=position; vH=aX.z; vS=smoothstep(aX.y,aX.y+.5,uTime)${rieng ? '' : '*sangDen(aP)'}; float an=smoothstep(aX.y-1.6,aX.y-.9,uTime);
     vec3 q=position*vec3(1.,1.08,1.)*aX.x*an; vN=normal; vec4 w=vec4(p0+q,1.); vec4 v=viewMatrix*w; vD=-v.z; gl_Position=projectionMatrix*v;}`,
     /* glsl */`varying vec3 vO,vN; varying float vS,vD,vH; void main(){ float a=atan(vO.z,vO.x); float gan=smoothstep(.9,.985,abs(cos(a*5.))); float nap=step(.9,abs(vO.y));
      float mat=abs(dot(normalize(mat3(viewMatrix)*vN),vec3(0,0,1))); vec3 c=mix(${gl('#ff6a1c')},${gl('#ffc566')},pow(mat,1.4))*(.95+.5*pow(mat,3.))*(.94+.06*sin(uTime*5.+vH*60.)); c=mix(${gl('#5c1a14')}*.7,c,vS);
@@ -74,7 +74,7 @@ export function denLong(ds) {
   g.add(khongCat(new THREE.Mesh(ins(QUAD, n, A), vatLieu(`attribute vec3 aP,aX; varying vec2 vQ; varying float vD; void main(){${du} vQ=uv; float an=smoothstep(aX.y-1.6,aX.y-.9,uTime); vec3 z=normalize(cameraPosition-p0),x=normalize(cross(vec3(0,1,0),z)); vec3 w=p0+x*position.x*aX.x*.5*an+vec3(0,-1.1-.55+position.y*1.1,0)*aX.x*an; vec4 v=viewMatrix*vec4(w,1.); vD=-v.z; gl_Position=projectionMatrix*v;}`,
     `varying vec2 vQ; varying float vD; void main(){ float k=abs(fract(vQ.x*5.)-.5); if(k<.18||abs(vQ.x-.5)>.18+.3*(1.-vQ.y)) discard; gl_FragColor=vec4(suong(mix(${gl('#8c1410')},${gl('#ff5a2a')},vQ.y),vD),1.);}`))));
   // quầng: tắt dần sát mặt đất (y = 1), nếu không đất sẽ cắt quầng thành một đường ngang cứng
-  const q = khongCat(new THREE.Mesh(ins(QUAD, n, A), vatLieu(`attribute vec3 aP,aX; varying vec2 vQ; varying float vS,vY; void main(){${du} vQ=position.xy*2.; vY=p0.y+position.y*aX.x*9.; vS=smoothstep(aX.y,aX.y+.5,uTime); vec4 v=viewMatrix*vec4(p0,1.); v.xy+=position.xy*aX.x*9.; v.z+=aX.x; gl_Position=projectionMatrix*v; vS*=exp(-max(-v.z,0.)*.006)*smoothstep(1.,5.,-v.z);}`,
+  const q = khongCat(new THREE.Mesh(ins(QUAD, n, A), vatLieu(`attribute vec3 aP,aX; varying vec2 vQ; varying float vS,vY; void main(){${du} vQ=position.xy*2.; vY=p0.y+position.y*aX.x*9.; vS=smoothstep(aX.y,aX.y+.5,uTime)${rieng ? '' : '*sangDen(aP)'}; vec4 v=viewMatrix*vec4(p0,1.); v.xy+=position.xy*aX.x*9.; v.z+=aX.x; gl_Position=projectionMatrix*v; vS*=exp(-max(-v.z,0.)*.006)*smoothstep(1.,5.,-v.z);}`,
     `varying vec2 vQ; varying float vS,vY; void main(){ float r=length(vQ); if(r>1.) discard; gl_FragColor=vec4(${gl('#ff7a22')}*vS*smoothstep(.95,1.5,vY)*.3*pow(1.-r,2.4)*mix(.6,1.,uAm),1.);}`, {}, CONG))); q.renderOrder = 5; g.add(q); return g;
 }
 
@@ -92,13 +92,13 @@ export function vetSang(ds) {
   const A = { aO: [[], 3], aV: [[], 3], aDich: [[], 3], aT: [[], 4], aMau: [[], 3] }, c = mau('#fff');
   for (const d of ds) { A.aO[0].push(...d.o.toArray()); A.aV[0].push(...d.v.toArray()); A.aDich[0].push(...(d.dich ?? V()).toArray()); A.aT[0].push(d.t, d.song, d.kieu, d.co ?? .12); c.set(d.mau ?? '#ffe3a6'); A.aMau[0].push(c.r, c.g, c.b); }
   const m = khongCat(new THREE.Mesh(ins(QUAD, ds.length, A), vatLieu(/* glsl */`attribute vec3 aO,aV,aDich,aMau; attribute vec4 aT; varying vec2 vQ; varying vec3 vM; varying float vA;
-    vec3 vt(float t){ if(aT.z>1.5){float k=clamp(t/aT.y,0.,1.); return mix(aO,aDich,1.-(1.-k)*(1.-k));} vec3 p=aO+aV*(1.-exp(-2.9*t)); if(aT.z<.5){p.y-=1.5*t*t; return p;} p.y-=1.2*t*t; float k=clamp(t/aT.y,0.,1.); return mix(p,aDich,k*k*k*(k*(k*6.-15.)+10.)); }
+    vec3 vt(float t){ if(aT.z>2.5){float k=clamp(t/aT.y,0.,1.),e=pow(smoothstep(.3,1.,k),1.6), g=aV.x+k*(4.+4.*aV.y); vec3 p=mix(aO+vec3(0.,(9.+8.*aV.y)*(1.-pow(1.-k,1.7)),0.),aDich,e); return p+vec3(cos(g),.25*sin(g*1.7),sin(g))*aV.z*sin(3.1416*k);} /* 3: khí sáng dâng lên trời */ if(aT.z>1.5){float k=clamp(t/aT.y,0.,1.); return mix(aO,aDich,1.-(1.-k)*(1.-k));} vec3 p=aO+aV*(1.-exp(-2.9*t)); if(aT.z<.5){p.y-=1.5*t*t; return p;} p.y-=1.2*t*t; float k=clamp(t/aT.y,0.,1.); return mix(p,aDich,k*k*k*(k*(k*6.-15.)+10.)); }
     void main(){ float t=uTime-aT.x; vQ=vec2(position.y*2.,position.x+.5); if(t<0.||t>aT.y){gl_Position=vec4(2.,2.,2.,1.);return;}
-     float duoi=aT.z<.5?.16:(aT.z<1.5?.11:.22); vec4 a=projectionMatrix*viewMatrix*vec4(vt(max(t-duoi,0.)),1.), b=projectionMatrix*viewMatrix*vec4(vt(t),1.); if(a.w<.5||b.w<.5){gl_Position=vec4(2.,2.,2.,1.);return;}
+     float duoi=aT.z>2.5?.07+.1*aV.y:aT.z<.5?.16:(aT.z<1.5?.11:.22); vec4 a=projectionMatrix*viewMatrix*vec4(vt(max(t-duoi,0.)),1.), b=projectionMatrix*viewMatrix*vec4(vt(t),1.); if(a.w<.5||b.w<.5){gl_Position=vec4(2.,2.,2.,1.);return;}
      vec2 tl=vec2(projectionMatrix[1][1]/projectionMatrix[0][0],1.), d=(b.xy/b.w-a.xy/a.w)*tl; float L=length(d); d=L>1e-5?d/L:vec2(0,1); vec2 n=vec2(-d.y,d.x);
      float s=max(aT.w*projectionMatrix[1][1]/b.w,uPx*projectionMatrix[1][1]*1.3); vec4 p=mix(a,b,position.x+.5); p.xy+=(n*position.y*s*2.+d*position.x*s)/tl*p.w; gl_Position=p;
-     float k=t/aT.y; vA=aT.z<.5?pow(1.-k,1.3)*(.7+.3*sin(t*40.+aO.x)):(aT.z<1.5?smoothstep(1.,.93,k):1.-k*.6); vM=aMau; }`,
-    /* glsl */`varying vec2 vQ; varying vec3 vM; varying float vA; void main(){ float ngang=max(0.,1.-abs(vQ.x)); float th=pow(vQ.y,2.2); float dau=exp(-pow((vQ.y-.93)*9.,2.))*ngang*ngang; gl_FragColor=vec4(vM*vA*(pow(ngang,2.)*th*.8+dau*2.2),1.);}`, {}, CONG))); m.renderOrder = 6; return m;
+     float k=t/aT.y; vA=aT.z>2.5?smoothstep(0.,.08,k)*smoothstep(1.,.86,k)*(.6+.4*sin(t*7.+aV.x*9.))*(1.-smoothstep(uTat-.2,uTat+1.4,uTime)*step(aT.x,uTat+1.5))*mix(smoothstep(6.,14.,b.w),1.,step(aT.w,.0301)*(1.-smoothstep(.7,1.2,t))):aT.z<.5?pow(1.-k,1.3)*(.7+.3*sin(t*40.+aO.x)):(aT.z<1.5?smoothstep(1.,.93,k):1.-k*.6); vM=aMau; }`,
+    /* glsl */`varying vec2 vQ; varying vec3 vM; varying float vA; void main(){ float ngang=max(0.,1.-abs(vQ.x)); float th=pow(vQ.y,2.2); float dau=exp(-pow((vQ.y-.88)*9.,2.))*ngang*ngang; float bo=smoothstep(1.,.9,vQ.y+.06*vQ.x*vQ.x); th*=bo; dau*=bo; gl_FragColor=vec4(vM*vA*(pow(ngang,2.)*th*.8+dau*2.2),1.);}`, {}, CONG))); m.renderOrder = 6; return m;
 }
 export function phaoHoa(o, t, { R = 16, n = 170, mau: m = ['#ffe9b8', '#c9b6ff'], song = 2.4, seed = 1, phong = true } = {}) {
   const r = rng(seed * 13 + 5), ds = []; for (let i = 0; i < n; i++) { const u = r() * 2 - 1, a = r() * Math.PI * 2, s = Math.sqrt(1 - u * u), k = R * (.55 + .45 * Math.sqrt(r())); ds.push({ o, v: V(Math.cos(a) * s * k, u * k, Math.sin(a) * s * k), t, song: song * (.7 + .5 * r()), kieu: 0, co: .16, mau: m[(r() * m.length) | 0] }); }
@@ -117,4 +117,18 @@ export function canhHoa(n, tu, den, mauH = ['#ffb3c6', '#ffe2b0', '#ffffff'], se
     vec3 g=vec3(uTime*(.5+aX.x*.5)+sin(uTime+aX.y*9.)*.5,-uTime*(.55+aX.y*.4),sin(uTime*.7+aX.x*9.)*.6); vec3 c0=cameraPosition; vec3 p=mod(aP+g-c0+vec3(15.,7.,15.),vec3(30.,14.,30.))-vec3(15.,7.,15.)+c0;
     float q=uTime*(1.5+aX.x*2.)+aX.y*20.; vec2 s=vec2(position.x*abs(cos(q))*.55+position.y*.15,position.y); s=mat2(cos(q*.6),-sin(q*.6),sin(q*.6),cos(q*.6))*s*aX.z*1.35*hien; vec4 v=viewMatrix*vec4(p,1.); v.xy+=s; if(-v.z<4.5) v.xy=vec2(1e4); /* quá sát ống kính thì bỏ */ gl_Position=projectionMatrix*v;}`,
     `varying vec2 vQ; varying vec3 vM; void main(){ if(length(vQ)>1.) discard; gl_FragColor=vec4(vM*(.75+.3*vQ.y)*mix(.7,1.,uAm),1.);}`, { uK: { value: new THREE.Vector2(tu, den) } }, { side: THREE.DoubleSide })));
+}
+
+// Ngọn đèn dầu: lửa nhỏ, quầng lớn, vệt sáng trên sàn cao san. Không tắt theo sangDen
+export function ngonDen(p, san, tu, R = 3.4) {
+  const g = new THREE.Group(), U = { uP: { value: p }, uR: { value: R }, uSan: { value: san }, uTu: { value: tu } }, lua = 'float lua=.9+.07*sin(uTime*9.)+.05*sin(uTime*23.+1.);';
+  const a = khongCat(new THREE.Mesh(QUAD, vatLieu('uniform vec3 uP; uniform float uR; varying vec2 vQ; varying float vY; void main(){ vQ=position.xy*2.; vY=uP.y+vQ.y*uR; vec4 v=viewMatrix*vec4(uP,1.); v.xy+=vQ*uR; v.z+=.25; gl_Position=projectionMatrix*v; }',
+    /* glsl */`uniform float uR,uSan,uTu; varying vec2 vQ; varying float vY; void main(){ ${lua} float r=length(vQ); if(r>1.) discard; vec2 q=vQ*uR/vec2(.045,.09); q.y-=.25; q.x*=1.+max(q.y,0.)*.9; q.x+=sin(uTime*7.)*.12*max(q.y,0.); float l=smoothstep(1.,.55,length(q)); vec3 c=${gl('#fff0c0')}*l*1.7+${gl('#ff8a30')}*(.5*pow(1.-r,3.2)+.5*exp(-r*uR*5.))*lua; gl_FragColor=vec4(c*smoothstep(uTu,uTu+1.,uTime)*mix(smoothstep(uSan-.05,uSan+.55,vY),1.,l),1.); }`, U, CONG))); a.renderOrder = 7;
+  const b = khongCat(new THREE.Mesh(QUAD, vatLieu('uniform vec3 uP; uniform float uR,uSan; varying vec2 vQ; void main(){ vQ=position.xy*2.; gl_Position=projectionMatrix*viewMatrix*vec4(uP.x+vQ.x*uR*.9,uSan+.03,uP.z+vQ.y*uR*.9,1.); }', `uniform float uTu; varying vec2 vQ; void main(){ ${lua} float r=length(vQ); if(r>1.) discard; gl_FragColor=vec4(${gl('#ff9a44')}*.5*pow(1.-r,2.)*lua*smoothstep(uTu,uTu+1.,uTime),1.); }`, U, { ...CONG, side: THREE.DoubleSide }))); b.renderOrder = 6; g.add(a, b); return g;
+}
+// Đom đóm lập loè trong hộp [x0,x1,y0,y1,z0,z1], hiện từ giây tu tới den
+export function domDom(n, hop, tu, den, seed = 6) {
+  const r = rng(seed), a = [], b = []; for (let i = 0; i < n; i++) { a.push(hop[0] + (hop[1] - hop[0]) * r(), hop[2] + (hop[3] - hop[2]) * r(), hop[4] + (hop[5] - hop[4]) * r()); b.push(r(), r(), r()); }
+  const m = khongCat(new THREE.Mesh(ins(QUAD, n, { aP: [a, 3], aX: [b, 3] }), vatLieu(/* glsl */`attribute vec3 aP,aX; uniform vec2 uK; varying vec2 vQ; varying float vA; void main(){ vQ=position.xy*2.; float t=uTime*(.35+.3*aX.z); vec3 p=aP+vec3(sin(t+aX.x*40.)*.9+sin(t*2.3+aX.y*9.)*.3,sin(t*1.4+aX.y*30.)*.5,cos(t*.9+aX.z*20.)*.9); vA=smoothstep(uK.x+aX.x*1.2,uK.x+aX.x*1.2+.8,uTime)*(1.-smoothstep(uK.y-.8,uK.y,uTime))*pow(.5+.5*sin(uTime*(1.6+aX.y)+aX.z*30.),2.);
+     vec4 v=viewMatrix*vec4(p,1.); vA*=smoothstep(2.5,5.,-v.z); float s=max(.13,uPx*-v.z*5.); v.xy+=vQ*s; gl_Position=projectionMatrix*v; }`, `varying vec2 vQ; varying float vA; void main(){ float r=length(vQ); if(r>1.) discard; gl_FragColor=vec4((${gl('#f2ffb0')}*smoothstep(.3,.1,r)*1.3+${gl('#b6e04a')}*.35*pow(1.-r,2.))*vA,1.); }`, { uK: { value: new THREE.Vector2(tu, den) } }, CONG))); m.renderOrder = 7; return m;
 }

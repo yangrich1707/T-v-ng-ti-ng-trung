@@ -24,17 +24,21 @@ export const G = {
   uTime: { value: 0 }, uFog: { value: mau('#131c4c') }, uFogDen: { value: 0.0062 },
   uAm: { value: 1 },            // 1 = đêm hội ấm, 0 = lạnh vắng
   uPx: { value: 0.001 },        // kích thước 1 điểm ảnh ở khoảng cách 1 m
-  uFlash: { value: mau('#000') } // ánh pháo hoa hắt lên trời
+  uFlash: { value: mau('#000') }, // ánh pháo hoa hắt lên trời
+  // Tắt đèn từ xa vào tâm uLoi bắt đầu ở giây uTat, rồi sáng lan từ tâm ra ở giây uLai (xem sangDen). Mặc định: không bao giờ tắt.
+  uTat: { value: 1e6 }, uLai: { value: 2e6 }, uLoi: { value: new THREE.Vector2() }
 };
 
 export const GLSL = /* glsl */`
-uniform float uTime,uFogDen,uAm,uPx; uniform vec3 uFog,uFlash;
+uniform float uTime,uFogDen,uAm,uPx,uTat,uLai; uniform vec2 uLoi; uniform vec3 uFog,uFlash;
 float h31(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
 float h11(float p){p=fract(p*.1031);p*=p+33.33;p*=p+p;return fract(p);}
 float vn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
  return mix(mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x),mix(h31(i+vec3(0,1,0)),h31(i+vec3(1,1,0)),f.x),f.y),
             mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x),mix(h31(i+vec3(0,1,1)),h31(i+vec3(1,1,1)),f.x),f.y),f.z);}
 float fbm(vec3 p){return vn(p)*.55+vn(p*2.3+7.)*.3+vn(p*5.1+3.)*.15;}
+float sangDen(vec3 w){ float d=distance(w.xz,uLoi); float a=uTat+(1.-min(d/80.,1.))*1.7, b=uLai+d*.034; return 1.-smoothstep(a,a+.8,uTime)*(1.-smoothstep(b,b+.7,uTime)); }
+float dauSong(vec3 w){ float x=(uTime-uLai-distance(w.xz,uLoi)*.034-.3)*3.; return exp(-min(x*x,40.)); } // mép làn sóng sáng khi đèn bật lại
 vec3 suong(vec3 c,float d){float k=1.-exp(-d*d*uFogDen*uFogDen);return mix(c,uFog+uFlash*.25,k);}
 `;
 
@@ -44,7 +48,7 @@ export const vatLieu = (vs, fs, extra = {}, opt = {}) => new THREE.ShaderMateria
 /* ---------- NÉT VÀNG: ống 3D mảnh, tự vẽ dần theo thời gian ---------- */
 export class Net {
   constructor(seed = 1) { this.ds = []; this.r = rng(seed); }
-  // pts: mảng Vector3; o: {r bán kính, mau, cong: nội suy cong, du: độ đung đưa, tre: thời điểm vẽ 0..1}
+  // pts: mảng Vector3; o: {r bán kính, mau, cong: nội suy cong, du: độ đung đưa, tre: thời điểm vẽ 0..1, min: số đoạn tối thiểu cho đường cong nhỏ nhìn gần}
   ve(pts, o = {}) { if (pts.length > 1) this.ds.push({ p: pts, r: .035, mau: '#ffffff', cong: false, du: 0, ...o }); return this; }
   gop(net, m, o = {}) { for (const l of net.ds) this.ds.push({ ...l, ...o, p: l.p.map((v) => v.clone().applyMatrix4(m)) }); return this; }
   hinh(buoc = .45) {
@@ -54,12 +58,12 @@ export class Net {
     for (const l of this.ds) {
       // 1. chia nhỏ đường và rung tay nhẹ
       let pts = [];
-      if (l.cong) { const cv = new THREE.CatmullRomCurve3(l.p); const k = Math.max(4, Math.min(48, Math.ceil(cv.getLength() / (buoc * .8)))); pts = cv.getPoints(k); }
+      if (l.cong) { const cv = new THREE.CatmullRomCurve3(l.p); const k = Math.max(4, l.min ?? 0, Math.min(48, Math.ceil(cv.getLength() / (buoc * .8)))); pts = cv.getPoints(k); }
       else for (let i = 0; i < l.p.length - 1; i++) {
         const a = l.p[i], e = l.p[i + 1], k = Math.max(1, Math.min(40, Math.ceil(a.distanceTo(e) / buoc)));
         for (let j = 0; j < k; j++) pts.push(a.clone().lerp(e, j / k)); if (i === l.p.length - 2) pts.push(e.clone());
       }
-      const rung = Math.min(.04, l.r * .7);
+      const rung = Math.min(.04, l.r * .7) * (l.min ? .3 : 1);
       pts.forEach((p, i) => { if (i && i < pts.length - 1) p.add(q.set(this.r() - .5, this.r() - .5, this.r() - .5).multiplyScalar(rung * 2)); });
       // 2. dựng ống bằng khung song song
       const canh = l.r > .2 ? 12 : l.r > .08 ? 7 : 4, goc = P.length / 3, m = pts.length;
@@ -104,7 +108,7 @@ void main(){ if(vHien<=0.||vU>vHien) discard;
  float dau=smoothstep(vHien-.22,vHien,vU)*step(vHien,.999);          // đầu bút nóng sáng
  float moi=1.-smoothstep(0.,1.,clamp((uTime-uStart-uDur)/1.6,0.,1.)); // vừa vẽ xong còn rực
  c*=mix(1.,.72,moi); c+=${gl('#ffd68a')}*(dau*1.5+moi*.06);   // giữ thấp: hàng nghìn nét cùng sáng sẽ cháy hình
- c*=mix(.42,1.,vMo)*uSang; gl_FragColor=vec4(suong(c,vD*.8),1.); }`;
+ c*=mix(.42,1.,vMo)*uSang*(mix(.3,1.,sangDen(vW))+1.5*dauSong(vW)); gl_FragColor=vec4(suong(c,vD*.8),1.); }`;
 export const meshNet = (geo, start, dur, sang = 1) => new THREE.Mesh(geo, vatLieu(netVS, netFS, { uStart: { value: start }, uDur: { value: dur }, uSang: { value: sang } }));
 
 /* ---------- MẢNG MÀU phẳng kiểu bột màu + cửa sổ sáng ---------- */
@@ -145,14 +149,15 @@ void main(){
  vec3 N=normalize(vN); if(!gl_FrontFacing) N=-N;
  vec3 c=vM*(.72+.5*n)*(.9+.2*hat);
  float sang=.62+.38*dot(N,normalize(vec3(-.3,.75,.5)));
- float den=smoothstep(uDen,uDen+1.2,uTime);
+ float sd=sangDen(vW), den=smoothstep(uDen,uDen+1.2,uTime)*sd; c=c*(mix(.5,1.,sd)+.5*dauSong(vW))+vec3(.16,.085,.02)*dauSong(vW);
  vec3 lanh=vec3(.62,.72,1.15), am=vec3(1.55,1.12,.78);
  c*=sang*mix(lanh,mix(lanh,am,uAm*.9+.1),den*exp(-max(vW.y-1.,0.)*.07));
  if(vK>.5&&vK<1.5){ // cửa sổ giấy có song gỗ
-  float tat=smoothstep(uDen+vId*.9+h31(floor(vW*.45))*1.1,uDen+vId*.9+h31(floor(vW*.45))*1.1+.35,uTime);
+  float tat=smoothstep(uDen+vId*.9+h31(floor(vW*.45))*1.1,uDen+vId*.9+h31(floor(vW*.45))*1.1+.35,uTime)*sd;
   vec2 g=abs(fract(vUv/vec2(.34,.5))-.5); float song=smoothstep(.43,.47,max(g.x,g.y));
   vec3 giay=mix(${gl('#ff9a3c')},${gl('#ffd28a')},n)*(1.15-.35*abs(vUv.y-1.)*.6);
   c=mix(${gl('#1b1020')},mix(giay,${gl('#5a2a12')},song*.75),tat*.94+.06)*mix(.72,1.,uAm); }
+ if(vK>1.5){ float tat=smoothstep(uDen,uDen+.9,uTime)*sd, r=length(vUv-.5)*2.; c=mix(${gl('#150a14')},mix(${gl('#ffe2a0')},${gl('#ff8a2e')},smoothstep(.1,1.05,r))*(1.5-.55*r)*(.94+.06*n),tat); } // kiểu 2: lòng nhà rực sáng
  float toMau=smoothstep(.5,1.,p); c=mix(${gl('#0c1238')}*(.8+.4*n),c,toMau);  // bóng chàm trước, lên màu sau
  gl_FragColor=vec4(suong(c,vD),1.); }`;
 export const meshMang = (geo, start, dur, den = start + dur) => new THREE.Mesh(geo, vatLieu(mangVS, mangFS, { uStart: { value: start }, uDur: { value: dur }, uDen: { value: den } }, { side: THREE.DoubleSide }));
