@@ -1,6 +1,6 @@
 # Kỹ thuật: bộ khung và các bẫy
 
-Mục lục: [Nguyên tắc](#nguyên-tắc) · [Hàm chính](#hàm-chính) · [Viết mô-đun mới](#viết-mô-đun-mới) · [Hiệu ứng lấy làm gốc](#hiệu-ứng-lấy-làm-gốc) · [Bẫy đã gặp](#bẫy-đã-gặp) · [Tốc độ](#tốc-độ)
+Mục lục: [Nguyên tắc](#nguyên-tắc) · [Hàm chính](#hàm-chính) · [Rồng, cá, pháo hoa](#rồng-cá-pháo-hoa) · [Viết mô-đun mới](#viết-mô-đun-mới) · [Hiệu ứng lấy làm gốc](#hiệu-ứng-lấy-làm-gốc) · [Bẫy đã gặp](#bẫy-đã-gặp) · [Tốc độ](#tốc-độ)
 
 ## Nguyên tắc
 **Mọi thứ là hàm của `t`.** Không `x += v`, không `Math.random()` (dùng `rng(hạt)`), không đọc đồng hồ. Nhờ vậy tua tới đâu cũng đúng hình, nhiều tiến trình vẽ song song được, và chạy lại chỉ vẽ phần thiếu. Hạt, cánh hoa, đèn trời, pháo hoa đều tính vị trí trực tiếp trong vertex shader từ `uTime`.
@@ -14,7 +14,7 @@ Không dùng đèn chiếu thật của Three.js. Ánh ấm được vẽ thẳn
 const net = new Net(hạt); net.ve([V(..), V(..)], { r: .035, cong: false, mau: '#fff', tre: 0..1, du: 0, nhon: 1, min: 20 });
 // r bán kính (m) · cong nối cong · mau nhân với màu vàng · tre thời điểm vẽ trong mô-đun · du đung đưa · nhon đầu thon
 // min số đoạn tối thiểu: đường cong nhỏ sẽ nhìn gần ở 4K (hoa văn, vòm) cần 20–48, nếu không sẽ gấp khúc
-const mang = new Mang(); mang.tu(a,b,c,d, màu, kiểu, rộng, cao); mang.hop(x,y,z, w,h,d, màu);   // kiểu 1 = cửa sổ giấy sáng, 2 = lòng nhà rực sáng (uv 0..1)
+const mang = new Mang(); mang.tu(a,b,c,d, màu, kiểu, rộng, cao); mang.hop(x,y,z, w,h,d, màu);   // kiểu 1 = cửa sổ giấy sáng, 2 = lòng nhà rực sáng (uv 0..1), 3 = vảy tự sáng có viền vàng
 meshNet(net.hinh(), bắtĐầu, kéoDài, sáng); meshMang(mang.hinh(), bắtĐầu, kéoDài, giâyBậtĐèn);
 
 lau({ tang, rong, sau, cao, thu, seed, c1, c2 }) · cong({ rong }) · cau({ dai, cao, rong }) · lieu({ cao, tan, day }) · thuyen() · nhaNen()
@@ -36,14 +36,33 @@ Khác mái Trung Hoa ở ba điểm: ngói nung nâu đỏ `#b9552f` chứ khôn
 
 Chữ Hán phồn thể: `font: '"Yuji Boku","Ma Shan Zheng"'`. Yuji Boku có đủ phần lớn chữ phồn thể, chữ thiếu (ví dụ 污) tự lấy từ font sau. Riêng Ma Shan Zheng thiếu nhiều chữ phồn thể.
 
+## Rồng, cá, pháo hoa
+```js
+const d = new DuongBay([{ t: 32.5, p: [0, 7.8, -71] }, ...]);           // mốc theo giây, tự làm mượt
+const rg = rong(d, { len: 29, co: 1.4 }); scene.add(rg.nhom);           // mỗi khung: rg.ve(t). Dài thật = len * co
+const ca = caChep(d2, { co: 1.75 });                                     // bơi hết đường thì thu nhỏ rồi biến mất
+rg.uon.mat(-4.7, -.2, 0)                                                 // điểm gắn theo đầu rồng (ngọc, quầng sáng)
+buiVang(d, từ, đến, n, { len }) · phaoHoa(..., { lieu: true, co }) · phaoSen(tâm, t, { R }) → vệt, gộp vào vetSang
+hao(R, màu, lõi).dat(điểm, sáng) · vongNuoc(điểm, t, R) · hoaDang([{x,z,co}], từ).ve(t) · denTroi(..., hạt, từGiây)
+```
+- Rồng dựng nằm thẳng một lần (x dọc thân, 0 ở cổ, âm về mõm), mỗi khung uốn mọi đỉnh theo đường bay. Muốn con vật khác (phượng, rắn) thì dựng hình thẳng rồi đưa vào `Uon`.
+- Phần thân chưa tới mốc đầu tiên của đường bay thì bán kính bằng 0, nên rồng chui ra được từ một ô cửa nhỏ. Đặt mốc đầu đúng giữa ô cửa.
+- Khoảng cách giữa các mốc quyết định tốc độ. Rồng 40 m trong ví dụ bay khoảng 9–20 m/s lúc cao trào, 4–5 m/s khi lượn nền cho tên phim. Khúc ngoặt phải rộng hơn hẳn bề dày thân, nếu không vảy phía trong chồng lên nhau.
+- Pháo hoa đặt xa hơn rồng (phía sau), cách nhau ít nhất 0,15 s và lệch chỗ. Nổ chồng năm quả một lúc thì cả khung cháy trắng.
+- Ví dụ trọn cảnh: cuối `kich-ban/van-mieu.js`. Nhạc của phim đó:
+```bash
+python3 nhac.py --dai 45 --bpm 96 --cau 5:7,7.5:7,10:7,12.5:6,15:7,18.125:9,23.125:9,32.5:7,35:7,37.5:6,39.375:5,41.875:4 \
+  --vang-tu 23 --sang-lai 28.75 --im 25-28.7 --thang 0,2,5,7,9 --chuong 1.25,16.875,25,28.75,32.5,37.5,42.5 \
+  --hoi 30-32.5,35-37.5 --cao-trao 37.5 --nuoc 30.94 --gio 31.1,32.6,34.2,36 \
+  --no 20,20.625,21.25,21.875,22.5,37.50,38.12,38.39,38.40,38.75,38.97,39.38,39.55,40.00,40.13,40.62,40.71,40.90,41.25,41.29,41.87,41.88,42.10,42.45,42.50,42.80,42.95,43.03,43.25,43.40 --ra nhac.wav
+```
+
 ## Viết mô-đun mới
 1. Vẽ bằng **ít nét chủ đạo**: viền ngoài, gờ chính, vài nét chất liệu. Khoảng 300–700 nét cho một tòa nhà chính, dưới 50 cho vật nền.
 2. Nét dày cho viền (`r` .08–.13), mảnh cho chi tiết (.02–.035). Chênh lệch này tạo cảm giác vẽ tay.
 3. Mảng màu đặt ngay sau nét 2–3 cm để không chập mặt.
 4. Trả `den` là các điểm treo đèn để đèn đi theo nhà.
 5. Người: thêm kiểu trong `veNguoi`, khung 256×512, chân ở y=500. Nhân vật chính dùng `oPx: 512`.
-
-Rồng, cá: thân là đường cong `P(s, t)` theo thời gian, mỗi khung tính lại các vòng thân rồi cập nhật buffer; đầu là nhóm nét riêng đặt theo tiếp tuyến ở `s=1`. Bộ khung chưa có sẵn hai mô-đun này.
 
 ## Hiệu ứng lấy làm gốc
 - **Nét tự vẽ:** mỗi đỉnh mang `aU` (0→1 dọc nét) và `aTre`. Fragment bỏ điểm có `aU` lớn hơn tiến độ, làm sáng đoạn sát đầu bút.
@@ -69,6 +88,9 @@ Rồng, cá: thân là đường cong `P(s, t)` theo thời gian, mỗi khung t�
 | Hình cũ lẫn hình mới | Khung đã xuất được giữ lại để làm tiếp; `xuat.mjs` so dấu vân tay của `src/`, kịch bản và `index.html` rồi tự vẽ lại khi code đổi |
 | Vệt sáng thành mảng to, đom đóm thành cái đĩa | Hạt bay sát ống kính. Cho mờ dần khi cách máy dưới 3–6 m |
 | Ánh sáng dâng lên trông như mưa sao bay ngang | Đuôi vệt quá dài và hạt đi thẳng tới đích. Cho dâng thẳng đứng trước, tụ về đích ở nửa sau, đuôi dưới 0,2 s |
+| Pháo hoa vừa nổ đã thành cục trắng | Trăm tia chồng lên nhau ở tâm. Hạ sáng trong 0,45 s đầu (`vetSang` đã có) |
+| `xuat.mjs` đứng im không báo gì | Kịch bản lỗi khi nạp. Giờ nó dừng ngay và in lỗi; nếu vẫn treo, thử một khung nhỏ với `--luong 1` |
+| Một đốm màu lạ chớp lên ở một khung rồi mất | Mảng rất mỏng nhìn nghiêng: MSAA ngoại suy varying ra ngoài khoảng của nó, bình phương lên thành số khổng lồ rồi bloom loang ra. Trong shader mới, `clamp` varying màu trước khi dùng. `MayChieu` có thêm một lớp chặn trước bloom |
 | Chữ hoặc hoa văn vỡ ô vuông, gấp khúc ở 4K | Ảnh nhỏ che mất lỗi này. Trước khi xuất bản cuối, chụp vài khung ở 3840×2160 và cắt xem ở tỉ lệ 1:1 |
 
 ## Tốc độ

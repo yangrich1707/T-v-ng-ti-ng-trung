@@ -5,7 +5,7 @@ Mỗi chữ trong câu thơ rơi đúng một nốt. Cần numpy.
 import argparse, wave
 import numpy as np
 a = argparse.ArgumentParser(); a.add_argument('--dai', type=float, required=True); a.add_argument('--bpm', type=float, default=96)
-a.add_argument('--cau', default='', help='giây bắt đầu từng câu thơ; câu dài khác nhau thì ghi giây:số-chữ, ví dụ 13.75:7,17.5:9'); a.add_argument('--so-chu', type=int, default=5); a.add_argument('--vang-tu', type=float, default=1e9, help='từ giây này nhạc thưa và trầm đi'); a.add_argument('--sang-lai', type=float, default=1e9, help='từ giây này nhạc đầy trở lại'); a.add_argument('--im', default='', help='khoảng lặng từ-đến, ví dụ 25-28.7'); a.add_argument('--chuong', default='', help='giây có tiếng chuông'); a.add_argument('--thang', default='0,2,4,7,9', help='ngũ cung; điệu Bắc Việt Nam: 0,2,5,7,9')
+a.add_argument('--cau', default='', help='giây bắt đầu từng câu thơ; câu dài khác nhau thì ghi giây:số-chữ, ví dụ 13.75:7,17.5:9'); a.add_argument('--so-chu', type=int, default=5); a.add_argument('--vang-tu', type=float, default=1e9, help='từ giây này nhạc thưa và trầm đi'); a.add_argument('--sang-lai', type=float, default=1e9, help='từ giây này nhạc đầy trở lại'); a.add_argument('--im', default='', help='khoảng lặng từ-đến, ví dụ 25-28.7'); a.add_argument('--chuong', default='', help='giây có tiếng chuông'); a.add_argument('--hoi', default='', help='trống hội dồn dần, từ-đến, ví dụ 35-37.5,30.6-32.5'); a.add_argument('--cao-trao', type=float, default=1e9, help='từ giây này trống và đàn dày, mạnh nhất'); a.add_argument('--nuoc', default='', help='giây có tiếng nước vỡ'); a.add_argument('--gio', default='', help='giây có tiếng gió lướt (rồng bay)'); a.add_argument('--thang', default='0,2,4,7,9', help='ngũ cung; điệu Bắc Việt Nam: 0,2,5,7,9')
 a.add_argument('--no', default='', help='giây có tiếng pháo hoa'); a.add_argument('--giong', type=float, default=293.66, help='tần số nốt chủ'); a.add_argument('--hat', type=int, default=7); a.add_argument('--ra', default='nhac.wav')
 a = a.parse_args(); SR = 44100; R = np.random.default_rng(a.hat); N = int((a.dai + .01) * SR); L = np.zeros(N + SR * 6); Rr = L.copy(); phach = 60 / a.bpm
 NGU = [int(x) for x in a.thang.split(',')]; hz = lambda b: a.giong * 2 ** ((NGU[b % 5] + 12 * (b // 5)) / 12)   # ngũ cung
@@ -38,6 +38,19 @@ if CAU:   # tiếng lấp lánh lúc sao rơi
     for _ in range(26): dat(dan(hz(int(R.integers(12, 20))), .9, .9), CAU[0][0] + R.uniform(0, phach * 4), R.uniform(.03, .09), R.uniform(-.8, .8))
 for x in [float(x) for x in a.chuong.split(',') if x]: dat(chuong(), x, .3)
 for x in [float(x) for x in a.no.split(',') if x]: dat(phao(), x + .12, .4, R.uniform(-.5, .5))
+R2 = np.random.default_rng(77); so_ = lambda s: [float(x) for x in s.split(',') if x]
+def loc(x, f0, f1): X = np.fft.rfft(x); f = np.fft.rfftfreq(len(x), 1 / SR); return np.fft.irfft(X * np.exp(-((np.log(np.maximum(f, 1)) - np.log((f0 * f1) ** .5)) / np.log(f1 / f0) * 1.6) ** 2), len(x))
+for d in a.hoi.split(','):
+    if not d: continue
+    t0, t1 = map(float, d.split('-')); x = t0
+    while x < t1 - .03: k = (x - t0) / (t1 - t0); dat(trong(74 + 10 * k, .5), x, .12 + .42 * k * k, .25 * (-1) ** int((x - t0) * 40)); x += phach / 2 if k < .3 else phach / 4 if k < .7 else phach / 8
+for x in so_(a.nuoc): t = np.arange(int(SR * 1.6)) / SR; dat(loc(R2.normal(0, 1, len(t)), 700, 5000) * np.minimum(1, t / .01) * np.exp(-t * 3.6) * 1.6, x, .5)
+for x in so_(a.gio): t = np.arange(int(SR * 2.4)) / SR; e = np.sin(np.pi * np.clip(t / 2.4, 0, 1)) ** 2; n = R2.normal(0, 1, len(t)); dat((loc(n, 180, 700) * (1 - t / 2.4) + loc(n, 500, 2200) * t / 2.4) * e * 1.5, x, .34, -.3); dat((loc(n, 250, 900)) * e, x + .2, .3, .4)
+for b in range(int(a.dai / phach) + 1):
+    t0 = b * phach
+    if a.cao_trao - .01 <= t0 < a.dai - 2.2:
+        if b % 4: dat(trong(68), t0, .5 if b % 2 == 0 else .34)
+        g = CB[(b // 4) % 4]; [dat(dan(hz(g + q), 1.8, .75), t0 + i * .018, .17, (i - 1) * .35) for i, q in enumerate((5, 7, 10) if b % 2 == 0 else (7, 9, 12))]
 def vang(x, h): n = int(SR * 2.4); t = np.arange(n) / SR; ir = np.random.default_rng(h).normal(0, 1, n) * np.exp(-t * 3.1); ir = np.convolve(ir, np.ones(5) / 5, 'same'); ir /= np.sqrt((ir ** 2).sum()); m = 1 << int(np.ceil(np.log2(len(x) + n))); return x + .26 * np.fft.irfft(np.fft.rfft(x, m) * np.fft.rfft(ir, m), m)[:len(x)]
 y = np.stack([vang(L, 1), vang(Rr, 2)], 1)[:N]; t = np.arange(N) / SR; y *= (np.minimum(1, t / .3) * np.clip((a.dai - t) / 2, 0, 1))[:, None]; y = np.tanh(y / np.percentile(np.abs(y), 99.7) * .8); y *= .89 / np.abs(y).max()
 with wave.open(a.ra, 'wb') as w: w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((y * 32767).astype('<i2').tobytes())

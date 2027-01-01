@@ -16,6 +16,14 @@ Mẹo đáng tin: **lặp lại một khung hình với một thay đổi**. Kha
 
 Để lại một vật chứng nhỏ (chiếc đèn người kia bỏ lại). Một vật nói được nhiều hơn thêm mười hiệu ứng.
 
+## 1b. Cao trào
+Ý hay chưa đủ. Bản Văn Miếu đầu tiên đúng kiến trúc, đúng chữ, có chỗ rẽ rõ, nhưng kết bằng một khung hình yên tĩnh và bị chê "chưa đặc sắc". Trước khi xuất, tự hỏi: **nếu chỉ được đăng 5 giây, mình cắt 5 giây nào?** Không trả lời ngay được nghĩa là thiếu cao trào.
+
+- Lấy cảnh lớn từ chính nơi chốn hoặc bài thơ, đừng dán hiệu ứng vào. Cổng Văn Miếu có phù điêu cá chép hoá rồng, nên cá nhảy từ giếng Thiên Quang qua ô cửa tròn Khuê Văn Các rồi hoá rồng là hợp lý. Sự tích nào không tra được nguồn thì không dựng như thật.
+- Gieo trước: cho vật đó xuất hiện nhỏ ở đầu phim (phù điêu trên cổng).
+- Dồn rồi nổ: tối và im → vật chính xuất hiện → trống dồn → pháo hoa rơi đúng phách → tên phim. Pháo hoa chỉ làm nền cho vật chính, không thay được nó.
+- Vật nhảy hay bay phải đi **ngang khung hình** mới thấy rõ dáng. Bay thẳng ra xa ống kính thì chỉ thấy cái đuôi.
+
 ## 2. Chia nhịp
 - Chọn nhịp 84–108 BPM. Một ô nhịp 4/4 dài `240 / BPM` giây (96 BPM → 2,5 s).
 - Thơ 5 chữ: mỗi câu một ô nhịp. Thơ 7 chữ: một ô rưỡi tới hai ô.

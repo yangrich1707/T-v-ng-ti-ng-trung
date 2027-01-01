@@ -81,14 +81,15 @@ function oVom(net, mang, q, cx, a, y0, y1, kieu = 2) { // ô vòm sáng trên g�
   net.ve(d.map(([x, y]) => q(cx + x, y)), { cong: true, min: 36, r: .05 });
 }
 // ---------- VĂN MIẾU MÔN: cổng hai tầng, cửa vòm đi xuyên được ----------
-export function congChinh({ seed = 51 } = {}) {
+export function congChinh({ seed = 51, phuDieu = false } = {}) { // phuDieu: chừa ô tường trái mặt trước để gắn phù điêu
   const net = new Net(seed), mang = new Mang(), den = [], W = 10.4, H = 5.7, D = 4.4, a = 1.65, y1 = 3.0, c = SAC.vua;
   for (const s of [1, -1]) {
     const q = (x, y, k = 0) => V(x * s, y, s * (D / 2 + k)), n = (k) => (x, y) => q(x, y, k); matVom(mang, n(0), W, H, a, y1, c);
     net.ve(duongVom(a, 0, y1).map(([x, y]) => q(x, y, .03)), { cong: true, min: 48, r: .08 }); net.ve(duongVom(a + .32, 0, y1).map(([x, y]) => q(x, y, .03)), { cong: true, min: 48, r: .035 });
     for (const k of [-1, 1]) { net.ve([q(k * W / 2, 0, .02), q(k * W / 2, H, .02)], { r: .08 }); // câu đối hai bên và ô chữ thọ
       mang.tu(q(k * 2.3, .7, .05), q(k * 2.85, .7, .05), q(k * 2.85, 4.5, .05), q(k * 2.3, 4.5, .05), '#d8d2c8'); oCN(net, n(.08), k * 2.3, .7, k * 2.85, 4.5, { r: .035 }); for (let i = 0; i < 6; i++) { const e = i % 2 ? 1 : -1, y = 4.1 - i * .6; net.ve(cuon((x, y2) => q(k * 2.575 + x, y2, .09), e * .04, y, .15, e, 1.6), { min: 20, r: .022, cong: true, nhon: .5, mau: '#a8743c' }); net.ve([q(k * 2.575 - e * .16, y - .14, .09), q(k * 2.575, y - .27, .09), q(k * 2.575 + e * .15, y - .4, .09)], { r: .016, cong: true, mau: '#a8743c' }); }
-      const X = k * 4.0; for (const r of [.72, .5, .27]) oCN(net, n(.05), X - r, 2.6 - r * 1.15, X + r, 2.6 + r * 1.15, { r: r > .6 ? .05 : .03 }); net.ve([q(X, 1.8, .05), q(X, 3.4, .05)], { r: .026 }); net.ve([q(X - .7, 2.6, .05), q(X + .7, 2.6, .05)], { r: .026 }); oCN(net, n(.05), X - .85, 4.2, X + .85, 4.9, { r: .03 }); }
+      const X = k * 4.0; if (phuDieu && s > 0 && k < 0) { oCN(net, n(.05), X - .98, 1.45, X + .98, 3.85, { r: .055 }); for (let i = 0; i < 7; i++) { const x = X - .78 + i * .26; net.ve(cuon((a2, b2) => q(a2, b2, .07), x, 1.68 + .1 * (i % 2), .17, i % 2 ? 1 : -1, 1.5), { min: 20, r: .028, cong: true, nhon: .5 }); } continue; }
+      for (const r of [.72, .5, .27]) oCN(net, n(.05), X - r, 2.6 - r * 1.15, X + r, 2.6 + r * 1.15, { r: r > .6 ? .05 : .03 }); net.ve([q(X, 1.8, .05), q(X, 3.4, .05)], { r: .026 }); net.ve([q(X - .7, 2.6, .05), q(X + .7, 2.6, .05)], { r: .026 }); oCN(net, n(.05), X - .85, 4.2, X + .85, 4.9, { r: .03 }); }
     for (const y of [H - .25, H]) net.ve([q(-W / 2 - .1, y, .1), q(W / 2 + .1, y, .1)], { r: .07 });
     den.push(q(-3.4, 4.1, .55), q(3.4, 4.1, .55));
   }

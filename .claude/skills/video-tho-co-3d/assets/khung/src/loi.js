@@ -142,12 +142,12 @@ const mangVS = /* glsl */`attribute vec3 aMau; attribute float aK; varying vec3 
 void main(){vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; vN=normalize(mat3(modelMatrix)*normal); vM=aMau; vK=aK; vUv=uv;
  vec3 o=modelMatrix[3].xyz; vId=h31(floor(o)+.5); vec4 v=viewMatrix*w; vD=-v.z; gl_Position=projectionMatrix*v;}`;
 const mangFS = /* glsl */`uniform float uStart,uDur,uDen; varying vec3 vM,vW,vN; varying float vK,vD,vId; varying vec2 vUv;
-void main(){
+void main(){ vec3 M=clamp(vM,0.,1.); /* mảng mỏng nhìn nghiêng: MSAA ngoại suy màu vọt ra ngoài 0..1, chặn ở đây */
  float p=(uTime-uStart)/uDur; if(p<.05) discard;
  float n=fbm(vW*vec3(1.1,.8,1.1)), hat=vn(vW*14.);
  if(p<.5&&n>p*2.4) discard;                                   // loang ra như thấm màu
  vec3 N=normalize(vN); if(!gl_FrontFacing) N=-N;
- vec3 c=vM*(.72+.5*n)*(.9+.2*hat);
+ vec3 c=M*(.72+.5*n)*(.9+.2*hat);
  float sang=.62+.38*dot(N,normalize(vec3(-.3,.75,.5)));
  float sd=sangDen(vW), den=smoothstep(uDen,uDen+1.2,uTime)*sd; c=c*(mix(.5,1.,sd)+.5*dauSong(vW))+vec3(.16,.085,.02)*dauSong(vW);
  vec3 lanh=vec3(.62,.72,1.15), am=vec3(1.55,1.12,.78);
@@ -157,7 +157,8 @@ void main(){
   vec2 g=abs(fract(vUv/vec2(.34,.5))-.5); float song=smoothstep(.43,.47,max(g.x,g.y));
   vec3 giay=mix(${gl('#ff9a3c')},${gl('#ffd28a')},n)*(1.15-.35*abs(vUv.y-1.)*.6);
   c=mix(${gl('#1b1020')},mix(giay,${gl('#5a2a12')},song*.75),tat*.94+.06)*mix(.72,1.,uAm); }
- if(vK>1.5){ float tat=smoothstep(uDen,uDen+.9,uTime)*sd, r=length(vUv-.5)*2.; c=mix(${gl('#150a14')},mix(${gl('#ffe2a0')},${gl('#ff8a2e')},smoothstep(.1,1.05,r))*(1.5-.55*r)*(.94+.06*n),tat); } // kiểu 2: lòng nhà rực sáng
+ if(vK>2.5){ /* kiểu 3: vảy rồng, tự sáng; uv = (dọc thân, quanh thân) */ float m=fbm(vec3(vUv*1.6,3.)), v=pow(max(0.,1.-abs(dot(N,normalize(cameraPosition-vW)))),2.2); c=M*M*(.5+.95*sang)*(.72+.5*m)*mix(.25,1.,sd)*1.02+vec3(1.,.5,.16)*v*.42*sd; }
+ if(vK>1.5&&vK<2.5){ float tat=smoothstep(uDen,uDen+.9,uTime)*sd, r=length(vUv-.5)*2.; c=mix(${gl('#150a14')},mix(${gl('#ffe2a0')},${gl('#ff8a2e')},smoothstep(.1,1.05,r))*(1.5-.55*r)*(.94+.06*n),tat); } // kiểu 2: lòng nhà rực sáng
  float toMau=smoothstep(.5,1.,p); c=mix(${gl('#0c1238')}*(.8+.4*n),c,toMau);  // bóng chàm trước, lên màu sau
  gl_FragColor=vec4(suong(c,vD),1.); }`;
 export const meshMang = (geo, start, dur, den = start + dur) => new THREE.Mesh(geo, vatLieu(mangVS, mangFS, { uStart: { value: start }, uDur: { value: dur }, uDen: { value: den } }, { side: THREE.DoubleSide }));
@@ -191,6 +192,8 @@ export class MayChieu {
     CO.w = w; CO.h = h; this.w = w; this.h = h; this.scene = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(45, w / h, .1, 2000);
     const rt = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples: 4 });
     this.c = new EffectComposer(this.r, rt); this.c.addPass(new RenderPass(this.scene, this.cam));
+    // Lưới an toàn: một điểm ảnh NaN hay vô cực sẽ bị bloom loang thành đốm màu lạ, nên chặn trước khi vào bloom
+    this.c.addPass(new ShaderPass(new THREE.ShaderMaterial({ uniforms: { tDiffuse: { value: null } }, vertexShader: 'varying vec2 vUv; void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: 'uniform sampler2D tDiffuse; varying vec2 vUv; void main(){ vec4 c=texture2D(tDiffuse,vUv); float s=c.r+c.g+c.b; gl_FragColor=(s<3000.&&s>-3000.)?vec4(clamp(c.rgb,0.,60.),1.):vec4(0.,0.,0.,1.); }', depthTest: false, depthWrite: false })));
     // Bloom nhoè theo số điểm ảnh: vẽ 4K mà để nguyên thì quầng hẹp đi một nửa. Giữ lớp bloom ở cỡ 1080p để mọi độ phân giải giống nhau.
     const bloom = new UnrealBloomPass(new THREE.Vector2(w / 2, h / 2), .34, .55, .9), co = bloom.setSize.bind(bloom), k = Math.min(1, 1080 / Math.min(w, h)); bloom.setSize = () => co(w * k, h * k); this.c.addPass(bloom);
     this.cuoi = new ShaderPass(new THREE.ShaderMaterial({

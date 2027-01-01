@@ -1,7 +1,7 @@
 // KHÔNG KHÍ: trời, trăng, núi, mây, nước, đèn lồng, đèn trời, pháo hoa, sao rơi vẽ thành phố, cánh hoa.
 import * as THREE from 'three';
 import { Reflector } from 'three/addons/objects/Reflector.js';
-import { V, G, CO, gl, mau, vatLieu, Net, meshNet, rng, GLSL } from './loi.js';
+import { V, G, CO, gl, mau, vatLieu, Net, Mang, meshNet, meshMang, rng, GLSL } from './loi.js';
 
 const ins = (base, n, at) => { const g = new THREE.InstancedBufferGeometry(); g.index = base.index; for (const k in base.attributes) g.setAttribute(k, base.attributes[k]); g.instanceCount = n; for (const [k, [a, s]] of Object.entries(at)) g.setAttribute(k, new THREE.InstancedBufferAttribute(new Float32Array(a), s)); return g; };
 const QUAD = new THREE.PlaneGeometry(1, 1);
@@ -79,12 +79,12 @@ export function denLong(ds, { rieng = false } = {}) { // rieng: không tắt the
 }
 
 // Đèn trời (Khổng Minh): trôi lên vô tận trong hộp [x0,x1,y0,y1,z0,z1]
-export function denTroi(n, hop, seed = 4) {
+export function denTroi(n, hop, seed = 4, tu = -1e4) { // tu: giây bắt đầu hiện dần
   const r = rng(seed), a = [], b = []; for (let i = 0; i < n; i++) { a.push(hop[0] + (hop[1] - hop[0]) * r(), r() * (hop[3] - hop[2]), hop[4] + (hop[5] - hop[4]) * r()); b.push(.45 + .5 * r(), r(), .5 + r() * .9); }
   const m = khongCat(new THREE.Mesh(ins(QUAD, n, { aP: [a, 3], aX: [b, 3] }), vatLieu(/* glsl */`attribute vec3 aP,aX; uniform vec2 uY; varying vec2 vQ; varying float vH,vD; void main(){ vQ=position.xy*2.; vH=aX.y; float y=uY.x+mod(aP.y+uTime*aX.z,uY.y-uY.x); vec3 p=vec3(aP.x+sin(uTime*.3+aX.y*9.)*1.5,y,aP.z);
      vec4 v=viewMatrix*vec4(p,1.); vD=-v.z; float s=max(aX.x,uPx*vD*1.6); v.xy+=position.xy*s*7.; gl_Position=projectionMatrix*v;}`,
-    /* glsl */`varying vec2 vQ; varying float vH,vD; void main(){ vec2 q=vQ*3.5; float w=.62-.14*(q.y<0.?-q.y:0.)+.05*q.y; float than=smoothstep(.06,.0,max(abs(q.x)-w*.75,abs(q.y)-.85)); float r=length(vQ);
-     vec3 c=mix(${gl('#ffc871')},${gl('#ff7c24')},smoothstep(-.8,.9,q.y))*1.35*than*(.9+.1*sin(uTime*4.+vH*80.)); c+=${gl('#ff7418')}*.16*pow(max(0.,1.-r),2.6); gl_FragColor=vec4(c*exp(-vD*.0022)*mix(.85,1.,uAm),1.);}`, { uY: { value: new THREE.Vector2(hop[2], hop[3]) } }, CONG))); m.renderOrder = 4; return m;
+    /* glsl */`uniform float uTu; varying vec2 vQ; varying float vH,vD; void main(){ vec2 q=vQ*3.5; float w=.62-.14*(q.y<0.?-q.y:0.)+.05*q.y; float than=smoothstep(.06,.0,max(abs(q.x)-w*.75,abs(q.y)-.85)); float r=length(vQ);
+     vec3 c=mix(${gl('#ffc871')},${gl('#ff7c24')},smoothstep(-.8,.9,q.y))*1.35*than*(.9+.1*sin(uTime*4.+vH*80.)); c+=${gl('#ff7418')}*.16*pow(max(0.,1.-r),2.6); gl_FragColor=vec4(c*exp(-vD*.0022)*mix(.85,1.,uAm)*smoothstep(uTu+vH*2.5,uTu+vH*2.5+1.5,uTime),1.);}`, { uTu: { value: tu }, uY: { value: new THREE.Vector2(hop[2], hop[3]) } }, CONG))); m.renderOrder = 4; return m;
 }
 
 // Vệt sáng dùng chung: pháo hoa (kieu 0), sao rơi bay về đích để vẽ nét (kieu 1), tia phóng lên (kieu 2)
@@ -92,17 +92,25 @@ export function vetSang(ds) {
   const A = { aO: [[], 3], aV: [[], 3], aDich: [[], 3], aT: [[], 4], aMau: [[], 3] }, c = mau('#fff');
   for (const d of ds) { A.aO[0].push(...d.o.toArray()); A.aV[0].push(...d.v.toArray()); A.aDich[0].push(...(d.dich ?? V()).toArray()); A.aT[0].push(d.t, d.song, d.kieu, d.co ?? .12); c.set(d.mau ?? '#ffe3a6'); A.aMau[0].push(c.r, c.g, c.b); }
   const m = khongCat(new THREE.Mesh(ins(QUAD, ds.length, A), vatLieu(/* glsl */`attribute vec3 aO,aV,aDich,aMau; attribute vec4 aT; varying vec2 vQ; varying vec3 vM; varying float vA;
-    vec3 vt(float t){ if(aT.z>2.5){float k=clamp(t/aT.y,0.,1.),e=pow(smoothstep(.3,1.,k),1.6), g=aV.x+k*(4.+4.*aV.y); vec3 p=mix(aO+vec3(0.,(9.+8.*aV.y)*(1.-pow(1.-k,1.7)),0.),aDich,e); return p+vec3(cos(g),.25*sin(g*1.7),sin(g))*aV.z*sin(3.1416*k);} /* 3: khí sáng dâng lên trời */ if(aT.z>1.5){float k=clamp(t/aT.y,0.,1.); return mix(aO,aDich,1.-(1.-k)*(1.-k));} vec3 p=aO+aV*(1.-exp(-2.9*t)); if(aT.z<.5){p.y-=1.5*t*t; return p;} p.y-=1.2*t*t; float k=clamp(t/aT.y,0.,1.); return mix(p,aDich,k*k*k*(k*(k*6.-15.)+10.)); }
+    vec3 vt(float t){ if(aT.z>3.5){ vec3 p=aO+aV*(1.-exp(-1.75*t)); p.y-=.85*t*t; return p; } /* 4: pháo liễu rủ */ if(aT.z>2.5){float k=clamp(t/aT.y,0.,1.),e=pow(smoothstep(.3,1.,k),1.6), g=aV.x+k*(4.+4.*aV.y); vec3 p=mix(aO+vec3(0.,(9.+8.*aV.y)*(1.-pow(1.-k,1.7)),0.),aDich,e); return p+vec3(cos(g),.25*sin(g*1.7),sin(g))*aV.z*sin(3.1416*k);} /* 3: khí sáng dâng lên trời */ if(aT.z>1.5){float k=clamp(t/aT.y,0.,1.); return mix(aO,aDich,1.-(1.-k)*(1.-k));} vec3 p=aO+aV*(1.-exp(-2.9*t)); if(aT.z<.5){p.y-=1.5*t*t; return p;} p.y-=1.2*t*t; float k=clamp(t/aT.y,0.,1.); return mix(p,aDich,k*k*k*(k*(k*6.-15.)+10.)); }
     void main(){ float t=uTime-aT.x; vQ=vec2(position.y*2.,position.x+.5); if(t<0.||t>aT.y){gl_Position=vec4(2.,2.,2.,1.);return;}
-     float duoi=aT.z>2.5?.07+.1*aV.y:aT.z<.5?.16:(aT.z<1.5?.11:.22); vec4 a=projectionMatrix*viewMatrix*vec4(vt(max(t-duoi,0.)),1.), b=projectionMatrix*viewMatrix*vec4(vt(t),1.); if(a.w<.5||b.w<.5){gl_Position=vec4(2.,2.,2.,1.);return;}
+     float duoi=aT.z>3.5?.62:aT.z>2.5?.07+.1*aV.y:aT.z<.5?.16:(aT.z<1.5?.11:.22); vec4 a=projectionMatrix*viewMatrix*vec4(vt(max(t-duoi,0.)),1.), b=projectionMatrix*viewMatrix*vec4(vt(t),1.); if(a.w<.5||b.w<.5){gl_Position=vec4(2.,2.,2.,1.);return;}
      vec2 tl=vec2(projectionMatrix[1][1]/projectionMatrix[0][0],1.), d=(b.xy/b.w-a.xy/a.w)*tl; float L=length(d); d=L>1e-5?d/L:vec2(0,1); vec2 n=vec2(-d.y,d.x);
      float s=max(aT.w*projectionMatrix[1][1]/b.w,uPx*projectionMatrix[1][1]*1.3); vec4 p=mix(a,b,position.x+.5); p.xy+=(n*position.y*s*2.+d*position.x*s)/tl*p.w; gl_Position=p;
-     float k=t/aT.y; vA=aT.z>2.5?smoothstep(0.,.08,k)*smoothstep(1.,.86,k)*(.6+.4*sin(t*7.+aV.x*9.))*(1.-smoothstep(uTat-.2,uTat+1.4,uTime)*step(aT.x,uTat+1.5))*mix(smoothstep(6.,14.,b.w),1.,step(aT.w,.0301)*(1.-smoothstep(.7,1.2,t))):aT.z<.5?pow(1.-k,1.3)*(.7+.3*sin(t*40.+aO.x)):(aT.z<1.5?smoothstep(1.,.93,k):1.-k*.6); vM=aMau; }`,
-    /* glsl */`varying vec2 vQ; varying vec3 vM; varying float vA; void main(){ float ngang=max(0.,1.-abs(vQ.x)); float th=pow(vQ.y,2.2); float dau=exp(-pow((vQ.y-.88)*9.,2.))*ngang*ngang; float bo=smoothstep(1.,.9,vQ.y+.06*vQ.x*vQ.x); th*=bo; dau*=bo; gl_FragColor=vec4(vM*vA*(pow(ngang,2.)*th*.8+dau*2.2),1.);}`, {}, CONG))); m.renderOrder = 6; return m;
+     float k=t/aT.y, moi=mix(.2,1.,smoothstep(0.,.45,t)); /* lúc mới nổ các tia chồng lên nhau: hạ sáng để không cháy trắng */ vA=aT.z>3.5?moi*smoothstep(1.,.45,k)*(.62+.38*sin(t*26.+aO.x+aV.x*7.)*smoothstep(.25,.5,k)):aT.z>2.5?smoothstep(0.,.08,k)*smoothstep(1.,.86,k)*(.6+.4*sin(t*7.+aV.x*9.))*(1.-smoothstep(uTat-.2,uTat+1.4,uTime)*step(aT.x,uTat+1.5))*mix(smoothstep(6.,14.,b.w),1.,step(aT.w,.0301)*(1.-smoothstep(.7,1.2,t))):aT.z<.5?moi*pow(max(0.,1.-k),1.3)*(.7+.3*sin(t*40.+aO.x)):(aT.z<1.5?smoothstep(1.,.93,k):1.-k*.6); vM=aMau; }`,
+    /* glsl */`varying vec2 vQ; varying vec3 vM; varying float vA; void main(){ float ngang=max(0.,1.-abs(vQ.x)); float th=pow(max(0.,vQ.y),2.2), xa=(vQ.y-.88)*9.; float dau=exp(-xa*xa)*ngang*ngang; float bo=smoothstep(1.,.9,vQ.y+.06*vQ.x*vQ.x); th*=bo; dau*=bo; gl_FragColor=vec4(vM*vA*(ngang*ngang*th*.8+dau*2.2),1.);}`, {}, CONG))); m.renderOrder = 6; return m;
 }
-export function phaoHoa(o, t, { R = 16, n = 170, mau: m = ['#ffe9b8', '#c9b6ff'], song = 2.4, seed = 1, phong = true } = {}) {
-  const r = rng(seed * 13 + 5), ds = []; for (let i = 0; i < n; i++) { const u = r() * 2 - 1, a = r() * Math.PI * 2, s = Math.sqrt(1 - u * u), k = R * (.55 + .45 * Math.sqrt(r())); ds.push({ o, v: V(Math.cos(a) * s * k, u * k, Math.sin(a) * s * k), t, song: song * (.7 + .5 * r()), kieu: 0, co: .16, mau: m[(r() * m.length) | 0] }); }
+export function phaoHoa(o, t, { R = 16, n = 170, mau: m = ['#ffe9b8', '#c9b6ff'], song = 2.4, seed = 1, phong = true, lieu = false, co = .16 } = {}) { // lieu: tia vàng rủ dài như cành liễu
+  const r = rng(seed * 13 + 5), ds = []; for (let i = 0; i < n; i++) { const u = r() * 2 - 1, a = r() * Math.PI * 2, s = Math.sqrt(1 - u * u), k = R * (.55 + .45 * Math.sqrt(r())); ds.push({ o, v: V(Math.cos(a) * s * k, u * k, Math.sin(a) * s * k), t, song: song * (.7 + .5 * r()), kieu: lieu ? 4 : 0, co, mau: m[(r() * m.length) | 0] }); }
   if (phong) ds.push({ o: V(o.x + 2, 1, o.z), v: V(), dich: o, t: t - 1.1, song: 1.1, kieu: 2, co: .22 }); return ds;
+}
+// Pháo hoa nở thành đoá sen, quay mặt về phía +z/−z
+export function phaoSen(o, t, { R = 15, song = 3, seed = 3, co = .2, n = 26 } = {}) {
+  const r = rng(seed), ds = [], them = (x, y, m, k = 1) => ds.push({ o, v: V(x * R, y * R, (r() - .5) * R * .12), t: t + .02 * r(), song: song * k * (.92 + .12 * r()), kieu: 0, co: co * (.8 + .5 * r()), mau: m });
+  const canh = (goc, dai, rong, m1, m2, dy) => { for (let i = 0; i < n; i++) for (const s of [-1, 1]) { const u = i / (n - 1), w = Math.sin(Math.PI * Math.pow(u, .8)) * rong * s, x = Math.sin(goc) * dai * u + Math.cos(goc) * w, y = Math.cos(goc) * dai * u - Math.sin(goc) * w; them(x, y + dy, u > .72 ? m1 : m2); if (i % 3 === 0) them(x * .97 - Math.cos(goc) * w * .5, y + dy + Math.sin(goc) * w * .5, m2, .8); } };
+  for (const g of [-1.32, 1.32]) canh(g, .98, .13, '#ff6fa6', '#ffb3cf', -.3); for (const g of [-.86, .86]) canh(g, 1.0, .17, '#ff7fb0', '#ffc4da', -.32); for (const g of [-.42, .42]) canh(g, 1.06, .19, '#ff8fba', '#ffd6e4', -.34); canh(0, 1.12, .21, '#ffa6c8', '#ffe9f0', -.36);
+  for (let i = 0; i < 46; i++) { const a = (i / 45 - .5) * 2.5; them(Math.sin(a) * .36, -.36 + .1 * Math.cos(a) + .05 * r(), '#ffdf80', 1.1); } for (let i = 0; i < 70; i++) { const u = i / 69 * 2 - 1; them(u * 1.05, -.5 - .1 * Math.cos(u * 1.5) + .05 * Math.sin(u * 14), '#7fe8b0', .9); }
+  ds.push({ o: V(o.x + 1, 4, o.z), v: V(), dich: o, t: t - 1.1, song: 1.1, kieu: 2, co: .3 }); return ds;
 }
 // Lấy điểm đầu nét của mô-đun đã đặt để sao rơi đáp đúng chỗ, đúng lúc nét bắt đầu vẽ
 export function saoVe(mesh, start, dur, n, nguon, seed = 3) {
@@ -129,6 +137,24 @@ export function ngonDen(p, san, tu, R = 3.4) {
 // Đom đóm lập loè trong hộp [x0,x1,y0,y1,z0,z1], hiện từ giây tu tới den
 export function domDom(n, hop, tu, den, seed = 6) {
   const r = rng(seed), a = [], b = []; for (let i = 0; i < n; i++) { a.push(hop[0] + (hop[1] - hop[0]) * r(), hop[2] + (hop[3] - hop[2]) * r(), hop[4] + (hop[5] - hop[4]) * r()); b.push(r(), r(), r()); }
-  const m = khongCat(new THREE.Mesh(ins(QUAD, n, { aP: [a, 3], aX: [b, 3] }), vatLieu(/* glsl */`attribute vec3 aP,aX; uniform vec2 uK; varying vec2 vQ; varying float vA; void main(){ vQ=position.xy*2.; float t=uTime*(.35+.3*aX.z); vec3 p=aP+vec3(sin(t+aX.x*40.)*.9+sin(t*2.3+aX.y*9.)*.3,sin(t*1.4+aX.y*30.)*.5,cos(t*.9+aX.z*20.)*.9); vA=smoothstep(uK.x+aX.x*1.2,uK.x+aX.x*1.2+.8,uTime)*(1.-smoothstep(uK.y-.8,uK.y,uTime))*pow(.5+.5*sin(uTime*(1.6+aX.y)+aX.z*30.),2.);
+  const m = khongCat(new THREE.Mesh(ins(QUAD, n, { aP: [a, 3], aX: [b, 3] }), vatLieu(/* glsl */`attribute vec3 aP,aX; uniform vec2 uK; varying vec2 vQ; varying float vA; void main(){ vQ=position.xy*2.; float t=uTime*(.35+.3*aX.z); vec3 p=aP+vec3(sin(t+aX.x*40.)*.9+sin(t*2.3+aX.y*9.)*.3,sin(t*1.4+aX.y*30.)*.5,cos(t*.9+aX.z*20.)*.9); vA=smoothstep(uK.x+aX.x*1.2,uK.x+aX.x*1.2+.8,uTime)*(1.-smoothstep(uK.y-.8,uK.y,uTime))*pow(max(0.,.5+.5*sin(uTime*(1.6+aX.y)+aX.z*30.)),2.);
      vec4 v=viewMatrix*vec4(p,1.); vA*=smoothstep(2.5,5.,-v.z); float s=max(.13,uPx*-v.z*5.); v.xy+=vQ*s; gl_Position=projectionMatrix*v; }`, `varying vec2 vQ; varying float vA; void main(){ float r=length(vQ); if(r>1.) discard; gl_FragColor=vec4((${gl('#f2ffb0')}*smoothstep(.3,.1,r)*1.3+${gl('#b6e04a')}*.35*pow(1.-r,2.))*vA,1.); }`, { uK: { value: new THREE.Vector2(tu, den) } }, CONG))); m.renderOrder = 7; return m;
+}
+
+// Quầng sáng tròn đặt ở đâu cũng được: m.dat(điểm, độ sáng) mỗi khung
+export function hao(R, mauH = '#ffc46a', loi = .12) {
+  const u = { uP: { value: V() }, uR: { value: R }, uS: { value: 0 }, uM: { value: mau(mauH) } }, m = khongCat(new THREE.Mesh(QUAD, vatLieu('uniform vec3 uP; uniform float uR; varying vec2 vQ; void main(){ vQ=position.xy*2.; vec4 v=viewMatrix*vec4(uP,1.); v.xy+=vQ*uR; gl_Position=projectionMatrix*v; }', `uniform float uS; uniform vec3 uM; varying vec2 vQ; void main(){ float r=length(vQ); if(r>1.) discard; gl_FragColor=vec4((uM*(.55*pow(1.-r,2.6)+.25*pow(1.-r,8.))${loi ? `+vec3(1.,.95,.8)*smoothstep(${loi.toFixed(3)},${(loi * .5).toFixed(3)},r)*1.4` : ''})*uS,1.); }`, u, { ...CONG, depthTest: true }))); m.renderOrder = 7; m.visible = false;
+  m.dat = (p, s) => { m.visible = s > .002; u.uP.value.copy(p); u.uS.value = s; }; return m;
+}
+// Vòng sóng loang trên mặt nước từ điểm p, bắt đầu ở giây t
+export function vongNuoc(p, t, R = 9, song = 2.6) {
+  const m = khongCat(new THREE.Mesh(new THREE.PlaneGeometry(2 * R, 2 * R).rotateX(-Math.PI / 2), vatLieu('varying vec2 vQ; varying vec3 vW; void main(){ vQ=uv*2.-1.; vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }', `uniform float uT,uD; varying vec2 vQ; varying vec3 vW; void main(){ float k=(uTime-uT)/uD; if(k<0.||k>1.) discard; float r=length(vQ)+.02*vn(vW*2.), a=0.; for(int i=0;i<4;i++){ float q=k*1.25-float(i)*.13; if(q>0.){ float x=(r-q)*34.; a+=exp(-x*x)*(1.-.2*float(i)); } } gl_FragColor=vec4(${gl('#ffe0a0')}*a*(1.-k)*(1.-k)*smoothstep(1.,.8,r),1.); }`, { uT: { value: t }, uD: { value: song } }, { ...CONG, side: THREE.DoubleSide }))); m.position.set(p.x, .07, p.z); m.renderOrder = 3; return m;
+}
+// Hoa đăng: sen giấy thắp nến trôi trên nước. ds: [{x, z, co}]
+export function hoaDang(ds, tu, seed = 17) {
+  const r = rng(seed), g = new THREE.Group(), a = [], b = [], M = [], MAU = [['#ff7aa8', '#ffc0d4'], ['#ffd0dc', '#fff0e4'], ['#ffb25a', '#ffe2a0']];
+  for (const [c1, c2] of MAU) { const net = new Net(seed++), mang = new Mang(); for (const [n, rr, h, c] of [[9, .62, .2, c1], [8, .48, .36, c2], [6, .3, .46, c2]]) for (let i = 0; i < n; i++) { const t = i / n * 6.283 + h, w = 2.1 / n, p = (q, k, y) => V(Math.cos(t + q) * rr * k, y, Math.sin(t + q) * rr * k), A = p(0, .2, .05), B = p(-w * .5, .72, h * .5), C = p(0, 1, h), D = p(w * .5, .72, h * .5); mang.tam(A, B, C, [c2, c, c1], 3, [[0, 0], [1, 0], [1, 1]]); mang.tam(A, C, D, [c2, c1, c], 3, [[0, 0], [1, 1], [0, 1]]); net.ve([A, B, C, D, A], { r: .012 }); } M.push([net.hinh(), mang.hinh()]); }
+  const nhom = ds.map(({ x, z, co = 1 }, i) => { const o = new THREE.Group(), [gn, gm] = M[i % 3]; o.add(meshMang(gm, tu, 1, tu), meshNet(gn, tu, 1)); o.scale.setScalar(co); o.rotation.y = r() * 6; o.position.set(x, .03, z); g.add(o); a.push(x, .03, z); b.push(co, r(), r()); return o; });
+  const q = khongCat(new THREE.Mesh(ins(QUAD, ds.length, { aP: [a, 3], aX: [b, 3] }), vatLieu('attribute vec3 aP,aX; varying vec2 vQ; varying float vS,vH; void main(){ vQ=position.xy*2.; vH=aX.y; vec3 p=aP+vec3(.25*sin(uTime*.5+aX.y*6.283),.42*aX.x+.03*sin(uTime*1.4+aX.z*6.283),.25*cos(uTime*.42+aX.y*6.283)); vS=sangDen(aP); vec4 v=viewMatrix*vec4(p,1.); v.xy+=vQ*1.9*aX.x; v.z+=.35; gl_Position=projectionMatrix*v; }', `uniform float uTu; varying vec2 vQ; varying float vS,vH; void main(){ float r=length(vQ); if(r>1.) discard; gl_FragColor=vec4((${gl('#ffb060')}*.5*pow(1.-r,3.)+${gl('#fff0c0')}*smoothstep(.07,.03,r)*1.3)*vS*(.9+.1*sin(uTime*8.+vH*50.))*smoothstep(uTu,uTu+1.,uTime),1.); }`, { uTu: { value: tu } }, CONG))); q.renderOrder = 6; g.add(q);
+  g.ve = (t) => nhom.forEach((o, i) => { const h = b[i * 3 + 1], k = b[i * 3 + 2]; o.position.set(a[i * 3] + .25 * Math.sin(t * .5 + h * 6.283), .03 + .03 * Math.sin(t * 1.4 + k * 6.283), a[i * 3 + 2] + .25 * Math.cos(t * .42 + h * 6.283)); }); return g;
 }

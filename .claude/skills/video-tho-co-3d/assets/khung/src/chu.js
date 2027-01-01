@@ -15,10 +15,10 @@ export class LopChu {
     this.kho.set(k, c); return c;
   }
   ve(t) {
-    const { c, w, h } = this, S = Math.min(h / 1080, w / 900), khoa = JSON.stringify([this.cau.map((d) => [kep((t - d.t) / (d.chu.length * this.moiChu + .3)), kep((d.het ?? 1e9) - t)].map((v) => v.toFixed(3))), this.dau.map((d) => kep((t - d.t) / .6).toFixed(2))]);
+    const { c, w, h } = this, S = Math.min(h / 1080, w / 900), khoa = JSON.stringify([this.cau.map((d) => [kep((t - d.t) / (d.chu.length * this.moiChu + .6)), kep((d.het ?? 1e9) - t)].map((v) => v.toFixed(3))), this.dau.map((d) => kep((t - d.t) / .6).toFixed(2))]);
     if (khoa === this.khoa) return; this.khoa = khoa; c.clearRect(0, 0, w, h);
     // dải tối mềm sau chữ: chữ vàng trên mái vàng sẽ chìm nếu thiếu lớp này
-    let dam = 0, cot = 0; for (const d of this.cau) { const k = muot(0, 1, t - d.t) * kep(((d.het ?? 1e9) - t) / .7); if (k > 0) { dam = Math.max(dam, k); cot = Math.max(cot, (d.cot ?? 0) + k); } }
+    let dam = 0, cot = 0; for (const d of this.cau) { if (!d.chu) continue; const k = muot(0, 1, t - d.t) * kep(((d.het ?? 1e9) - t) / .7); if (k > 0) { dam = Math.max(dam, k); cot = Math.max(cot, (d.cot ?? 0) + k); } }
     if (dam > 0) { const x1 = w - (150 + cot * 104 + 190) * S, g = c.createLinearGradient(x1, 0, x1 + 330 * S, 0); g.addColorStop(0, 'rgba(6,9,34,0)'); g.addColorStop(1, `rgba(6,9,34,${.62 * dam})`); c.fillStyle = g; c.fillRect(x1, 0, w - x1, h); }
     for (const d of this.cau) {
       if (t < d.t || t > (d.het ?? 1e9)) continue; const mo = kep(((d.het ?? 1e9) - t) / .7), s = (d.co ?? 80) * S, x = w - (150 + (d.cot ?? 0) * 104) * S, y0 = (d.y ?? 130 + (d.cot ?? 0) * 62) * S;

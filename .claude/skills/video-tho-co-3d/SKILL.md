@@ -15,12 +15,13 @@ Thứ làm video hay là **một ý đạo diễn**, không phải số lượng
 |---|---|
 | `src/loi.js` | bút nét vàng `Net`, mảng màu `Mang`, máy quay `duongMay`, hậu kỳ `MayChieu` |
 | `src/mo-dun.js` | `lau`, `cong`, `cau`, `lieu`, `thuyen`, `nhaNen`, `mai`, `lanCan` |
-| `src/khong-khi.js` | trời, trăng, núi, mây, nước, đèn lồng, đèn trời, pháo hoa, sao rơi vẽ nhà, cánh hoa |
+| `src/khong-khi.js` | trời, trăng, núi, mây, nước, đèn lồng, đèn trời, hoa đăng, pháo hoa (tròn, liễu rủ, hình sen), sao rơi vẽ nhà, cánh hoa |
+| `src/rong.js` | `rong`, `caChep` uốn theo đường bay bất kỳ, `hinhCa` làm phù điêu, `buiVang` bụi vàng theo sau |
 | `src/van-mieu.js` | kiến trúc Việt: `khueVan`, `congChinh`, `nhaGian`, `nhaBia`, `biaRua`, `tuong`, `lanCanDa`, `cayCo`, `coHoi`, `bien`, `chomKhue` |
 | `src/nguoi.js`, `src/chu.js` | người phẳng viền vàng, chữ thư pháp và phụ đề |
 | `kich-ban/toi-gian.js` | khung ~35 dòng để bắt đầu bài mới (静夜思) |
 | `kich-ban/mau.js` | ví dụ đầy đủ (生查子·元夕, 27,5 giây, 8 câu) |
-| `kich-ban/van-mieu.js` | ví dụ di tích Việt Nam (Văn Miếu, 35 giây, lời văn bia 1442, đèn tắt rồi sáng lại) |
+| `kich-ban/van-mieu.js` | ví dụ di tích Việt Nam (Văn Miếu, 45 giây, lời văn bia 1442, đèn tắt rồi sáng lại, cá chép hoá rồng, pháo hoa) |
 | `xuat.mjs`, `nhac.py`, `kiem-tra.sh` | xuất video, tạo nhạc, kiểm tra lỗi |
 
 Cần Node, ffmpeg, Python có numpy, Playwright kèm Chromium. Không cần GPU để xuất; có GPU thì xem trước mượt hơn.
@@ -54,7 +55,7 @@ Hàm, tham số và các lỗi hay gặp: `references/ky-thuat.md`. Đọc trư�
 ```bash
 python3 nhac.py --dai 27.5 --bpm 96 --cau 2.5,5,7.5,10 --vang-tu 12.5 --no 1.55 --ra nhac.wav
 ```
-Tùy chọn: câu dài ngắn khác nhau thì ghi `giây:số-chữ` (`--cau 15:7,18.125:9`); đoạn chưa có chữ cũng cần câu đàn, nếu không chỉ nghe thấy trống; `--chuong 1.25` tiếng chuông, `--im 25-28.7` khoảng lặng, `--sang-lai 28.75` đầy trở lại, `--thang 0,2,5,7,9` màu Bắc Việt Nam.
+Tùy chọn: câu dài ngắn khác nhau thì ghi `giây:số-chữ` (`--cau 15:7,18.125:9`); đoạn chưa có chữ cũng cần câu đàn, nếu không chỉ nghe thấy trống; `--chuong 1.25` tiếng chuông, `--im 25-28.7` khoảng lặng, `--sang-lai 28.75` đầy trở lại, `--thang 0,2,5,7,9` màu Bắc Việt Nam. Cho cao trào: `--hoi 35-37.5` trống hội dồn dần, `--cao-trao 37.5` từ đó trống và đàn dày nhất, `--nuoc`, `--gio` tiếng nước vỡ và gió lướt.
 
 ### 5. Kiểm tra chuyển động bằng bản nhỏ
 Ảnh tĩnh không lộ lỗi chuyển động (máy quay xuyên đèn, vật bật tắt đột ngột). Xuất bản nhỏ rồi quét:
@@ -76,6 +77,7 @@ Gửi MP4. Nói rõ: thời lượng, độ phân giải, nhạc tự tổng h�
 ## Danh sách kiểm trước khi giao
 - Chữ Hán đúng từng chữ, đúng thứ tự cột (phải sang trái), đọc được khi đè lên mái nhà.
 - Khoảnh khắc đạo diễn nhìn là hiểu, không cần giải thích.
+- Có ít nhất một cảnh khiến người xem muốn tua lại. Phim đúng và đẹp nhưng đều đều thì vẫn bị chê nhạt (xem "Cao trào" trong `references/dao-dien.md`).
 - Không khung nào cháy trắng; viền vàng trên áo sáng màu còn thấy.
 - Máy quay không xuyên vật; không chỗ nào lộ mép nền.
 - Chữ và chuyển cảnh rơi đúng phách.
