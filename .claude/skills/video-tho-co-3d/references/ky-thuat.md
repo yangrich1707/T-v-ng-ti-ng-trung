@@ -91,6 +91,7 @@ b.tieng(dan_bau([(0, 74, 1), (.3, 69, .6)]), 25.6, .2); b.tong = [(0, 0), (8, 4)
 - In `--rieng` để xem dB từng bè theo ô. Lỗi đã gặp: đàn bầu ở đoạn lắng lại to nhất phim, vì tiếng tự tổng hợp không cùng thang âm lượng với tiếng mẫu. Kiểm lại dB từng ô của bản cuối: đoạn lắng phải thấp hơn cao trào ít nhất 6 dB.
 - Tiếng động có sẵn trong `dan.py`: `vun` (kính hoặc đá vỡ, chỉnh bằng dải tần), `dai_bac`, `nut_da`, `phao`, `nuoc`, `gio`, `am_tram`, `hut`. Giữ chúng nhỏ hơn nhạc; đại bác để 0,6 đã át cả dàn, 0,45 là vừa.
 - Trước cú đánh lớn chừa 0,15–0,3 s lặng, cú đánh sẽ mạnh hơn hẳn.
+- Nén AAC làm đỉnh âm vọt thêm khoảng 1 dB (đo được −0,1 dBFS từ bản −1,2), lên mạng bị nén lần nữa là rè. `xuat.mjs` đã chặn đỉnh trước khi nén; đo lại file MP4 cuối, đỉnh nên dưới −1 dBFS.
 - Nhớ trả `to()` (expression) về mức cũ sau khi cho nhỏ dần, nếu không bè đó im tới hết bài.
 
 ## Viết mô-đun mới
