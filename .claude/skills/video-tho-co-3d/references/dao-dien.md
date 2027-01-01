@@ -39,6 +39,14 @@ Người lướt mạng quyết định ở lại trong khoảng hai giây. Mở
 - Khớp cắt ăn ở chỗ cùng vị trí, cùng cỡ. Tính bằng góc nhìn: bán kính vật chia khoảng cách tới máy phải bằng nhau ở hai bên chỗ cắt.
 - Cho khung đầu làm ảnh bìa được: có vật chính, có chữ, không đen.
 
+## 1d. Di tích có lịch sử dài
+Đừng đi lần lượt từng công trình như tờ gấp du lịch. Tìm **một vật xuyên suốt** rồi để nó đi qua các năm. Phim Hoàng thành: con rồng vàng năm 1010 (tên Thăng Long) → đôi rồng đá 1467 → mọi thứ bị phá, chỉ rồng đá còn lại → rồng đá tỉnh giấc. Mỗi cảnh trả lời "con rồng đang ở đâu".
+
+- Nối hai thời đại bằng một **động tác vật lý**, không bằng mờ chồng: rơi xuyên kính xuống các tầng đất, đáy hố chính là nòng pháo, pháo nổ bắn ra năm 1882.
+- Cao trào mạnh vì trước đó có mất mát. Giữ 5 giây gần như im lặng trước cú nổ lớn nhất.
+- Mỗi con số trên màn hình phải có nguồn. Nguồn lệch nhau thì bỏ con số đó khỏi phim. Công trình không còn hình dáng chắc chắn thì ghi "hình phỏng dựng" ngay trên khung hình.
+- Mốc chiến tranh: nêu ngày tháng và dấu tích, không bình luận.
+
 ## 2. Chia nhịp
 - Chọn nhịp 84–108 BPM. Một ô nhịp 4/4 dài `240 / BPM` giây (96 BPM → 2,5 s).
 - Thơ 5 chữ: mỗi câu một ô nhịp. Thơ 7 chữ: một ô rưỡi tới hai ô.

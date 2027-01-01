@@ -1,6 +1,6 @@
 # Kỹ thuật: bộ khung và các bẫy
 
-Mục lục: [Nguyên tắc](#nguyên-tắc) · [Hàm chính](#hàm-chính) · [Rồng, cá, pháo hoa](#rồng-cá-pháo-hoa) · [Cột cờ và quốc kỳ](#cột-cờ-và-quốc-kỳ-srccot-cojs) · [Nhạc](#nhạc) · [Viết mô-đun mới](#viết-mô-đun-mới) · [Hiệu ứng lấy làm gốc](#hiệu-ứng-lấy-làm-gốc) · [Bẫy đã gặp](#bẫy-đã-gặp) · [Tốc độ](#tốc-độ)
+Mục lục: [Nguyên tắc](#nguyên-tắc) · [Hàm chính](#hàm-chính) · [Rồng, cá, pháo hoa](#rồng-cá-pháo-hoa) · [Cột cờ và quốc kỳ](#cột-cờ-và-quốc-kỳ-srccot-cojs) · [Hoàng thành và kỹ xảo](#hoàng-thành-và-kỹ-xảo) · [Nhạc](#nhạc) · [Viết mô-đun mới](#viết-mô-đun-mới) · [Hiệu ứng lấy làm gốc](#hiệu-ứng-lấy-làm-gốc) · [Bẫy đã gặp](#bẫy-đã-gặp) · [Tốc độ](#tốc-độ)
 
 ## Nguyên tắc
 **Mọi thứ là hàm của `t`.** Không `x += v`, không `Math.random()` (dùng `rng(hạt)`), không đọc đồng hồ. Nhờ vậy tua tới đâu cũng đúng hình, nhiều tiến trình vẽ song song được, và chạy lại chỉ vẽ phần thiếu. Hạt, cánh hoa, đèn trời, pháo hoa đều tính vị trí trực tiếp trong vertex shader từ `uTime`.
@@ -60,6 +60,23 @@ hao(R, màu, lõi).dat(điểm, sáng) · vongNuoc(điểm, t, R) · hoaDang([{x
 ## Cột cờ và quốc kỳ (`src/cot-co.js`)
 `cotCo()` trả `{net, mang, den, co}`; `co` là điểm buộc mép trên lá cờ. `coToQuoc({ dai, tu, gio })` bay về `+x`. Cờ theo bản vẽ chuẩn: rộng bằng 2/3 dài, nền `#da251d`, đầu cánh sao cách tâm 1/5 chiều dài. `SAO5` là hàm GLSL ngôi sao năm cánh dùng lại được. Giữ cờ nguyên màu và không để pháo hoa, rồng hay chữ che lên. Cột cờ xây 1805–1812, còn văn bia khắc năm 1484: đặt chung khung là lựa chọn nghệ thuật, hãy nói ra khi bàn giao.
 
+## Hoàng thành và kỹ xảo
+Cách ghép trọn vẹn nằm trong `kich-ban/hoang-thanh.js`. Mọi hàm đều là hàm của `t`; mô-đun trả `.ve(t)` hoặc uniform `.u` để kịch bản điều khiển.
+```js
+tuongVom(mang, q, x0, x1, H, [{x, a, y1}], màu, GACH)       // tường khoét nhiều cửa vòm; q(x,y) → điểm 3D
+const T = meshTuong(hình, { lan, tam }); T.u.uDen.value = 12.5      // đèn hắt bật lan từ uTam
+T.u.uChieu.value = 1; T.u.uKieu.value = 1.5; T.u.uLo.value[0].set(x, y, R, giâyTrúng)   // trình chiếu, đổi hoa văn, vết đạn
+sanUot(w, d, x, y, z).u.uLang · bongNguoi([{p, k, cao}], { tu, den }) · tiaDen(ds).u.uS · khoi(ds) · manhVo(ds, { roi, song, kinh, san })
+meshAnhSang(hình, từ, dài, cao)        // dựng công trình bằng ánh sáng từ dưới lên; muốn tan đi thì kéo uTu cho (t − uTu) nhỏ dần; uLanh = 1 màu ma mị
+hoaDa(rồng, tâm).u.uNut (0..1 vết nứt vàng lan) , .u.uRuc · hoKhaoCo({ tang:[{y, ten, the, mau, vat}], day }).ve(t, yMáy)
+thanhPho({ lo, xa, tranh }).u.uLon     // bán kính thành phố đã mọc · minhChau(R).dat(p, s)
+```
+- **Rơi thẳng xuống:** `camera.lookAt` suy biến khi nhìn đúng trục y. Đặt `camera.rotation.set(...)` cho đoạn rơi, và cho máy xoay nhẹ để thấy tốc độ.
+- **Đoạn rơi/lao nhanh cần `mo(t)` 8**, máy lướt vừa cần 4–5. Dưới mức đó chữ và hiện vật hiện thành nhiều bóng.
+- **Vết lõm trên tường** chỉ tô tối thì giống vết bẩn. Cần mép trên che bóng, mép dưới hứng sáng, và bỏ các nét vàng chạy qua lỗ.
+- **Đám đông bóng đen** phải tách hai ống quần hoặc tà áo; vẽ thân liền một khối thì giống bia tập bắn.
+- **Đầu rồng quay cận:** `rong(d, { can: true, mat: true })` có mắt thật. Để máy thấy **nghiêng một bên mặt**; quay từ dưới cằm thì chỉ thấy một mảng cam.
+
 ## Nhạc
 `dan.py` viết nốt bằng Python, chơi bằng fluidsynth với bộ tiếng MuseScore General hoặc FluidR3 (giấy phép MIT/CC0), rồi trộn, làm vang và đưa về −14 LUFS, đỉnh −1,2 dB.
 ```python
@@ -72,6 +89,7 @@ b.tieng(dan_bau([(0, 74, 1), (.3, 69, .6)]), 25.6, .2); b.tong = [(0, 0), (8, 4)
 - Bộ tiếng không có nhạc cụ Việt: đàn tranh lấy koto, tam thập lục lấy dulcimer, sáo lấy flute, nhị lấy violin; đàn bầu tự tổng hợp có luyến. Nói đúng như vậy khi bàn giao, đừng ghi là thu đàn thật.
 - Dây, kèn và hợp xướng nhả tiếng chậm 20–80 ms. Không cho vào sớm (`som`) thì giai điệu lệch sau trống.
 - In `--rieng` để xem dB từng bè theo ô. Lỗi đã gặp: đàn bầu ở đoạn lắng lại to nhất phim, vì tiếng tự tổng hợp không cùng thang âm lượng với tiếng mẫu. Kiểm lại dB từng ô của bản cuối: đoạn lắng phải thấp hơn cao trào ít nhất 6 dB.
+- Tiếng động có sẵn trong `dan.py`: `vun` (kính hoặc đá vỡ, chỉnh bằng dải tần), `dai_bac`, `nut_da`, `phao`, `nuoc`, `gio`, `am_tram`, `hut`. Giữ chúng nhỏ hơn nhạc; đại bác để 0,6 đã át cả dàn, 0,45 là vừa.
 - Trước cú đánh lớn chừa 0,15–0,3 s lặng, cú đánh sẽ mạnh hơn hẳn.
 - Nhớ trả `to()` (expression) về mức cũ sau khi cho nhỏ dần, nếu không bè đó im tới hết bài.
 

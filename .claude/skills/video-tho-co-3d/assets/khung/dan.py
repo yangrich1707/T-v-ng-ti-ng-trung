@@ -89,3 +89,15 @@ def gio(d=2.4, f0=180, f1=2200, dinh=.5): t = np.linspace(0, 1, int(SR * d)); e 
 def nuoc(d=1.8): t = np.arange(int(SR * d)) / SR; n = _R.normal(0, 1, len(t)); return (loc(n, 600, 5200) * np.minimum(1, t / .012) * np.exp(-t * 3.4) + loc(n, 90, 400) * np.minimum(1, t / .01) * np.exp(-t * 7) * 1.4) * 1.5
 def am_tram(d=2.2, f=46): t = np.arange(int(SR * d)) / SR; return np.sin(2 * np.pi * (f * t + 1.5 * (1 - np.exp(-t * 20)))) * np.minimum(1, t / .003) * np.exp(-t * 2.1)
 def hut(d=1.2): t = np.linspace(0, 1, int(SR * d)); return loc(_R.normal(0, 1, len(t)), 900, 9000) * t ** 3.2 * np.minimum(1, (1 - t) / .01) * 1.4   # tiếng hút ngược trước cú đánh
+def vun(n=70, d=1.6, f0=2200, f1=9000, tat=.09, dau=.35):  # mảnh vỡ: n tiếng "keng" ngắn rơi thưa dần. Kính: 2200–9000 Hz; đá: 180–1400 Hz
+    y = np.zeros(int(SR * (d + 1)))
+    for _ in range(n):
+        i = int(SR * d * _R.random() ** (1 / dau if dau < 1 else dau)); T = tat * (.4 + 1.6 * _R.random()); t = np.arange(int(SR * T * 5)) / SR; f = f0 * (f1 / f0) ** _R.random(); k = np.sin(2 * np.pi * f * t + _R.random() * 6) * np.exp(-t / T) * (.3 + _R.random()); m = min(len(k), len(y) - i); y[i:i + m] += k[:m]
+    t = np.arange(len(y)) / SR; return y * .12 + loc(_R.normal(0, 1, len(t)), f0, f1) * np.exp(-t * 22) * .9
+def dai_bac(d=3.2):  # đại bác: nổ gần, đuôi vang xa
+    t = np.arange(int(SR * d)) / SR; n = _R.normal(0, 1, len(t)); return np.tanh((np.sin(2 * np.pi * (38 * t + 3.2 * (1 - np.exp(-t * 14)))) * np.exp(-t * 2.4) * 1.5 + loc(n, 60, 500) * np.exp(-t * 4.5) * 5 + loc(n, 500, 5000) * np.exp(-t * 26) * 2.2) * np.minimum(1, t / .002))
+def nut_da(d=2.3, n=46):  # đá nứt: tiếng "tách" dày dần lên
+    y = np.zeros(int(SR * (d + .3)))
+    for j in range(n):
+        i = int(SR * d * (j / n) ** .55); t = np.arange(int(SR * .05)) / SR; k = loc(_R.normal(0, 1, len(t)), 500 + 900 * _R.random(), 6000) * np.exp(-t * (90 + 160 * _R.random())) * (.25 + .75 * j / n); m = min(len(k), len(y) - i); y[i:i + m] += k[:m]
+    return y * 2.2

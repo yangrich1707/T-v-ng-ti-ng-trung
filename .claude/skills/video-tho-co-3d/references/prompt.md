@@ -19,6 +19,13 @@ Dùng skill video-tho-co-3d. Xem video đính kèm, học nhịp cắt, bố c�
 rồi làm một video MỚI cho bài [tên bài]. Không chép lại cảnh và không dùng nhạc của video mẫu.
 ```
 
+**Di tích Việt Nam, kèm ảnh**
+```
+Dùng skill video-tho-co-3d. Ảnh trong file zip là [tên di tích]. Dựng lại bằng 3D theo ảnh, không dán ảnh vào phim.
+Mở đầu bằng một câu hỏi gây tò mò và một cảnh mạnh ngay giây đầu. Nhạc soạn riêng, hợp [trang nhã / hùng tráng].
+Mỗi năm tháng, sự kiện trên màn hình phải có nguồn; chỗ nào phỏng dựng thì ghi rõ. Xuất 4K.
+```
+
 **Không có thơ, chỉ có ý**
 ```
 Dùng skill video-tho-co-3d. Tôi muốn video về [chủ đề, ví dụ: người đi xa nhớ nhà đêm Trung thu].

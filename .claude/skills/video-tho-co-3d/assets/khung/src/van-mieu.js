@@ -5,12 +5,12 @@ import { V, CO, gl, mau, Net, Mang, meshNet, rng, tron, vatLieu } from './loi.js
 import { mai } from './mo-dun.js';
 export const SAC = { ngoi: '#b9552f', ngoiToi: '#5a2119', son: '#98251b', sonToi: '#4b1017', gach: '#74382c', da: '#8089ab', vua: '#b7b6c4', reu: '#1f6a4c', co: '#123f38', toi: '#1a0d1c' };
 const NGOI = { c1: SAC.ngoi, c2: SAC.ngoiToi, cong: 1.3 };
-const o4 = (net, a, b, y, o) => net.ve([V(-a, y, b), V(a, y, b), V(a, y, -b), V(-a, y, -b), V(-a, y, b)], o);
-const oCN = (net, q, x0, y0, x1, y1, o) => net.ve([q(x0, y0), q(x1, y0), q(x1, y1), q(x0, y1), q(x0, y0)], o);
-const cuon = (q, x, y, r, chieu = 1, vong = 1.5) => Array.from({ length: 12 }, (_, i) => { const a = i / 11 * Math.PI * vong, k = r * (1 - i / 11 * .68); return q(x + Math.cos(a) * k * chieu, y + Math.sin(a) * k); });
+export const o4 = (net, a, b, y, o) => net.ve([V(-a, y, b), V(a, y, b), V(a, y, -b), V(-a, y, -b), V(-a, y, b)], o);
+export const oCN = (net, q, x0, y0, x1, y1, o) => net.ve([q(x0, y0), q(x1, y0), q(x1, y1), q(x0, y1), q(x0, y0)], o);
+export const cuon = (q, x, y, r, chieu = 1, vong = 1.5) => Array.from({ length: 12 }, (_, i) => { const a = i / 11 * Math.PI * vong, k = r * (1 - i / 11 * .68); return q(x + Math.cos(a) * k * chieu, y + Math.sin(a) * k); });
 
 // Đầu đao: ngọn mây cuộn ở góc mái
-function dao(net, x, y, z, k = 1) {
+export function dao(net, x, y, z, k = 1) {
   const L = Math.hypot(x, z), u = V(x / L, 0, z / L), q = (a, b) => V(x, y, z).addScaledVector(u, a * k).add(V(0, b * k, 0));
   net.ve([q(-.5, -.12), q(0, .05), q(.28, .38), q(.2, .78), q(-.1, .86), q(-.2, .62), q(-.02, .52)], { r: .07 * k, cong: true, nhon: .5 });
   for (const [a, b, c, d] of [[.2, .3, .55, .42], [.24, .6, .5, .86], [.02, .84, .08, 1.18]]) net.ve([q(a, b), q(c, d)], { r: .04 * k, nhon: .25 });
@@ -28,8 +28,8 @@ export function nocRong(net, nua, y, z = 0, k = 1) {
   const c = V(0, y + 1.0 * k, z), v = []; for (let i = 0; i <= 14; i++) { const a = i / 14 * Math.PI * 2; v.push(V(Math.cos(a) * .3 * k, c.y + Math.sin(a) * .3 * k, z)); } net.ve(v, { r: .055 * k }); net.ve([V(0, y + .2, z), V(0, c.y - .3 * k, z)], { r: .07 * k });
   for (const a of [.5, 1.05, 1.57, 2.09, 2.64]) net.ve([V(Math.cos(a) * .36 * k, c.y + Math.sin(a) * .36 * k, z), V(Math.cos(a) * .66 * k, c.y + Math.sin(a) * .74 * k, z)], { r: .05 * k, nhon: .15 });
 }
-function maiViet(net, mang, { y, ngoai, trong, h, vut = .7, ngoi = .5, noc = 0, kd = .9 }) {
-  mai(net, mang, { y, ngoai, trong, h, vut, ngoi, ...NGOI }); for (const a of [-1, 1]) for (const b of [-1, 1]) dao(net, a * (ngoai[0] + vut * .45), y + vut, b * (ngoai[1] + vut * .45), kd);
+export function maiViet(net, mang, { y, ngoai, trong, h, vut = .7, ngoi = .5, noc = 0, kd = .9, mauNgoi = NGOI }) {
+  mai(net, mang, { y, ngoai, trong, h, vut, ngoi, ...mauNgoi }); for (const a of [-1, 1]) for (const b of [-1, 1]) dao(net, a * (ngoai[0] + vut * .45), y + vut, b * (ngoai[1] + vut * .45), kd);
   if (noc) nocRong(net, trong[0], y + h + .05, 0, noc);
 }
 const bacThem = (net, mang, z, s, rong, cao, n = 3) => { for (let i = 0; i < n; i++) { const h = cao * (n - i) / (n + 1), zz = z + s * (i + .5) * .42; mang.hop(0, 0, zz, rong, h, .42, SAC.da); net.ve([V(-rong / 2, h, zz + s * .21), V(rong / 2, h, zz + s * .21)], { r: .03 }); } };
@@ -75,8 +75,8 @@ function matVom(mang, q, W, H, a, y1, c, N = 28) {
   for (const s of [-1, 1]) mang.tu(q(s * W / 2, 0), q(s * a, 0), q(s * a, H), q(s * W / 2, H), c);
   for (let i = 0; i < N; i++) { const t0 = Math.PI * (1 - i / N), t1 = Math.PI * (1 - (i + 1) / N), x0 = Math.cos(t0) * a, x1 = Math.cos(t1) * a; mang.tu(q(x0, y1 + Math.sin(t0) * a), q(x1, y1 + Math.sin(t1) * a), q(x1, H), q(x0, H), c); }
 }
-const duongVom = (a, y0, y1, n = 24) => [[-a, y0], ...Array.from({ length: n + 1 }, (_, i) => { const t = Math.PI * (1 - i / n); return [Math.cos(t) * a, y1 + Math.sin(t) * a]; }), [a, y0]];
-function oVom(net, mang, q, cx, a, y0, y1, kieu = 2) { // ô vòm sáng trên gác
+export const duongVom = (a, y0, y1, n = 24) => [[-a, y0], ...Array.from({ length: n + 1 }, (_, i) => { const t = Math.PI * (1 - i / n); return [Math.cos(t) * a, y1 + Math.sin(t) * a]; }), [a, y0]];
+export function oVom(net, mang, q, cx, a, y0, y1, kieu = 2) { // ô vòm sáng trên gác
   const d = duongVom(a, y0, y1), c = [0, (y0 + y1 + a) / 2], H = y1 + a - y0, uv = ([x, y]) => [.5 + x / (2.2 * a), .5 + (y - c[1]) / H * .9]; for (let i = 0; i < d.length - 1; i++) mang.tam(q(cx, c[1]), q(cx + d[i][0], d[i][1]), q(cx + d[i + 1][0], d[i + 1][1]), SAC.toi, kieu, [[.5, .5], uv(d[i]), uv(d[i + 1])]);
   net.ve(d.map(([x, y]) => q(cx + x, y)), { cong: true, min: 36, r: .05 });
 }
@@ -139,7 +139,7 @@ export function dinhBia({ seed = 75 } = {}) { // đình vuông giữa hai nhà b
   oVom(net, mang, (x, y) => V(x, y, 0), 0, 1.2, .45, 2.1); maiViet(net, mang, { y: H, ngoai: [3.3, 3.3], trong: [1.2, .06], h: 2, vut: .7, ngoi: .5, noc: .6, kd: .7 }); return { net, mang, den: [V(-1.7, 3.2, 2.9), V(1.7, 3.2, 2.9)] };
 }
 // ---------- BIA TIẾN SĨ TRÊN LƯNG RÙA ----------
-function elip(mang, c, r, h, nu = 10, nv = 5, v0 = 0) { const p = (i, j) => { const a = i / nu * 6.2832, b = tron(v0, 1, j / nv) * Math.PI / 2; return V(c.x + Math.cos(a) * Math.cos(b) * r.x, c.y + Math.sin(b) * r.y, c.z + Math.sin(a) * Math.cos(b) * r.z); }; for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) mang.tu(p(i, j), p(i, j + 1), p(i + 1, j + 1), p(i + 1, j), h); }
+export function elip(mang, c, r, h, nu = 10, nv = 5, v0 = 0) { const p = (i, j) => { const a = i / nu * 6.2832, b = tron(v0, 1, j / nv) * Math.PI / 2; return V(c.x + Math.cos(a) * Math.cos(b) * r.x, c.y + Math.sin(b) * r.y, c.z + Math.sin(a) * Math.cos(b) * r.z); }; for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) mang.tu(p(i, j), p(i, j + 1), p(i + 1, j + 1), p(i + 1, j), h); }
 export const BIA = { w: .98, y0: .46, y1: 1.72, dinh: .58, z: .12 };
 export function biaRua({ seed = 81, ky = true } = {}) {
   const net = new Net(seed), mang = new Mang(), { w, y0, y1, dinh, z } = BIA, R = V(.64, .36, 1.0), c = V(0, .14, .3), TR = { tre: .4 };

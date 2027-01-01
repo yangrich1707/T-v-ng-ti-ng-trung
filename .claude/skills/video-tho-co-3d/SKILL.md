@@ -1,11 +1,11 @@
 ---
 name: video-tho-co-3d
-description: Dựng video 3D minh họa thơ cổ hoặc câu chuyện cổ phong theo phong cách nét vàng trên nền chàm (鎏金, 国风, tranh sơn mài, đêm hoa đăng) bằng Three.js, máy quay bay liền một cú, chữ thư pháp hiện theo nhạc, xuất MP4. Dùng khi người dùng muốn "làm video thơ Đường/thơ Tống", "video cổ phong 3D", "video kiểu nét vàng", "làm video giống mẫu này" kèm một clip có lầu các, đèn lồng, trăng, chữ Hán dọc; khi muốn video kiểu này về di tích Việt Nam (Văn Miếu – Quốc Tử Giám, Khuê Văn Các, đình chùa, cung điện); hoặc đưa một bài thơ và muốn có video, kể cả khi không nhắc tới 3D hay Three.js. Không dùng để dịch, lồng tiếng hay làm phụ đề cho video có sẵn.
+description: Dựng video 3D minh họa thơ cổ hoặc câu chuyện cổ phong theo phong cách nét vàng trên nền chàm (鎏金, 国风, tranh sơn mài, đêm hoa đăng) bằng Three.js, máy quay bay liền một cú, chữ thư pháp hiện theo nhạc, xuất MP4. Dùng khi người dùng muốn "làm video thơ Đường/thơ Tống", "video cổ phong 3D", "video kiểu nét vàng", "làm video giống mẫu này" kèm một clip có lầu các, đèn lồng, trăng, chữ Hán dọc; khi muốn video kiểu này về di tích Việt Nam (Văn Miếu – Quốc Tử Giám, Hoàng thành Thăng Long, Đoan Môn, Cột cờ Hà Nội, đình chùa, thành cổ, cung điện), kể cả khi họ chỉ gửi một thư mục ảnh di tích; hoặc đưa một bài thơ và muốn có video, kể cả khi không nhắc tới 3D hay Three.js. Không dùng để dịch, lồng tiếng hay làm phụ đề cho video có sẵn.
 ---
 
 # Video thơ cổ 3D
 
-Biến một bài thơ thành phim ngắn 10–40 giây: thế giới 3D thật dựng bằng code, máy quay bay xuyên qua, chữ thơ rơi đúng nhịp nhạc. Ưu điểm so với AI tạo video: chữ Hán luôn đúng, kiến trúc không biến dạng, sửa được từng chi tiết.
+Biến một bài thơ hoặc câu chuyện một di tích thành phim ngắn 10–60 giây: thế giới 3D thật dựng bằng code, máy quay bay xuyên qua, chữ thơ rơi đúng nhịp nhạc. Ưu điểm so với AI tạo video: chữ Hán luôn đúng, kiến trúc không biến dạng, sửa được từng chi tiết.
 
 Thứ làm video hay là **một ý đạo diễn**, không phải số lượng hiệu ứng. Dành công sức cho bước 1 trước khi viết code.
 
@@ -19,11 +19,14 @@ Thứ làm video hay là **một ý đạo diễn**, không phải số lượng
 | `src/rong.js` | `rong`, `caChep` uốn theo đường bay bất kỳ, `matRong` mắt rồng quay cận, `hinhCa` làm phù điêu, `buiVang` bụi vàng theo sau |
 | `src/cot-co.js` | `cotCo` Cột cờ Hà Nội đúng số đo, `coToQuoc` quốc kỳ Việt Nam đúng quy cách, bay trong gió |
 | `src/van-mieu.js` | kiến trúc Việt: `khueVan`, `congChinh`, `nhaGian`, `nhaBia`, `biaRua`, `tuong`, `lanCanDa`, `cayCo`, `coHoi`, `bien`, `chomKhue` |
-| `src/nguoi.js`, `src/chu.js` | người phẳng viền vàng, chữ thư pháp, phụ đề, câu hỏi lớn lúc mở đầu (`hoi`) |
+| `src/hoang-thanh.js` | kiến trúc thành quách: `doanMon`, `cuaBac` (có hai vết đạn), `themRong` thềm rồng đá, `dienKinhThien` (phỏng dựng), `hauLau`, `thuyenNgu`, tường nhiều cửa vòm `tuongVom`, tường nhận trình chiếu `vatTuong` |
+| `src/ky-xao.js` | kỹ xảo dùng lại được: sân ướt phản chiếu, khói, mảnh vỡ, tia đèn sân khấu, đám đông bóng đen, dựng/tan công trình bằng ánh sáng, đá nứt vàng, hố khảo cổ rơi qua từng triều, thành phố mọc lan, minh châu |
+| `src/nguoi.js`, `src/chu.js` | người phẳng viền vàng, chữ thư pháp, phụ đề, câu hỏi lớn lúc mở đầu (`hoi`), chữ tên phim cỡ lớn (`lon`), chớp toàn khung (`choi`) |
 | `kich-ban/toi-gian.js` | khung ~35 dòng để bắt đầu bài mới (静夜思) |
 | `kich-ban/mau.js` | ví dụ đầy đủ (生查子·元夕, 27,5 giây, 8 câu) |
 | `kich-ban/van-mieu.js` | ví dụ di tích Việt Nam (Văn Miếu, 47,5 giây: mắt rồng hoá thành sao trên lá cờ, lời văn bia 1442, đèn tắt rồi sáng lại, cá chép hoá rồng, pháo hoa) |
-| `dan.py`, `kich-ban/van-mieu.nhac.py` | dàn nhạc bằng nhạc cụ thu mẫu thật, và bản nhạc ví dụ viết cho phim Văn Miếu |
+| `kich-ban/hoang-thanh.js` | ví dụ dài và nhiều kỹ xảo nhất (Hoàng thành Thăng Long, 55 giây, 1010 → nay → rơi qua 13 thế kỷ → 1882 → 1886 → rồng đá tỉnh giấc) |
+| `dan.py`, `kich-ban/*.nhac.py` | dàn nhạc bằng nhạc cụ thu mẫu thật, và hai bản nhạc ví dụ viết riêng cho hai phim trên |
 | `xuat.mjs`, `nhac.py`, `kiem-tra.sh` | xuất video, nhạc tổng hợp nhanh, kiểm tra lỗi |
 
 Cần Node, ffmpeg, Python có numpy, Playwright kèm Chromium. Không cần GPU để xuất; có GPU thì xem trước mượt hơn.
@@ -35,7 +38,7 @@ Cần Node, ffmpeg, Python có numpy, Playwright kèm Chromium. Không cần GPU
 
 Kiểm tra lại nguyên văn bài thơ và tên tác giả. Nếu không chắc một chữ, hỏi hoặc tra; chữ sai trong video thơ là lỗi nặng nhất.
 
-Với di tích có thật: tìm ảnh chụp trước (Wikimedia Commons), đếm gian, trụ, lớp mái và ước kích thước từ người đứng trong ảnh rồi mới dựng. Công trình nổi tiếng mà sai tỉ lệ thì ai cũng nhận ra. Ảnh chỉ để tham khảo, không đưa vào phim nếu chưa xét giấy phép. Ghi lại chỗ nào giản lược để nói khi bàn giao.
+Với di tích có thật: tìm ảnh chụp trước (Wikimedia Commons), đếm gian, trụ, lớp mái và ước kích thước từ người đứng trong ảnh rồi mới dựng. Công trình nổi tiếng mà sai tỉ lệ thì ai cũng nhận ra. Ảnh chỉ để tham khảo, không đưa vào phim nếu chưa xét giấy phép. Ảnh người dùng tự gửi cũng vậy: gói ảnh gom trên mạng thường có dấu bản quyền và mặt khách tham quan, hãy nói với họ là đã dựng lại thay vì dán ảnh. Ghi lại chỗ nào giản lược để nói khi bàn giao.
 
 Nếu người dùng đưa clip mẫu: học nhịp, bố cục, kỹ thuật; không chép lại y nguyên cảnh, và không dùng lại nhạc của clip. Nói điều này với họ một câu.
 
@@ -55,7 +58,7 @@ Hàm, tham số và các lỗi hay gặp: `references/ky-thuat.md`. Đọc trư�
 ### 4. Nhạc
 Hai cách, đều không vướng bản quyền. Nếu người dùng có nhạc riêng: đo nhịp trước, rồi chỉnh mốc kịch bản theo nhạc.
 
-**Phim giao thật: viết cho dàn nhạc** (`dan.py`). Nhạc cụ là tiếng thu mẫu thật nên đầy và sang hơn hẳn. Chép `kich-ban/van-mieu.nhac.py` làm khung, soạn lại giai điệu và đặt từng cú đánh đúng giây trong kịch bản. Xem "Nhạc" trong `references/ky-thuat.md`.
+**Phim giao thật: viết cho dàn nhạc** (`dan.py`). Nhạc cụ là tiếng thu mẫu thật nên đầy và sang hơn hẳn. Chép `kich-ban/van-mieu.nhac.py` (trang nhã) hoặc `kich-ban/hoang-thanh.nhac.py` (hùng tráng, kèn và trống lớn) làm khung, soạn lại giai điệu và đặt từng cú đánh đúng giây trong kịch bản. Xem "Nhạc" trong `references/ky-thuat.md`.
 ```bash
 apt-get install -y fluidsynth musescore-general-soundfont-lossless && python3 kich-ban/van-mieu.nhac.py nhac.wav --rieng
 ```
