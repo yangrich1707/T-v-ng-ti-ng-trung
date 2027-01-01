@@ -16,13 +16,15 @@ Thứ làm video hay là **một ý đạo diễn**, không phải số lượng
 | `src/loi.js` | bút nét vàng `Net`, mảng màu `Mang`, máy quay `duongMay`, hậu kỳ `MayChieu` |
 | `src/mo-dun.js` | `lau`, `cong`, `cau`, `lieu`, `thuyen`, `nhaNen`, `mai`, `lanCan` |
 | `src/khong-khi.js` | trời, trăng, núi, mây, nước, đèn lồng, đèn trời, hoa đăng, pháo hoa (tròn, liễu rủ, hình sen), sao rơi vẽ nhà, cánh hoa |
-| `src/rong.js` | `rong`, `caChep` uốn theo đường bay bất kỳ, `hinhCa` làm phù điêu, `buiVang` bụi vàng theo sau |
+| `src/rong.js` | `rong`, `caChep` uốn theo đường bay bất kỳ, `matRong` mắt rồng quay cận, `hinhCa` làm phù điêu, `buiVang` bụi vàng theo sau |
+| `src/cot-co.js` | `cotCo` Cột cờ Hà Nội đúng số đo, `coToQuoc` quốc kỳ Việt Nam đúng quy cách, bay trong gió |
 | `src/van-mieu.js` | kiến trúc Việt: `khueVan`, `congChinh`, `nhaGian`, `nhaBia`, `biaRua`, `tuong`, `lanCanDa`, `cayCo`, `coHoi`, `bien`, `chomKhue` |
-| `src/nguoi.js`, `src/chu.js` | người phẳng viền vàng, chữ thư pháp và phụ đề |
+| `src/nguoi.js`, `src/chu.js` | người phẳng viền vàng, chữ thư pháp, phụ đề, câu hỏi lớn lúc mở đầu (`hoi`) |
 | `kich-ban/toi-gian.js` | khung ~35 dòng để bắt đầu bài mới (静夜思) |
 | `kich-ban/mau.js` | ví dụ đầy đủ (生查子·元夕, 27,5 giây, 8 câu) |
-| `kich-ban/van-mieu.js` | ví dụ di tích Việt Nam (Văn Miếu, 45 giây, lời văn bia 1442, đèn tắt rồi sáng lại, cá chép hoá rồng, pháo hoa) |
-| `xuat.mjs`, `nhac.py`, `kiem-tra.sh` | xuất video, tạo nhạc, kiểm tra lỗi |
+| `kich-ban/van-mieu.js` | ví dụ di tích Việt Nam (Văn Miếu, 47,5 giây: mắt rồng hoá thành sao trên lá cờ, lời văn bia 1442, đèn tắt rồi sáng lại, cá chép hoá rồng, pháo hoa) |
+| `dan.py`, `kich-ban/van-mieu.nhac.py` | dàn nhạc bằng nhạc cụ thu mẫu thật, và bản nhạc ví dụ viết cho phim Văn Miếu |
+| `xuat.mjs`, `nhac.py`, `kiem-tra.sh` | xuất video, nhạc tổng hợp nhanh, kiểm tra lỗi |
 
 Cần Node, ffmpeg, Python có numpy, Playwright kèm Chromium. Không cần GPU để xuất; có GPU thì xem trước mượt hơn.
 
@@ -51,7 +53,14 @@ node xuat.mjs --phim <ten-bai> --anh 1,3,5,8,12 --w 960 --h 540     # → bang.j
 Hàm, tham số và các lỗi hay gặp: `references/ky-thuat.md`. Đọc trước khi viết mô-đun mới hoặc sửa shader.
 
 ### 4. Nhạc
-`nhac.py` tổng hợp đàn tranh và trống, mỗi chữ thơ rơi đúng một nốt, không vướng bản quyền. Truyền đúng giây bắt đầu từng câu như trong kịch bản. Nếu người dùng có nhạc riêng: đo nhịp trước, rồi chỉnh mốc kịch bản theo nhạc.
+Hai cách, đều không vướng bản quyền. Nếu người dùng có nhạc riêng: đo nhịp trước, rồi chỉnh mốc kịch bản theo nhạc.
+
+**Phim giao thật: viết cho dàn nhạc** (`dan.py`). Nhạc cụ là tiếng thu mẫu thật nên đầy và sang hơn hẳn. Chép `kich-ban/van-mieu.nhac.py` làm khung, soạn lại giai điệu và đặt từng cú đánh đúng giây trong kịch bản. Xem "Nhạc" trong `references/ky-thuat.md`.
+```bash
+apt-get install -y fluidsynth musescore-general-soundfont-lossless && python3 kich-ban/van-mieu.nhac.py nhac.wav --rieng
+```
+
+**Nháp, hoặc máy không cài thêm được: `nhac.py`** tổng hợp đàn tranh và trống, mỗi chữ thơ rơi đúng một nốt. Truyền đúng giây bắt đầu từng câu như trong kịch bản.
 ```bash
 python3 nhac.py --dai 27.5 --bpm 96 --cau 2.5,5,7.5,10 --vang-tu 12.5 --no 1.55 --ra nhac.wav
 ```
@@ -72,11 +81,12 @@ node xuat.mjs --phim <ten-bai> --w 3840 --h 2160 --fps 30 --crf 20 --nhac nhac.w
 Video dọc cho TikTok/Reels: `--w 2160 --h 3840`, nhưng phải chỉnh lại góc máy và cỡ chữ vì khung hẹp hơn nhiều.
 
 ### 7. Bàn giao
-Gửi MP4. Nói rõ: thời lượng, độ phân giải, nhạc tự tổng hợp hay nhạc của ai, điều gì chưa đạt. Hỏi người dùng muốn đổi gì bằng từ ngữ hình ảnh ("chậm lại ở trăng", "ít đèn hơn"), không hỏi về code.
+Gửi MP4. Nói rõ: thời lượng, độ phân giải, nhạc tự soạn hay nhạc của ai, điều gì chưa đạt. Không nghe được bằng tai thì nói rõ là nhạc mới chỉ được kiểm bằng số đo. Hỏi người dùng muốn đổi gì bằng từ ngữ hình ảnh ("chậm lại ở trăng", "ít đèn hơn"), không hỏi về code.
 
 ## Danh sách kiểm trước khi giao
 - Chữ Hán đúng từng chữ, đúng thứ tự cột (phải sang trái), đọc được khi đè lên mái nhà.
 - Khoảnh khắc đạo diễn nhìn là hiểu, không cần giải thích.
+- Hai giây đầu có chuyển động mạnh, một câu hỏi hoặc hình lạ, và có tiếng ngay khung đầu (xem "Hai giây đầu" trong `references/dao-dien.md`).
 - Có ít nhất một cảnh khiến người xem muốn tua lại. Phim đúng và đẹp nhưng đều đều thì vẫn bị chê nhạt (xem "Cao trào" trong `references/dao-dien.md`).
 - Không khung nào cháy trắng; viền vàng trên áo sáng màu còn thấy.
 - Máy quay không xuyên vật; không chỗ nào lộ mép nền.

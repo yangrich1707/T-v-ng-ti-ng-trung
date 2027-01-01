@@ -1,6 +1,6 @@
 # Kỹ thuật: bộ khung và các bẫy
 
-Mục lục: [Nguyên tắc](#nguyên-tắc) · [Hàm chính](#hàm-chính) · [Rồng, cá, pháo hoa](#rồng-cá-pháo-hoa) · [Viết mô-đun mới](#viết-mô-đun-mới) · [Hiệu ứng lấy làm gốc](#hiệu-ứng-lấy-làm-gốc) · [Bẫy đã gặp](#bẫy-đã-gặp) · [Tốc độ](#tốc-độ)
+Mục lục: [Nguyên tắc](#nguyên-tắc) · [Hàm chính](#hàm-chính) · [Rồng, cá, pháo hoa](#rồng-cá-pháo-hoa) · [Cột cờ và quốc kỳ](#cột-cờ-và-quốc-kỳ-srccot-cojs) · [Nhạc](#nhạc) · [Viết mô-đun mới](#viết-mô-đun-mới) · [Hiệu ứng lấy làm gốc](#hiệu-ứng-lấy-làm-gốc) · [Bẫy đã gặp](#bẫy-đã-gặp) · [Tốc độ](#tốc-độ)
 
 ## Nguyên tắc
 **Mọi thứ là hàm của `t`.** Không `x += v`, không `Math.random()` (dùng `rng(hạt)`), không đọc đồng hồ. Nhờ vậy tua tới đâu cũng đúng hình, nhiều tiến trình vẽ song song được, và chạy lại chỉ vẽ phần thiếu. Hạt, cánh hoa, đèn trời, pháo hoa đều tính vị trí trực tiếp trong vertex shader từ `uTime`.
@@ -49,13 +49,31 @@ hao(R, màu, lõi).dat(điểm, sáng) · vongNuoc(điểm, t, R) · hoaDang([{x
 - Phần thân chưa tới mốc đầu tiên của đường bay thì bán kính bằng 0, nên rồng chui ra được từ một ô cửa nhỏ. Đặt mốc đầu đúng giữa ô cửa.
 - Khoảng cách giữa các mốc quyết định tốc độ. Rồng 40 m trong ví dụ bay khoảng 9–20 m/s lúc cao trào, 4–5 m/s khi lượn nền cho tên phim. Khúc ngoặt phải rộng hơn hẳn bề dày thân, nếu không vảy phía trong chồng lên nhau.
 - Pháo hoa đặt xa hơn rồng (phía sau), cách nhau ít nhất 0,15 s và lệch chỗ. Nổ chồng năm quả một lúc thì cả khung cháy trắng.
-- Ví dụ trọn cảnh: cuối `kich-ban/van-mieu.js`. Nhạc của phim đó:
-```bash
-python3 nhac.py --dai 45 --bpm 96 --cau 5:7,7.5:7,10:7,12.5:6,15:7,18.125:9,23.125:9,32.5:7,35:7,37.5:6,39.375:5,41.875:4 \
-  --vang-tu 23 --sang-lai 28.75 --im 25-28.7 --thang 0,2,5,7,9 --chuong 1.25,16.875,25,28.75,32.5,37.5,42.5 \
-  --hoi 30-32.5,35-37.5 --cao-trao 37.5 --nuoc 30.94 --gio 31.1,32.6,34.2,36 \
-  --no 20,20.625,21.25,21.875,22.5,37.50,38.12,38.39,38.40,38.75,38.97,39.38,39.55,40.00,40.13,40.62,40.71,40.90,41.25,41.29,41.87,41.88,42.10,42.45,42.50,42.80,42.95,43.03,43.25,43.40 --ra nhac.wav
+- Ví dụ trọn cảnh: cuối `kich-ban/van-mieu.js`.
+
+**Quay cận:** `rong(d, { can: true })` thay da mảng phẳng bằng da vẽ bằng công thức (vảy xếp lớp, viền vàng, đốt bụng), sát mặt vẫn nét nhưng nặng hơn, chỉ dùng cho con rồng được soi gần. `uon.diem(s, y, z)` cho điểm cạnh thân ở cách cổ `s` mét để đặt máy quay lướt dọc thân. `matRong(R)` là tấm mắt rời, gắn vào `uon.mat(-.9*co, .42*co, .45*co)`; `u.uMo` mở mi, `u.uGian` giãn con ngươi, `u.uSao`, `u.uDo` hiện ngôi sao rồi nhuộm đỏ để khớp sang lá cờ.
+
+**Mờ chuyển động:** kịch bản trả thêm `mo(t)` = số hình trộn vào một khung. Máy lướt rất nhanh cần 12–14, rồng bay thường cần 3, cảnh tĩnh trả 1. Ít quá thì hiện thành nhiều bóng lặp chứ không mờ. Thời gian vẽ nhân lên đúng bấy nhiêu lần, nên chỉ bật ở đoạn cần.
+
+**Thời gian âm:** muốn chèn mở đầu mà không dời mọi mốc cũ thì đặt `t = tp - MO` đầu hàm `ve`, cho phần mở đầu chạy ở `t < 0` (`kich-ban/van-mieu.js`).
+
+## Cột cờ và quốc kỳ (`src/cot-co.js`)
+`cotCo()` trả `{net, mang, den, co}`; `co` là điểm buộc mép trên lá cờ. `coToQuoc({ dai, tu, gio })` bay về `+x`. Cờ theo bản vẽ chuẩn: rộng bằng 2/3 dài, nền `#da251d`, đầu cánh sao cách tâm 1/5 chiều dài. `SAO5` là hàm GLSL ngôi sao năm cánh dùng lại được. Giữ cờ nguyên màu và không để pháo hoa, rồng hay chữ che lên. Cột cờ xây 1805–1812, còn văn bia khắc năm 1484: đặt chung khung là lựa chọn nghệ thuật, hãy nói ra khi bàn giao.
+
+## Nhạc
+`dan.py` viết nốt bằng Python, chơi bằng fluidsynth với bộ tiếng MuseScore General hoặc FluidR3 (giấy phép MIT/CC0), rồi trộn, làm vang và đưa về −14 LUFS, đỉnh −1,2 dB.
+```python
+from dan import Ban, dan_bau, phao, gio, nuoc, hut
+b = Ban(47.5, 96); b.be('tranh', 'Koto', 1.3, -.25, .3)      # tên bè, nhạc cụ, độ to, trái/phải, vang; som= cho bè nhả tiếng chậm
+b.cau('tranh', 5.0, [(74, .5), (76, .5), (78, 1)], v=90)      # từ giây 5, [(nốt MIDI, số phách)]
+b.hop('day', 7.5, [62, 66, 69], 2.5, 80); b.to('day', 7.5, 10, 60, 120)   # hợp âm, to dần
+b.tieng(dan_bau([(0, 74, 1), (.3, 69, .6)]), 25.6, .2); b.tong = [(0, 0), (8, 4)]; b.xuat('nhac.wav')
 ```
+- Bộ tiếng không có nhạc cụ Việt: đàn tranh lấy koto, tam thập lục lấy dulcimer, sáo lấy flute, nhị lấy violin; đàn bầu tự tổng hợp có luyến. Nói đúng như vậy khi bàn giao, đừng ghi là thu đàn thật.
+- Dây, kèn và hợp xướng nhả tiếng chậm 20–80 ms. Không cho vào sớm (`som`) thì giai điệu lệch sau trống.
+- In `--rieng` để xem dB từng bè theo ô. Lỗi đã gặp: đàn bầu ở đoạn lắng lại to nhất phim, vì tiếng tự tổng hợp không cùng thang âm lượng với tiếng mẫu. Kiểm lại dB từng ô của bản cuối: đoạn lắng phải thấp hơn cao trào ít nhất 6 dB.
+- Trước cú đánh lớn chừa 0,15–0,3 s lặng, cú đánh sẽ mạnh hơn hẳn.
+- Nhớ trả `to()` (expression) về mức cũ sau khi cho nhỏ dần, nếu không bè đó im tới hết bài.
 
 ## Viết mô-đun mới
 1. Vẽ bằng **ít nét chủ đạo**: viền ngoài, gờ chính, vài nét chất liệu. Khoảng 300–700 nét cho một tòa nhà chính, dưới 50 cho vật nền.
@@ -89,6 +107,8 @@ python3 nhac.py --dai 45 --bpm 96 --cau 5:7,7.5:7,10:7,12.5:6,15:7,18.125:9,23.1
 | Vệt sáng thành mảng to, đom đóm thành cái đĩa | Hạt bay sát ống kính. Cho mờ dần khi cách máy dưới 3–6 m |
 | Ánh sáng dâng lên trông như mưa sao bay ngang | Đuôi vệt quá dài và hạt đi thẳng tới đích. Cho dâng thẳng đứng trước, tụ về đích ở nửa sau, đuôi dưới 0,2 s |
 | Pháo hoa vừa nổ đã thành cục trắng | Trăm tia chồng lên nhau ở tâm. Hạ sáng trong 0,45 s đầu (`vetSang` đã có) |
+| Một vật biến mất mà không báo lỗi | Chú thích `//` ở giữa một dòng JavaScript dài nuốt luôn lệnh phía sau. Phim Văn Miếu từng mất biển 文廟門 vì vậy. Đặt chú thích ở cuối dòng, và soi lại ảnh sau khi thêm chú thích |
+| Quầng sáng ở xa hiện đè lên vật trong suốt phía trước | Vật trong suốt không ghi độ sâu. Cho quầng vẽ trước (`renderOrder` nhỏ hơn) hoặc bật `depthWrite` khi vật đã lấp kín khung |
 | `xuat.mjs` đứng im không báo gì | Kịch bản lỗi khi nạp. Giờ nó dừng ngay và in lỗi; nếu vẫn treo, thử một khung nhỏ với `--luong 1` |
 | Một đốm màu lạ chớp lên ở một khung rồi mất | Mảng rất mỏng nhìn nghiêng: MSAA ngoại suy varying ra ngoài khoảng của nó, bình phương lên thành số khổng lồ rồi bloom loang ra. Trong shader mới, `clamp` varying màu trước khi dùng. `MayChieu` có thêm một lớp chặn trước bloom |
 | Chữ hoặc hoa văn vỡ ô vuông, gấp khúc ở 4K | Ảnh nhỏ che mất lỗi này. Trước khi xuất bản cuối, chụp vài khung ở 3840×2160 và cắt xem ở tỉ lệ 1:1 |

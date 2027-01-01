@@ -24,6 +24,21 @@ Mẹo đáng tin: **lặp lại một khung hình với một thay đổi**. Kha
 - Dồn rồi nổ: tối và im → vật chính xuất hiện → trống dồn → pháo hoa rơi đúng phách → tên phim. Pháo hoa chỉ làm nền cho vật chính, không thay được nó.
 - Vật nhảy hay bay phải đi **ngang khung hình** mới thấy rõ dáng. Bay thẳng ra xa ống kính thì chỉ thấy cái đuôi.
 
+## 1c. Hai giây đầu
+Người lướt mạng quyết định ở lại trong khoảng hai giây. Mở bằng trời sao yên tĩnh là đúng chất thơ nhưng mất người xem. Cách mở đã dùng cho phim Văn Miếu:
+
+| Giây | Hình | Tiếng |
+|---|---|---|
+| 0 | Khung đầu đã sáng và đang lao: máy quay lướt sát vảy rồng. Nửa câu hỏi hiện sẵn, nửa sau bật từng chữ | Cú trống ngay tại 0, không vào nhỏ dần |
+| 1,25 | Mắt rồng mở | Lặng chừng 0,15 s rồi cú đánh thứ hai |
+| 1,9–2,5 | Lao vào con ngươi, trong đó có ngôi sao | Dồn lên |
+| 2,5 | Khớp cắt: sao trong mắt thành sao vàng trên lá cờ, cùng chỗ cùng cỡ | Toàn dàn vào chủ đề |
+
+- **Câu hỏi phải được phim trả lời.** "Vì sao trên cổng Văn Miếu có cá chép hóa rồng?" được đáp ở cảnh cá hoá rồng, kèm một dòng phụ đề. Hỏi cho giật rồi bỏ lửng là lừa người xem.
+- Lấy cảnh mở từ vật sẽ quay lại ở cao trào, để hai đầu phim nối nhau.
+- Khớp cắt ăn ở chỗ cùng vị trí, cùng cỡ. Tính bằng góc nhìn: bán kính vật chia khoảng cách tới máy phải bằng nhau ở hai bên chỗ cắt.
+- Cho khung đầu làm ảnh bìa được: có vật chính, có chữ, không đen.
+
 ## 2. Chia nhịp
 - Chọn nhịp 84–108 BPM. Một ô nhịp 4/4 dài `240 / BPM` giây (96 BPM → 2,5 s).
 - Thơ 5 chữ: mỗi câu một ô nhịp. Thơ 7 chữ: một ô rưỡi tới hai ô.
