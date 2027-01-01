@@ -50,6 +50,7 @@ Rồng, cá: thân là đường cong `P(s, t)` theo thời gian, mỗi khung t�
 | Nét xa nhấp nháy | Nét mảnh hơn 1 điểm ảnh. Shader giữ tối thiểu ~0,6 px và giảm sáng bù lại |
 | Máy quay xuyên đèn, mái, cành | Chỉ lộ khi chạy. Dùng `kiem-tra.sh`; đáy vật phải cách đường bay ≥1 m |
 | Dải núi đứt đoạn giữa hình | Chỗ nối của vòng núi rơi vào hướng nhìn; giữ chỗ nối ở `+z` |
+| Quầng đèn bị cắt ngang bởi mặt đất | Quầng là tấm phẳng cắm xuống đất; cho tắt dần khi gần `y=1` (`denLong` đã có) |
 | Cánh hoa to bằng cái đĩa | Hạt quá gần ống kính, bỏ hạt dưới 3,5 m |
 | Chữ vuông hoặc thiếu nét | Font chưa nạp: gọi `await chu.nap()` trước khi vẽ. Chữ hiếm có thể không có trong font, hãy xem ảnh |
 | Hỏng cả shader sau khi sửa | Ghi chú `//` chen giữa dòng GLSL nuốt phần còn lại; dùng `/* */`. `xuat.mjs` dừng ngay khi gặp lỗi shader |

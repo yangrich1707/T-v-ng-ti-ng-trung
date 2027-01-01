@@ -73,9 +73,9 @@ export function denLong(ds) {
   // tua đỏ + dây
   g.add(khongCat(new THREE.Mesh(ins(QUAD, n, A), vatLieu(`attribute vec3 aP,aX; varying vec2 vQ; varying float vD; void main(){${du} vQ=uv; float an=smoothstep(aX.y-1.6,aX.y-.9,uTime); vec3 z=normalize(cameraPosition-p0),x=normalize(cross(vec3(0,1,0),z)); vec3 w=p0+x*position.x*aX.x*.5*an+vec3(0,-1.1-.55+position.y*1.1,0)*aX.x*an; vec4 v=viewMatrix*vec4(w,1.); vD=-v.z; gl_Position=projectionMatrix*v;}`,
     `varying vec2 vQ; varying float vD; void main(){ float k=abs(fract(vQ.x*5.)-.5); if(k<.18||abs(vQ.x-.5)>.18+.3*(1.-vQ.y)) discard; gl_FragColor=vec4(suong(mix(${gl('#8c1410')},${gl('#ff5a2a')},vQ.y),vD),1.);}`))));
-  // quầng
-  const q = khongCat(new THREE.Mesh(ins(QUAD, n, A), vatLieu(`attribute vec3 aP,aX; varying vec2 vQ; varying float vS; void main(){${du} vQ=position.xy*2.; vS=smoothstep(aX.y,aX.y+.5,uTime); vec4 v=viewMatrix*vec4(p0,1.); v.xy+=position.xy*aX.x*9.; v.z+=aX.x; gl_Position=projectionMatrix*v; vS*=exp(-max(-v.z,0.)*.006)*smoothstep(1.,5.,-v.z);}`,
-    `varying vec2 vQ; varying float vS; void main(){ float r=length(vQ); if(r>1.) discard; gl_FragColor=vec4(${gl('#ff7a22')}*vS*.3*pow(1.-r,2.4)*mix(.6,1.,uAm),1.);}`, {}, CONG))); q.renderOrder = 5; g.add(q); return g;
+  // quầng: tắt dần sát mặt đất (y = 1), nếu không đất sẽ cắt quầng thành một đường ngang cứng
+  const q = khongCat(new THREE.Mesh(ins(QUAD, n, A), vatLieu(`attribute vec3 aP,aX; varying vec2 vQ; varying float vS,vY; void main(){${du} vQ=position.xy*2.; vY=p0.y+position.y*aX.x*9.; vS=smoothstep(aX.y,aX.y+.5,uTime); vec4 v=viewMatrix*vec4(p0,1.); v.xy+=position.xy*aX.x*9.; v.z+=aX.x; gl_Position=projectionMatrix*v; vS*=exp(-max(-v.z,0.)*.006)*smoothstep(1.,5.,-v.z);}`,
+    `varying vec2 vQ; varying float vS,vY; void main(){ float r=length(vQ); if(r>1.) discard; gl_FragColor=vec4(${gl('#ff7a22')}*vS*smoothstep(.95,1.5,vY)*.3*pow(1.-r,2.4)*mix(.6,1.,uAm),1.);}`, {}, CONG))); q.renderOrder = 5; g.add(q); return g;
 }
 
 // Đèn trời (Khổng Minh): trôi lên vô tận trong hộp [x0,x1,y0,y1,z0,z1]
