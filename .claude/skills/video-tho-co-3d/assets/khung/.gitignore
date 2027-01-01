@@ -1,0 +1,8 @@
+node_modules/
+khung-*/
+anh/
+bang.jpg
+*-bang.jpg
+*.wav
+*.mp4
+package-lock.json

@@ -1,0 +1,2 @@
+{ "name": "phim-tho-co-3d", "private": true, "type": "module", "scripts": { "xem": "node xuat.mjs --xem", "xuat": "node xuat.mjs" },
+  "dependencies": { "three": "0.188.0", "@fontsource/ma-shan-zheng": "^5.0.0", "@fontsource/noto-serif": "^5.0.0" } }

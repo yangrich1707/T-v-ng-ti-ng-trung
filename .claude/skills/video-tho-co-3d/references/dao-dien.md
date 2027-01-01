@@ -1,0 +1,51 @@
+# Đạo diễn: từ bài thơ tới kịch bản
+
+## 1. Tìm khoảnh khắc xoay
+Mỗi bài thơ hay có một chỗ rẽ. Tìm câu đó, rồi hỏi: **máy quay có thể tự làm động tác của câu thơ không?** Đây là thứ biến video từ "cảnh đẹp có chữ" thành phim.
+
+| Bài | Chỗ rẽ | Động tác máy quay |
+|---|---|---|
+| 青玉案·元夕 | 蓦然回首 (chợt ngoảnh lại) | Máy quay ngoảnh lại 180°, thấy người đứng trong góc tối |
+| 生查子·元夕 | 不见去年人 (chẳng thấy người xưa) | Ngước lên trăng rồi cúi xuống đúng khung hình cũ: thiếu một người |
+| 静夜思 | 举头 / 低头 | Ngẩng lên trăng, cúi xuống bóng nước |
+| 登鹳雀楼 | 更上一层楼 (lên thêm một tầng) | Mỗi câu lên một tầng, tầng cuối mới vượt mái nhìn thấy sông |
+| 枫桥夜泊 | 夜半钟声到客船 | Máy quay cưỡi theo sóng tiếng chuông, từ chùa tới thuyền |
+| 江雪 | 独钓寒江雪 | Lùi xa mãi tới khi người câu chỉ còn một chấm |
+
+Mẹo đáng tin: **lặp lại một khung hình với một thay đổi**. Khai báo khung đó thành hằng số và dùng lại, để hai lần khớp tuyệt đối. Người xem nhận ra ngay.
+
+Để lại một vật chứng nhỏ (chiếc đèn người kia bỏ lại). Một vật nói được nhiều hơn thêm mười hiệu ứng.
+
+## 2. Chia nhịp
+- Chọn nhịp 84–108 BPM. Một ô nhịp 4/4 dài `240 / BPM` giây (96 BPM → 2,5 s).
+- Thơ 5 chữ: mỗi câu một ô nhịp. Thơ 7 chữ: một ô rưỡi tới hai ô.
+- Chừa 1 ô mở đầu không chữ, 1–2 ô kết không chữ mới.
+- Chỗ rẽ: nhạc rút bớt trống đúng ô đó. Im đi mạnh hơn to lên.
+- Sau khoảnh khắc chính, giữ máy **gần như đứng yên ít nhất 1,5 giây** để người xem kịp hiểu.
+
+## 3. Nhịp máy quay
+Xen kẽ rộng và hẹp, nhanh và chậm. Một cú liền thường đi: toàn cảnh tĩnh → thế giới tự vẽ ra → bay xuyên qua (nhanh) → vượt vật cản cho bất ngờ → dừng ở nhân vật → chỗ rẽ → tiến rất chậm tới hết.
+
+Luôn có tiền cảnh lướt sát ống kính (đèn, mái, cành liễu): cảm giác 3D đến từ đó. Chừa khoảng trống bên phải cho chữ dọc, đặt trăng và nhân vật lệch trái.
+
+## 4. Màu
+Nền chàm, nét vàng, lửa cam, điểm đỏ và ngọc. Muốn buồn: hạ `G.uAm` từ 1 về khoảng 0,2; đèn lửa vẫn giữ ấm còn cảnh nguội đi, nên hiện rõ sự tương phản.
+
+## 5. Mẫu kịch bản
+```
+Ý đạo diễn (1 câu): ...
+Nhịp: ... BPM, 1 ô = ... s, tổng ... s
+| Giây | Câu thơ | Dịch | Hình | Máy quay | Nhạc |
+```
+Ví dụ đã dựng (生查子·元夕, 96 BPM, 27,5 s):
+
+| Giây | Câu | Hình | Máy quay | Nhạc |
+|---|---|---|---|---|
+| 0–2,5 | | Đêm, trăng, hồ, pháo hoa | Gần như tĩnh, trên cao | Một nốt trầm, pháo |
+| 2,5–5 | 去年元夜时 | Sao rơi vẽ thành phố bằng nét vàng | Trôi tới | Lấp lánh, trống vào |
+| 5–7,5 | 花市灯如昼 | Lên màu, đèn bật lan dần | Bay thấp dưới dây đèn | Đầy nhất |
+| 7,5–10 | 月上柳梢头 | Trăng nằm đúng ngọn liễu | Vượt cầu, mở quảng trường | Đầy |
+| 10–12,5 | 人约黄昏后 | Hai người dưới liễu | Hạ xuống, dừng (khung A) | Đầy |
+| 12,5–17,5 | 今年元夜时 / 月与灯依旧 | Trăng, đèn y nguyên, màu nguội | Ngước lên trăng | Bỏ trống |
+| 17,5–20 | 不见去年人 | Khung A, thiếu chàng, còn chiếc đèn | Cúi xuống đúng khung A | Thưa, trầm |
+| 20–27,5 | 泪湿春衫袖 | Nàng một mình, cánh hoa | Tiến rất chậm | Tan dần |
